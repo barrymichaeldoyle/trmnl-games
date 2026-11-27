@@ -408,7 +408,7 @@ export function buildPayload(input: PayloadInput) {
   const stance = content.stances?.[hero.stance ?? 'balanced']
   const max = heroMaxHp(content, hero)
   const classMods = classRule(content, hero.class)?.modifiers ?? {}
-  const xpToNext = xpToLeave(hero.level)
+  const xpToNext = xpToLeave(hero.level, content)
   const eta = (deadline: number | undefined) => (deadline === undefined ? 0 : Math.max(0, deadline - hero.lastTick))
   // Area names carry bold marks, rendered by the templates like log summaries; another language's article sits outside them.
   const area = (id: string | undefined, use: 'at' | 'into' | 'object') => (locale === 'en' ? bold(biomeName(id)) : deviceArea(locale, biomeName(id), use))

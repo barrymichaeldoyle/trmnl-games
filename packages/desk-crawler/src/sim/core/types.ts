@@ -795,6 +795,15 @@ export interface Standoff {
   readonly untilTick: number
 }
 
+/**
+ * D251: the level curve's slow-down. Each ramp raises the share of the shared curve's XP a level takes, in a straight
+ * line from the share reached so far at level `from` to `pct` at level `to`; the share then holds until the next ramp.
+ * Ramps are in level order and never lower the share, so a later catalog only ever asks for more XP at a level.
+ */
+export interface LevelCurve {
+  readonly ramps: readonly { readonly from: number; readonly to: number; readonly pct: number }[]
+}
+
 export interface ContentCatalog {
   readonly contentVersion: string
   readonly constants: SimulationConstants
@@ -837,6 +846,8 @@ export interface ContentCatalog {
    * the hero sleeps until the player makes room (D18/D19). A sleeper under a catalog with this rule wakes next tick.
    */
   readonly keepGoingWhenFull?: true
+  /** D251: how much more XP a level takes than the shared curve, from a level on. Absent in catalogs before v31: the shared curve as it is. */
+  readonly levelCurve?: LevelCurve
   /** Absent before v9 (P31): without it a hero has no to-do list and draws nothing from the `quest` stream. */
   readonly todo?: TodoRule
   /** Absent before v12 (P35): every feature is on from level 1. */

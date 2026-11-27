@@ -29,7 +29,7 @@ const isCount = (value: number): boolean => Number.isSafeInteger(value) && value
 export function assertHeroInvariants(hero: HeroState, inventory: readonly ItemSnapshot[], content: ContentCatalog): void {
   const { constants } = content
   if (!Number.isSafeInteger(hero.level) || hero.level < 1) fail('LEVEL', `invalid level ${hero.level}`)
-  if (!isCount(hero.xp) || hero.xp >= xpToLeave(hero.level)) fail('XP', `xp ${hero.xp} outside level ${hero.level}`)
+  if (!isCount(hero.xp) || hero.xp >= xpToLeave(hero.level, content)) fail('XP', `xp ${hero.xp} outside level ${hero.level}`)
   if (!isCount(hero.lifetimeXp)) fail('LIFETIME_XP', 'lifetime XP must be a safe nonnegative integer')
   if (!isCount(hero.gold)) fail('GOLD', `invalid gold ${hero.gold}`)
   const max = heroMaxHp(content, hero)

@@ -1,5 +1,6 @@
 import { ACTIVE_CONTENT, catalogs, type CatalogId } from '@trmnl-games/desk-crawler/content'
 import { remapRung, rungSatisfied } from '@trmnl-games/desk-crawler/sim/core/career'
+import { rescaleXp } from '@trmnl-games/desk-crawler/sim/core/stats'
 import type { ContentCatalog } from '@trmnl-games/desk-crawler/sim/core/types'
 import { v } from 'convex/values'
 import type { Doc } from './_generated/dataModel'
@@ -29,31 +30,46 @@ export async function getOrCreateWorld(ctx: MutationCtx): Promise<Doc<'worldStat
  * Switch the content catalog the next run pins (operations.md "Content releases"). Refused while a run is
  * active, so no run mixes catalogs; runs already started keep the version they recorded. D135: career pointers are
  * indices into the ladder, so the same transaction moves every hero to the same rung by id under the new ladder.
+ * D251: when the level curve differs, it also gives every hero the same share of its level under the new curve.
  */
 export const setActiveContentVersion = internalMutation({
   args: { contentVersion: v.string() },
-  returns: v.object({ from: v.string(), to: v.string(), heroesMoved: v.number() }),
+  returns: v.object({ from: v.string(), to: v.string(), heroesMoved: v.number(), heroesRescaled: v.number() }),
   handler: async (ctx, { contentVersion }) => {
     const switched = await setEngineContentVersion(ctx, DESK_CRAWLER_RUNTIME, contentVersion)
-    const from = catalogs[switched.from as CatalogId]?.career
+    const before = catalogs[switched.from as CatalogId]
     const content = catalogs[switched.to as CatalogId]
+    const from = before?.career
     const to = content?.career
+    const ladderChanged = from !== undefined && to !== undefined && from !== to
+    // D251: a catalog with another level curve keeps every hero at the same share of its level.
+    const curveChanged = before !== undefined && content !== undefined && before.levelCurve !== content.levelCurve
     let heroesMoved = 0
-    if (from !== undefined && to !== undefined && from !== to) {
-      // A release operation, once per catalog switch: one pass over every hero, writing only those that move.
+    let heroesRescaled = 0
+    if (ladderChanged || curveChanged) {
+      // A release operation, once per catalog switch: one pass over every hero, writing only those that change.
       for await (const hero of ctx.db.query('heroes')) {
+        const patch: { career?: NonNullable<typeof hero.career>; xp?: number } = {}
+        if (curveChanged) {
+          const xp = rescaleXp(hero.level, hero.xp, before!, content!)
+          if (xp !== hero.xp) patch.xp = xp
+        }
         const career = hero.career
-        if (career === undefined) continue
-        const heroState = toHeroState(hero)
-        const rung = remapRung(from, to, career.rung, (entry) => !rungSatisfied(entry, heroState, content!))
-        // A guarantee belongs to its rung, so it goes when the rung under the pointer changes, even at the same index.
-        const same = from.rungs[career.rung]?.id === to.rungs[rung]?.id
-        if (rung === career.rung && (same || career.armedAt === undefined)) continue
-        const { armedAt: _a, armedCount: _c, fired: _f, ...rest } = career
-        await ctx.db.patch(hero._id, { career: same ? { ...career, rung } : { ...rest, rung } })
-        heroesMoved += 1
+        if (ladderChanged && career !== undefined) {
+          const heroState = toHeroState(hero)
+          const rung = remapRung(from!, to!, career.rung, (entry) => !rungSatisfied(entry, heroState, content!))
+          // A guarantee belongs to its rung, so it goes when the rung under the pointer changes, even at the same index.
+          const same = from!.rungs[career.rung]?.id === to!.rungs[rung]?.id
+          if (!(rung === career.rung && (same || career.armedAt === undefined))) {
+            const { armedAt: _a, armedCount: _c, fired: _f, ...rest } = career
+            patch.career = same ? { ...career, rung } : { ...rest, rung }
+            heroesMoved += 1
+          }
+        }
+        if (patch.xp !== undefined) heroesRescaled += 1
+        if (patch.career !== undefined || patch.xp !== undefined) await ctx.db.patch(hero._id, patch)
       }
     }
-    return { ...switched, heroesMoved }
+    return { ...switched, heroesMoved, heroesRescaled }
   },
 })

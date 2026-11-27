@@ -29,6 +29,7 @@ import { contentV27 } from './v27'
 import { contentV28 } from './v28'
 import { contentV29 } from './v29'
 import { contentV30 } from './v30'
+import { contentV31 } from './v31'
 
 /**
  * Every supported catalog version. Runs pin one; a balance change after launch
@@ -65,9 +66,10 @@ export const catalogs = {
   v28: contentV28,
   v29: contentV29,
   v30: contentV30,
+  v31: contentV31,
 } as const satisfies Record<string, ContentCatalog>
 
 export type CatalogId = keyof typeof catalogs
 
 /** New worlds start here; a live world switches with `world.setActiveContentVersion` between runs. */
-export const ACTIVE_CONTENT: CatalogId = 'v30'
+export const ACTIVE_CONTENT: CatalogId = 'v31'

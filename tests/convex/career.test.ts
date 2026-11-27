@@ -173,6 +173,26 @@ describe('career ladder backend (P35)', () => {
     expect(view.unlocks.map((entry) => entry.feature)).toEqual(['todo', 'choices', 'merchant', 'stances', 'raids'])
   })
 
+  it('keeps every hero at the same share of its level when the world switches to the slower curve, and back (D251)', { timeout: 30_000 }, async () => {
+    await seedWorld(t, { activeContentVersion: 'v30', currentTick: 10 })
+    const low = await seedHero(t, { level: 8, xp: 123 }, 'Lo')
+    const mid = await seedHero(t, { level: 15, xp: 1000 }, 'Mi')
+    const top = await seedHero(t, { level: 30, xp: 5000 }, 'To')
+    const switched = await t.mutation(internal.world.setActiveContentVersion, { contentVersion: 'v31' })
+    expect(switched).toMatchObject({ from: 'v30', to: 'v31', heroesRescaled: 2 })
+    expect((await heroDoc(t, low)).xp).toBe(123)
+    expect((await heroDoc(t, mid)).xp).toBe(1500)
+    expect((await heroDoc(t, top)).xp).toBe(15000)
+    // The companion reads the new level length, and the next run accepts the hero.
+    expect((await as(t, 'To').query(api.heroes.mine, {}))!).toMatchObject({ level: 30, xp: 15000, xpToNext: 34632 })
+    vi.setSystemTime(SLOT)
+    await runTick(t)
+    expect((await heroDoc(t, top)).simulationState).toBe('healthy')
+    expect(await t.mutation(internal.world.setActiveContentVersion, { contentVersion: 'v30' })).toMatchObject({ heroesRescaled: 2 })
+    expect((await heroDoc(t, mid)).xp).toBeLessThan(1100)
+    expect((await heroDoc(t, low)).xp).toBeGreaterThanOrEqual(123)
+  })
+
   it('moves every hero to the same rung by id when the world switches from v16 to v17, and back (D135)', { timeout: 30_000 }, async () => {
     await seedWorld(t, { activeContentVersion: 'v16', currentTick: 10 })
     // v16 indices: 12 is the elite goal, 13 the raid goal, 14 the Cafeteria goal; 24 is past the end.
@@ -191,7 +211,7 @@ describe('career ladder backend (P35)', () => {
       await ctx.db.patch(after, { career: { rung: 14, startedTick: 0, reached: [], armedAt: 2, armedCount: 1 } })
       await ctx.db.patch(done, { career: { rung: 24, startedTick: 0, reached: [] } })
     })
-    expect(await t.mutation(internal.world.setActiveContentVersion, { contentVersion: 'v17' })).toEqual({ from: 'v16', to: 'v17', heroesMoved: 5 })
+    expect(await t.mutation(internal.world.setActiveContentVersion, { contentVersion: 'v17' })).toEqual({ from: 'v16', to: 'v17', heroesMoved: 5, heroesRescaled: 0 })
     expect((await heroDoc(t, before)).career).toEqual({ rung: 12, startedTick: 0, reached: [], armedAt: 3, armedCount: 0 })
     // On the raid goal: the first new goal the hero has not met becomes current, reached rewards untouched.
     expect((await heroDoc(t, low)).career).toEqual({ ...onRaid, rung: 13 })
@@ -207,7 +227,7 @@ describe('career ladder backend (P35)', () => {
     expect(boldView.career).toMatchObject({ rung: 14, current: { id: 'first_raid' } })
     expect(boldView.career!.rungs.filter((rung) => ['level_7', 'go_bold'].includes(rung.id)).map((rung) => rung.state)).toEqual(['done', 'done'])
     // Rolling back lands a hero on either new goal on the raid goal.
-    expect(await t.mutation(internal.world.setActiveContentVersion, { contentVersion: 'v16' })).toEqual({ from: 'v17', to: 'v16', heroesMoved: 4 })
+    expect(await t.mutation(internal.world.setActiveContentVersion, { contentVersion: 'v16' })).toEqual({ from: 'v17', to: 'v16', heroesMoved: 4, heroesRescaled: 0 })
     for (const id of [low, balanced, bold]) expect((await heroDoc(t, id)).career).toEqual(onRaid)
     expect((await heroDoc(t, after)).career!.rung).toBe(14)
     expect((await heroDoc(t, done)).career!.rung).toBe(24)

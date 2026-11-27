@@ -60,7 +60,8 @@ Salvage is explicit and only explicit. No automatic salvage, no "salvage everyth
 | tier 3, +0 | Reinforce to +1 | 8 Scrap + 2 Parts + 1,000 gold | stat + 1; sale value unchanged |
 | tier 3, +1 | Reinforce to +2 | 12 Scrap + 4 Parts + 1 Component + 3,000 gold | stat + 1 |
 | tier 3, +2 | Reinforce to +3 | 16 Scrap + 6 Parts + 2 Components + 8,000 gold | stat + 1 |
-| tier 3, +3 | none | | the sheet reads "Fully reinforced" |
+| tier 3, +3 (before content v31) | none | | the sheet reads "Fully reinforced" |
+| +3, +4, +5 (D251, content v31) | Reinforce to +4, +5, +6 | 24 Scrap + 10 Parts + 4 Components + 12,000 gold; 32 + 14 + 6 + 18,000; 40 + 20 + 8 + 26,000 | stat + 1 a step; +6 reads "Fully reinforced". +1 to +3 keep their prices. Both slots from +3 to +6 cost 112,000 gold against the 500 to 1,300 a day a Boiler Room hero earns |
 | tier 3, any reinforcement, hero at level 20 or above (D228, content v30) | Upgrade to Mk IV | 10 Scrap + 6 Parts + 2 Components + 2,500 gold | as above for tier 4 (attack 18, defense 14); `requiredLevel` 20; the reinforcement carries over, so Mk III +3 becomes Mk IV +3 |
 | tier 4, +0 to +2 | Reinforce to +1, +2, +3 | as the tier-3 rows | stat + 1 |
 

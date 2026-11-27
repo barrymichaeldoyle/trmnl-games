@@ -268,6 +268,18 @@ export function validateCatalog(content: ContentCatalog): string[] {
     if (content.unlocks.raids > 1 && content.raids === undefined) problems.push('raid unlock without raid rules')
     if (content.unlocks.workbench !== undefined && content.workbench === undefined) problems.push('workbench unlock without a workbench')
   }
+  // D251: a level curve only ever asks for more XP, in whole levels and percent, with ramps in level order.
+  if (content.levelCurve) {
+    let pct = 100
+    let at = 1
+    for (const ramp of content.levelCurve.ramps) {
+      if (![ramp.from, ramp.to, ramp.pct].every((n) => Number.isSafeInteger(n)) || ramp.from < at || ramp.to <= ramp.from) problems.push(`level curve ramp ${ramp.from} to ${ramp.to} is out of order`)
+      if (ramp.pct < pct || ramp.pct > 1000) problems.push(`level curve ramp to level ${ramp.to} must hold or raise the share, to 1000% at most`)
+      pct = ramp.pct
+      at = ramp.to
+    }
+    if (content.levelCurve.ramps.length < 1 || content.levelCurve.ramps.length > 8) problems.push('a level curve has one to eight ramps')
+  }
   if (content.career) {
     const counters = new Set(Object.keys(zeroCounters()))
     const ids = new Set<string>()

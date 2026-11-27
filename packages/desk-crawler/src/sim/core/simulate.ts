@@ -721,7 +721,7 @@ class TickRun {
     // Rewards, level-ups and lifetime counters.
     let levelsGained = 0
     if (xpGranted > 0) {
-      const level = applyXp(h.level, h.xp, xpGranted)
+      const level = applyXp(h.level, h.xp, xpGranted, this.content)
       levelsGained = level.levelsGained
       h.level = level.level
       h.xp = level.xp

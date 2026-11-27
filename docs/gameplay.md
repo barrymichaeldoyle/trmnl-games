@@ -28,7 +28,7 @@ Derived stats at level L:
 - Maximum HP = `100 + 12 * (L - 1)`.
 - Base attack = `10 + 2 * (L - 1)`; add the equipped weapon's attack.
 - Base defense = `4 + floor(0.75 * (L - 1))`; add the equipped armor's defense.
-- XP required to leave level L = `floor(50 * L^1.6)`.
+- XP required to leave level L = `floor(50 * L^1.6)`, the shared curve, times the catalog's share for the level (D251, content v31): 100% to level 10, rising in a straight line to 200% at level 20 and 300% at level 30, and 300% from there (`levelCurve`, `xpToLeave(level, content)`). A catalog without a curve plays the shared curve as it is. The world switch keeps every hero at the same share of its level (`rescaleXp`), so a slower curve never moves a progress bar back.
 
 Store level, current-level XP and lifetime XP. ATK/DEF/maximum HP are derived by one shared domain function. No DEX, INT, MP, crit, dodge, hunger, status effects, stance or passive skills in MVP.
 
