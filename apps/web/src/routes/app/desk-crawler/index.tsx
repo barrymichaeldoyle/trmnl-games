@@ -17,6 +17,7 @@ import { codeSearch, heroKeepsake } from '../../../lib/scanCodes'
 import { TodoCard, type TodoView } from './-todo'
 import { ComingUp, GoalCard, type CareerView, type UnlockView } from './-career'
 import { NewBadgesCard } from './-newBadges'
+import { WithinReachOnHero } from './-withinReach'
 import { BetterGearCard, WeekResultCard } from './-heroCards'
 import { ConfirmSheet, Consequences } from './-confirm'
 import { Sheet, SheetTitle } from './-bagSlots'
@@ -270,6 +271,9 @@ function HeroSheet({ hero }: { hero: HeroView }) {
       ) : null}
 
       {hero.todo ? <TodoCard todo={hero.todo} biomes={hero.biomes} healthy={healthy} notify={notify} /> : null}
+
+      {/* D253: for veterans only (level 20 or the ladder finished), the three badges nearest their target, after anything the hero needs. */}
+      <WithinReachOnHero level={hero.level} careerDone={hero.career != null && hero.career.current === null} />
 
       {/* D157: locked features are one line for the soonest, not a stack of cards. */}
       <ComingUp unlocks={hero.unlocks} roster={hero.roster} />

@@ -128,6 +128,17 @@ These are proposals with the recommended option first. Barry approves or changes
 7. **Player control.** (a) Walk away plus the existing potion and stance controls. (b) A "push on" toggle that ignores the rest line. Recommend (a): (b) is a death button in a passive game.
 8. **Player-facing name.** "Dug in" (an elite that has dug in). Not "boss", which suggests something unique and authored, and not "persistent", which is jargon.
 
+## Per-floor numbers (D252)
+
+Content v32 adds `standoff.byTier`: per floor difficulty tier, a dig-in chance and the dug-in elite's HP and attack shares in place of the rule's own. A tier not listed, or a field left out, keeps the rule's number, and the dig-in draw is the same single draw D163 takes on every new elite combat, so a catalog without the field, and every floor not listed, plays as before (`tests/sim/vault.test.ts` replays tiers 3 to 5 against v31). The validator holds each tier's numbers to the rule's bounds and requires the tier to name a floor where an elite can dig in.
+
+| Floor tier | Dig-in chance | Dug-in HP | Dug-in attack |
+| --- | ---: | ---: | ---: |
+| 3 to 5 (Cafeteria, Archive, Garage) | 12% | 1,000% | 180% |
+| 6 and 7 (Boiler Room, Vault) | 18% | 800% | 155% |
+
+D163's numbers were tuned against floors a hero out-levels within a week. Since content v31 a hero stays near a deep floor's own level for weeks, where the same elite is a much harder fight, and with a seventh floor the deep floors are where veterans spend all their time. Twice the chance (24%) at the old strength was won barely one time in four in the harness. At 24%, 800% and 155% the Vault's knockouts read 1.4 / 1.0 / 1.3% of hero-days for daily, three-day and weekly managers against a gate of about 1%, so the chance came down to 18%: the Vault reads 0.9 / 1.0 / 1.0% and the Boiler Room 1.0 / 0.5 / 1.0%. A dug-in elite on the two deepest floors is now met 1.5 to 1.7 times a week against 1.1 to 1.2 on the v31 Boiler Room, about one and a half times as often, won about three times in five and ends in a knockout about one time in six ([evidence](evidence/vault.md)). Duration, rewards, the level and floor gates and everything a player can do are unchanged.
+
 ## Build notes (D163, 2026-10-14)
 
 Built in one pass, E1 to E5, as content v24 with template v55 and achievement catalog version 13, then retuned the same day when Barry asked for real risk. Where the build differs from the spec above:

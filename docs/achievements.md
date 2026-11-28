@@ -4,7 +4,7 @@ Designed on 2026-10-06 under D65. Barry asked for achievements that grow with ea
 
 ## Player experience
 
-Achievements are permanent recognitions of things the hero has already done. They live under Records in the companion and never read as a task list. Each card shows the name, a one-line office joke, when it was earned, and its rarity: "7% of heroes have this". Tiered families show as one card with the current tier, the next threshold and a small progress figure ("Paper Imp: 23 of 25 for tier III").
+Achievements are permanent recognitions of things the hero has already done. They live under Records in the companion and never read as a task list, with one owner-approved exception for veterans: the [Within reach](#within-reach-d253) card (D253). Each card shows the name, a one-line office joke, when it was earned, and its rarity: "7% of heroes have this". Tiered families show as one card with the current tier, the next threshold and a small progress figure ("Paper Imp: 23 of 25 for tier III").
 
 Rarity bands reuse the game's own vocabulary, so a glance works without the number:
 
@@ -23,6 +23,17 @@ Rules carried over from the [TRMNL experience](trmnl-experience.md) and [keepsak
 - Achievements have no XP, gold, gear, combat or ranking effect. Cosmetic titles stay a v3.0 question.
 - Retroactive by construction: an achievement is a predicate over lifetime counters, so a hero who did the deed before the achievement existed earns it on the first tick after release. Counters that do not exist cannot be backfilled, which is why O14 exists.
 - Missing one is never shown as failure. A family card appears once its first tier is earned. On the Achievements page (D126) each shelf holds its unearned families as dashed "?" slots showing only the first tier's rarity, never a name or a requirement. The one exception is a single hint (D127): a day after the last unlock, the summary may name one companion action (sell, buy, travel, change stance, answer a decision, enter a keepsake code) that moves an achievement. Legendary tiers are never previewed, so the top rung stays a surprise.
+
+## Within reach (D253)
+
+Long-time players (level 24 to 38, about six weeks in, a median 149 of 259 badges in November 2026) had run out of visible goals while many badges were still in reach: 500 wins against one monster, 10,000 adventures, the long-service levels. A small "Within reach" card lists the three unearned badges the hero is nearest, each with its badge in the frame it would earn, its name and tier numeral, the D241 goal line and a bar with the figures ("412/500").
+
+- **Candidates.** One per family: the family's next tier (`familyProgress`), since a later tier is never nearer. It is kept when its value is above zero and below its target (a met tier not yet written unlocks on the next evaluation, so it is not offered) and the hero can earn it as it stands: not another class's badge (P37), and no monster, floor or every-floor set piece behind a floor the hero's level has not opened. A floor the level opens counts even if the hero has never been there.
+- **Order.** Highest share of the target first (compared by cross-multiplying, so rounding never decides); ties go to the smaller amount left, then catalog order. Deterministic, and it reads the catalog, so appended families join without a change.
+- **Level and bag badges count from where the hero stands**, so a new hero's level 1 and starter bag already show as progress toward Promoted and the bag ladder. That is the honest figure, and it keeps the card from being empty on day one.
+- **Where.** At the top of the Achievements page for every hero, above the summary (whose old "Closest" row it replaces). On the Hero page only from level 20 (`WITHIN_REACH_HERO_LEVEL`) or once the career ladder is finished, after the to-do card, with a link to the Achievements page; a newer player sees no list there. With nothing in reach the card is absent.
+- **What it shows that the shelves do not.** A family with no tier earned keeps its dashed "?" slot on its shelf, but in this card it shows its name, picture and goal: a badge already started is no longer a surprise worth keeping. Legendary tiers are shown too, since the long deeds are the point. The D127 hint is unchanged.
+- **Data.** Computed in `withinReach` (`packages/desk-crawler/src/sim/core/achievements.ts`) from the state `achievements.mine` already reads, and sent as its `withinReach` field. No new table, query or index; the Hero page subscribes to `achievements.mine` only for a veteran. Tests: `tests/sim/within-reach.test.ts`, and the veteran case in `tests/convex/achievements.test.ts`.
 
 ## Catalog rules
 
@@ -178,7 +189,7 @@ Single-tier achievements over several counters.
 | `floor_cleared_4` | Archive Cleared | Twenty-five of each in the Archive. | tier III of all four Archive families (catalog version 7, D133) |
 | `floor_cleared_5` | Garage Cleared | Twenty-five of each in the Parking Garage. | tier III of all four Parking Garage families (catalog version 7, D133) |
 
-Set pieces are recomputed when the catalog version changes, so adding a biome in v2.0 makes Office Census harder for new unlocks and never revokes an earned one. Content v16 (D133) did exactly that: Office Census now needs all twenty monsters and Full Tour all five floors under the pinned catalog; content v30 (D228) makes it twenty-four and six.
+Set pieces are recomputed when the catalog version changes, so adding a biome in v2.0 makes Office Census harder for new unlocks and never revokes an earned one. Content v16 (D133) did exactly that: Office Census now needs all twenty monsters and Full Tour all five floors under the pinned catalog; content v30 (D228) makes it twenty-four and six, and content v32 (D252) twenty-eight and seven.
 
 ### Counter families
 
@@ -269,6 +280,7 @@ Each release appends families for its new system under a new catalog version; it
 | D139 Office calendar | Office calendar (occasions on duty for: 1, 6, 12; its own shelf) and Thirteenth Floor (one tier: caught in a Friday the 13th raid mishap, on the Raids shelf), built as catalog version 9 on 2026-10-13. Read from the `occasionsSeen` and `raidMishaps` counters, so heroes who saw an occasion before the catalog earn them on their next evaluation. The top tier stops at twelve because Leap Day comes once every four years |
 | v1.2 Other people | Office raider (raids won) and Desk defender (raids repelled) shipped as catalog version 3 on 2026-10-08 (D110); world events survived shipped as Office calendar (D139). Networking (meetings from either side: 1, 10, 50; its own Coworkers shelf) built as catalog version 10 on 2026-10-13 (D141). Lost and found (other players' spares found: 1, 10, 25: Lost and Found, Label Reader, Head of Lost Property; on the Coworkers shelf) built as catalog version 11 on 2026-10-13 (D145); nothing counts spares dropped, which would reward dying. "Meetings with the same hero" was dropped: a predicate reads counters, and a per-pair count grows without bound |
 | D228 The Boiler Room | Pipe Python, Fuse Box Fiend, Furnace Hound and Caretaker (five tiers each on the shared ladder, category "Boiler Room monster"), Boiler Room Cleared (twenty-five of each) and Long service (level 24, 28, 32, 40 and 50: Vice President, Partner, Board Member, Chief Executive, Founder, under Lifetime), built as catalog version 14 on 2026-11-10. Office Census and Full Tour now need twenty-four monsters and six floors under the pinned catalog |
+| D252 The Vault | Ledger Moth, Time Lock, Bearer Bond and Silent Partner (five tiers each on the shared ladder, category "Vault monster") and Vault Cleared (`floor_cleared_7`, twenty-five of each), built as catalog version 15 on 2026-11-27: 75 families and 280 ids. Office Census and Full Tour now need twenty-eight monsters and seven floors under the pinned catalog |
 | v2.0 Depth | Archive and Parking Garage monsters (five tiers each), salvage, upgrades, persistent elite defeats, dungeon clears |
 | v2.1 Guilds | Raid contributions, hall contributions |
 | v3.0 Seasons | Prestige count, seasons completed (owner-keyed, so they survive a retired hero) |

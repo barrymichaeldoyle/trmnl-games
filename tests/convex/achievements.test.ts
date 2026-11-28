@@ -5,6 +5,7 @@ import { api, internal } from '@trmnl-games/backend/api'
 import schema from '../../apps/backend/convex/schema'
 import { achievementState, awardAchievements } from '../../apps/backend/convex/lib/achievements'
 import { ACHIEVEMENTS_VERSION } from '@trmnl-games/desk-crawler/content/achievements'
+import { allSatisfied } from '@trmnl-games/desk-crawler/sim/core/achievements'
 import { contentV1 } from '@trmnl-games/desk-crawler/content/v1'
 import { zeroCounters } from '@trmnl-games/desk-crawler/sim/core/starter'
 import { runTick, seedHero, seedWorld, world, type T } from './helpers'
@@ -117,6 +118,26 @@ describe('achievements (D65)', () => {
     expect(imp.earned).toMatchObject({ id: 'slay_paper_imp_2', name: 'Blue Bin Regular' })
     expect(view.rarity).toMatchObject({ totalPlayers: 1 })
     expect(view.rarity.counts.slay_paper_imp_2).toBe(1)
+  })
+
+  it('serves the three badges within reach of a veteran, nearest first (D253)', async () => {
+    await seedWorld(t)
+    const counters = { ...zeroCounters(), ticksExplored: 9_000, deaths: 90, potionsUsed: 120, combatWins: 412, monsterWins: { paper_imp: 412 } }
+    const heroId = await seedHero(t, { level: 30, bagCapacity: 20, counters, achievementsVersion: ACHIEVEMENTS_VERSION }, 'Ana')
+    // The badges the hero already holds, as its ticks would have written them.
+    await t.run(async (ctx) => {
+      const hero = (await ctx.db.get(heroId))!
+      for (const def of allSatisfied(achievementState(hero, 0), contentV1)) {
+        await ctx.db.insert('heroAchievements', { userId: hero.userId, heroId, achievementId: def.id, unlockedAt: Date.now(), tick: 1, catalogVersion: ACHIEVEMENTS_VERSION })
+      }
+    })
+    const view = await t.withIdentity({ issuer: 'issuer', subject: 'Ana' }).query(api.achievements.mine, {})
+    // Level 30 of 32 (94%), then 90 of 100 knockouts before 9,000 of 10,000 adventures: the same share, fewer to go.
+    expect(view.withinReach).toEqual([
+      { id: 'long_service_3', family: 'long_service', tier: 3, goal: 'Reach level 32', value: 30, target: 32 },
+      { id: 'knockouts_4', family: 'knockouts', tier: 4, goal: 'Get knocked out 100 times', value: 90, target: 100 },
+      { id: 'adventures_5', family: 'adventures', tier: 5, goal: 'Go on 10,000 adventures', value: 9_000, target: 10_000 },
+    ])
   })
 
   it('counts sales and potions from intents and awards their first tiers', async () => {

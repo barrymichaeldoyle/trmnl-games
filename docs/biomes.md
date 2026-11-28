@@ -1,6 +1,6 @@
 # The Archive and the Parking Garage, with field notes
 
-Status: built and live 2026-10-12 as content v16 (D133, [evidence](evidence/biomes.md)); production switched from v15 at about 19:10 UTC, run 818 clean. Two floors below the Cafeteria Depths, and a bestiary-style lore layer for all five floors and twenty monsters. The sixth floor, the Boiler Room, is [below](#the-boiler-room-d228) (D228, content v30).
+Status: built and live 2026-10-12 as content v16 (D133, [evidence](evidence/biomes.md)); production switched from v15 at about 19:10 UTC, run 818 clean. Two floors below the Cafeteria Depths, and a bestiary-style lore layer for all five floors and twenty monsters. The sixth floor, the Boiler Room, is [below](#the-boiler-room-d228) (D228, content v30), and the seventh, the Vault, [after it](#the-vault-d252) (D252, content v32).
 
 ## Why now
 
@@ -80,6 +80,41 @@ The gate is D133's: managed cohorts' knockouts on the new floor at or under the 
 ### Ladder, achievements, art
 
 One rung, "Win a fight in the Boiler Room" (200 gold), is inserted right before the +3 goal at the end of the ladder, and "Reach level 20" now says what it opens ([objectives](objectives.md), change 15). A floor-win goal now counts a win on the named floor or any deeper one: the first 90-day run held fifty of a hundred and fifty weekly visitors on the Garage goal, since a weekly visitor at level 15 goes to the Archive and comes back at level 20 and goes straight to the Boiler Room. Achievement catalog version 14 appends four monster families, Boiler Room Cleared, and Long service (levels 24 to 50), so Office Census and Full Tour need twenty-four monsters and six floors ([achievements](achievements.md)). One backdrop (two riveted boilers, a furnace with a glowing grate, gauges, a fuse board, a grating floor) and four sprites on the scene paths, furnace-copper bands on the hero card and the companion, and the public floor picture from `tools/landing/floors.ts`. No template change.
+
+## The Vault (D252)
+
+Status: built 2026-11-27 as content v32 ([evidence](evidence/vault.md)). The seventh floor, under the Boiler Room, and the first built for the slower levels of content v31 (D251).
+
+Content v31 made four levels past level 28 last sixteen to twenty-four days and left the Boiler Room as the last floor from level 20 on. The Vault gives that stretch a floor of its own.
+
+| Floor | Level | Tier | Gear | Combat / Loot / Trap / Rest | Loot gold | Trap damage | Potion share | Monsters |
+| --- | ---: | ---: | ---: | --- | --- | --- | ---: | --- |
+| Vault (`vault`) | 28 | 7 | 5 | 50 / 25 / 15 / 10 | 20–24 | 60–95 | 35 (D222, as the Boiler Room) | Ledger Moth, Time Lock, Bearer Bond, Silent Partner |
+
+Past the boilers, behind a door two feet thick that somebody left on the latch, is the firm's strongroom: dormant accounts, sealed tenders, the original lease, and everything else the company would rather forget. To-do pay is 75 gold a task (tier 7 targets continue the tier-3 ranges, gold targets at 2.6 times); potion drops are 0 minor / 15 healing / 85 major; the floor has its own field notes, two arrivals, eight victories, six gold finds, eighteen mishaps with one callback, six rests, three elite victories, three jackpots, three gear finds, two signature lines a monster and three dug-in and three won lines for standoffs.
+
+**Tier-5 gear.** `gearTiers[5]` is attack 25 / defense 20, required level 28, sale value 96, continuing the 3 / 7 / 12 / 18 and 2 / 5 / 9 / 14 curves; four templates drop there (Bill Spike −1, Vault Key +1, Pinstripe Mail −1, Strongbox Plate +1). The workbench gains one step, Upgrade to Mk V (16 Scrap + 10 Parts + 4 Components + 6,000 gold), which keeps a piece's reinforcement as the Mk IV step does: Mk IV +6 becomes Mk V +6. Nothing in the rules changed for it: `nextStep` already reads the hero's level (D228), so a Mk IV piece reinforces as before until level 28 ([salvage](salvage.md)).
+
+### Monster numbers
+
+Fitted to the Boiler Room's ratios at its own unlock: at level 28 in common tier-4 gear (424 HP, attack 82, defense 38) a fight takes three to four rounds and costs 26% to 35% of max HP before potions. XP is not fitted the same way. Every earlier floor paid about 1.5 times the floor above it, which would cancel v31's level curve inside one floor, so the Vault pays about 1.27 times the Boiler Room (a mean of 197 XP a fight against 155).
+
+| Monster | HP | ATK | DEF | XP | Gold |
+| --- | ---: | ---: | ---: | --- | --- |
+| Ledger Moth | 225 | 56 | 24 | 166–186 | 19–22 |
+| Time Lock | 250 | 60 | 27 | 176–198 | 20–23 |
+| Bearer Bond | 272 | 64 | 25 | 190–216 | 20–24 |
+| Silent Partner | 258 | 68 | 30 | 206–236 | 21–25 |
+
+The gate is D133's, as for the Boiler Room, with one more line: XP a day on the Vault no more than about 1.3 times the Boiler Room's ([evidence](evidence/vault.md)).
+
+### Dug-in elites on the two deepest floors
+
+`standoff.byTier` gives a floor tier its own dig-in chance and its own dug-in HP and attack shares; a tier not listed keeps the rule's numbers, and the draw is the one D163 already takes, so every other floor replays as it did. Tiers 6 and 7 (the Boiler Room and the Vault) set 18% dig-in, 800% HP and 155% attack against 12%, 1,000% and 180% everywhere else: 1.5 to 1.7 dug-in elites a week down there in the harness instead of 1.1 to 1.2, each a little softer. The first numbers were 24%, 800% and 155%; at those the Vault's knockouts read 1.4 / 1.0 / 1.3% of hero-days for daily, three-day and weekly managers, and at 18% they read 0.9 / 1.0 / 1.0%. D163's numbers were tuned against floors a hero out-levels within a week; since v31 a hero stays near a deep floor's own level for weeks ([elites](elites.md#per-floor-numbers-d252)).
+
+### Ladder, achievements, art
+
+One rung, "Win a fight in the Vault" (250 gold), sits right after "Reach level 28", whose blurb now says what it opens ([objectives](objectives.md), change 17). Both are inside the run of goals v31 put before "Reinforce an item to +3", so a hero switching from v30 on that goal or past the end of its ladder meets them in turn. A hero switching from v31 meets the Vault goal only when it stands on "Reach level 28" or "Finish 100 to-do tasks"; one already further along is not sent back to it (change 17 says who that is). Achievement catalog version 15 appends four monster families and Vault Cleared, so Office Census and Full Tour need twenty-eight monsters and seven floors ([achievements](achievements.md)). One backdrop (the round strongroom door with its wheel, walls of deposit boxes, the framed lease, an alarm bell, coin stacks, a tiled floor) and four sprites on the scene paths, banker's-lamp green bands on the hero card and the companion, four bag icons, a safe for the Vault Cleared badge, and the public floor picture from `tools/landing/floors.ts`. No template change.
 
 ## What does not change
 

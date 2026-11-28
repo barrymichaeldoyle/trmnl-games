@@ -11,14 +11,15 @@ import { AchievementHint } from './-achievementHint'
 import { DcBadge } from './-badge'
 import { goalText } from '@trmnl-games/desk-crawler/content/achievementGoals'
 import { useNewBadges } from './-newBadges'
-import { formatDate, formatNumber, useLocale, useT } from '../../../lib/i18n'
+import { WithinReachCard, type ReachView } from './-withinReach'
+import { formatDate, useLocale, useT } from '../../../lib/i18n'
 import { useContent } from '../../../lib/useContent'
 import { dcAchievementsMessages, shelfTitle } from '../../../i18n/dcAchievements'
 import { INTL_TAG, type Locale } from '@trmnl-games/platform'
 
 type Earned = { id: string; name: string; blurb: string; goal?: string; tier: number; unlockedAt: number | null }
 type Family = { family: string; name: string; category: string; tier: number; tiers: number; earned: Earned | null; next: { id: string; tier: number; goal?: string } | null; value: number; target: number }
-type View = { unlocked: Array<{ id: string; unlockedAt: number }>; families: Family[]; rarity: { counts: Record<string, number>; totalPlayers: number; scoreAt: number } | null }
+type View = { unlocked: Array<{ id: string; unlockedAt: number }>; families: Family[]; withinReach?: ReachView; rarity: { counts: Record<string, number>; totalPlayers: number; scoreAt: number } | null }
 
 const BAND_TONE: Record<RarityBand, string> = { common: 'text-muted', uncommon: 'text-xp-ink', rare: 'text-rare-ink', legendary: 'text-gold-ink' }
 type T = (typeof dcAchievementsMessages)['en']
@@ -191,7 +192,6 @@ function Summary({ view, earned, onOpen }: { view: View; earned: EarnedFamily[];
   const t = useT(dcAchievementsMessages)
   const c = useContent()
   const locale = useLocale()
-  const n = (value: number) => formatNumber(locale, value)
   // Only what the last hourly tally has counted: one earned since then would read as held by nobody.
   const counted = (f: EarnedFamily) => (view.rarity?.counts[f.earned.id] ?? 0) > 0
   const share = (f: EarnedFamily) => (view.rarity && view.rarity.totalPlayers > 0 ? (view.rarity.counts[f.earned.id] ?? 0) / view.rarity.totalPlayers : 1)
@@ -199,11 +199,8 @@ function Summary({ view, earned, onOpen }: { view: View; earned: EarnedFamily[];
   const notCommon = (f: EarnedFamily) => rarityOf(f.earned.id, view.rarity, t)?.band !== 'common'
   const rarest = view.rarity ? earned.filter((f) => counted(f) && notCommon(f)).reduce<EarnedFamily | null>((best, f) => (best === null || share(f) < share(best) ? f : best), null) : null
   const latest = earned.reduce<EarnedFamily | null>((best, f) => ((f.earned.unlockedAt ?? 0) > (best?.earned.unlockedAt ?? 0) ? f : best), null)
-  // The next tier nearest to coming, by share of its target: something to look forward to, never a task.
-  const progress = (f: EarnedFamily) => (f.next && f.target > 0 ? Math.min(f.value, f.target) / f.target : -1)
-  const closest = earned.reduce<EarnedFamily | null>((best, f) => (progress(f) >= 0 && progress(f) < 1 && progress(f) > (best ? progress(best) : -1) ? f : best), null)
-  const rows: Array<{ label: string; glyph: GlyphName; tone: string; family: EarnedFamily; name?: string; detail: ReactNode }> = []
-  if (closest?.next) rows.push({ label: t.closest, glyph: 'up', tone: 'text-xp-ink', family: closest, name: c.text(closest.name), detail: <span className="text-xs text-muted tabular-nums">{t.forTier(n(Math.min(closest.value, closest.target)), n(closest.target), tierLabel(closest.next.tier))}{closest.category.endsWith(' monster') ? ` · ${shelfTitle(closest.category, t, c)}` : ''}</span> })
+  // D253: what is nearest to coming lives in the Within reach card above, so the case no longer repeats it.
+  const rows: Array<{ label: string; glyph: GlyphName; tone: string; family: EarnedFamily; detail: ReactNode }> = []
   if (rarest) rows.push({ label: t.rarest, glyph: 'crown', tone: 'text-rare-ink', family: rarest, detail: <Rarity id={rarest.earned.id} rarity={view.rarity} /> })
   if (latest?.earned.unlockedAt) rows.push({ label: t.latest, glyph: 'clock', tone: 'text-gold-ink', family: latest, detail: <span className="text-xs text-muted tabular-nums"><LocalTime at={latest.earned.unlockedAt} format={earnedOn(locale)} /></span> })
   return (
@@ -216,7 +213,7 @@ function Summary({ view, earned, onOpen }: { view: View; earned: EarnedFamily[];
             <div key={row.label} className="flex min-w-0 flex-col gap-1 border-t-2 border-dashed border-rule py-2">
               <dt className="flex items-center gap-2 label-px text-muted"><Glyph name={row.glyph} className={`shrink-0 ${row.tone}`} />{row.label}</dt>
               <dd className="flex min-w-0 flex-col pl-6">
-                <button type="button" onClick={() => onOpen(row.family.family)} className="inline-flex min-h-11 items-center self-start text-left font-semibold underline underline-offset-4 [overflow-wrap:anywhere]">{row.name ?? tierName(row.family, c)}</button>
+                <button type="button" onClick={() => onOpen(row.family.family)} className="inline-flex min-h-11 items-center self-start text-left font-semibold underline underline-offset-4 [overflow-wrap:anywhere]">{tierName(row.family, c)}</button>
                 {row.detail}
               </dd>
             </div>
@@ -254,6 +251,8 @@ export function Achievements() {
     <div className="flex min-w-0 flex-col gap-8">
       <section aria-labelledby="achievements-title" className="flex min-w-0 flex-col gap-3">
         <SectionTitle id="achievements-title" glyph="achievement" as="h1">{t.title}</SectionTitle>
+        {/* D253: the three badges nearest their target, for every hero on this page. */}
+        <WithinReachCard items={view.withinReach ?? []} />
         <Summary view={view} earned={earned} onOpen={setOpenId} />
       </section>
       {shelvesOf(view.families).map((shelf) => {

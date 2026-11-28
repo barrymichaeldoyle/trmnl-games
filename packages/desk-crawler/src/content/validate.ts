@@ -193,6 +193,13 @@ export function validateCatalog(content: ContentCatalog): string[] {
   const standoff = content.standoff
   if (standoff) {
     if (!(standoff.digInPct >= 1 && standoff.digInPct <= 50)) problems.push('dig-in chance must be 1–50%')
+    // D252: a floor tier's own numbers keep the rule's bounds and name a floor an elite can dig in on.
+    for (const [tier, own] of Object.entries(standoff.byTier ?? {})) {
+      if (own.digInPct !== undefined && !(own.digInPct >= 1 && own.digInPct <= 50)) problems.push(`dig-in chance for tier ${tier} must be 1–50%`)
+      if (own.hpMultiplierPct !== undefined && !(own.hpMultiplierPct > c.elite.hpMultiplierPct)) problems.push(`a dug-in elite on tier ${tier} needs more HP than a one-tick elite`)
+      if (own.attackPct !== undefined && !(own.attackPct >= 100 && own.attackPct <= 300)) problems.push(`a dug-in elite on tier ${tier} hits at 100–300% of the monster's attack`)
+      if (!content.biomes.some((b) => !b.safe && b.tier === Number(tier) && b.tier >= standoff.minBiomeTier)) problems.push(`standoff numbers for tier ${tier} name no floor where an elite can dig in`)
+    }
     if (!(standoff.durationTicks >= 4 && standoff.durationTicks <= 96)) problems.push('a standoff lasts 4 to 96 ticks')
     if (!(standoff.hpMultiplierPct > c.elite.hpMultiplierPct)) problems.push('a dug-in elite needs more HP than a one-tick elite')
     if (!(standoff.xpMultiplier >= 1 && standoff.goldMultiplier >= 1)) problems.push('standoff multipliers must be at least 1')

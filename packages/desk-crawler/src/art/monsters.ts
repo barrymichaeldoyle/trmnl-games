@@ -1,6 +1,6 @@
 import { sprite } from './canvas'
 
-/* Twenty-four monsters, ~24x24, facing left toward the hero. Reserved art (LICENSE). */
+/* Twenty-eight monsters, ~24x24, facing left toward the hero. Reserved art (LICENSE). */
 
 // ---------------------------------------------------------------- Office Cubicles
 
@@ -442,7 +442,7 @@ export const caretaker = sprite(`
        #wwwwwwww#
       ############
        #wwwwwwww#
-       #w#wwww#w#
+       #wwwwwwww#
        #wwwwwwww#
        #ww####ww#
         #wwwwww#
@@ -460,6 +460,99 @@ export const caretaker = sprite(`
        #www##www#  #w#
        #www##www#  ###
        #####  ####
+`)
+
+// ---------------------------------------------------------------- Vault (D252)
+
+export const ledgerMoth = sprite(`
+        #           #
+         #         #
+  ####    #       #    ####
+ #wwww##   #     #   ##wwww#
+#w====ww##  #####  ##ww====w#
+#w======ww##w#w#w##ww======w#
+#ww=======w#wwwww#w=======ww#
+ #ww======w#wwwww#w======ww#
+  ##ww====w#w###w#w====ww##
+    ###wwww#wwwww#wwww###
+     #w===w#w###w#w===w#
+     #w====w#www#w====w#
+      #w===w#w#w#w===w#
+       ##www##w##www##
+         ###  #  ###
+
+
+
+
+       :  :  :  :  :
+`)
+
+export const timeLock = sprite(`
+      #################
+     #:::::::::::::::::#
+     #:::###:::::###:::#
+######::#www#:::#www#::#
+######:#ww#ww#:#ww#ww#:#
+     #:#ww##w#:#w##ww#:#
+######:#wwwww#:#wwwww#:#
+######::#www#:::#www#::#
+     #:::###:::::###:::#
+######:::::::###:::::::#
+######:::::::###:::::::#
+     #::::::::#::::::::#
+     #:::::::::::::::::#
+      #################
+       ##          ##
+      ###         ###
+`)
+
+export const bearerBond = sprite(`
+ ####################
+#::::::::::::::::::::#
+#:wwwwwwwwwwwwwwwwww:#
+#:www############www:#
+#:wwwwwwwwwwwwwwwwww:#
+#:ww##wwww##wwwwwwww:#
+#:ww##wwww##wwwwwwww:#
+#:wwwwwwwwwwwwwwwwww:#
+#:w=========www####w:#
+#:wwwwwwwwwwww######:#
+#:w=======wwww##ww##:#
+#:wwwwwwwwwwww##ww##:#
+#:::::::::::::######:#
+ ####################
+               ## ##
+               ## ##
+              ##   ##
+
+    :  :  :  :  :
+`)
+
+export const silentPartner = sprite(`
+     ########
+     #wwwwww#
+     #wwwwww#
+     #wwwwww#
+     ########
+     ########
+  ##############
+    #wwwwwwww#
+    #wwwwwwww#
+    #wwwwwwww#
+     #wwwwww#
+   ###::##::###
+  #:::##ww##:::#
+ #::::#w##w#::::#
+ #::#:#w##w#:#::#
+ #::#:#w##w#:#::#
+ #::#:##ww##:#::#
+ #::#::::::::#::#
+ ####::::::::####
+ #ww#::::::::#ww#
+  ###:::##:::###
+    #:::##:::#
+    #:::##:::#
+    ##### #####
 `)
 
 export const monsterArt = {
@@ -487,4 +580,8 @@ export const monsterArt = {
   fuse_box_fiend: fuseBoxFiend,
   furnace_hound: furnaceHound,
   caretaker,
+  ledger_moth: ledgerMoth,
+  time_lock: timeLock,
+  bearer_bond: bearerBond,
+  silent_partner: silentPartner,
 } as const

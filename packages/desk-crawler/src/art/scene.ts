@@ -27,7 +27,7 @@ const SUBJECT_X = 92
 /** D139: an occasion's floor prop stands here, in the clear band between the hero and its foe. */
 const DECOR_X = 66
 
-export type BiomeArt = 'office_cubicles' | 'server_room' | 'cafeteria_depths' | 'archive' | 'parking_garage' | 'boiler_room'
+export type BiomeArt = 'office_cubicles' | 'server_room' | 'cafeteria_depths' | 'archive' | 'parking_garage' | 'boiler_room' | 'vault'
 export type Subject =
   | { kind: 'monster'; id: keyof typeof monsterArt; elite: boolean }
   | { kind: 'prop'; id: PropId }
@@ -348,6 +348,84 @@ function boilerRoom(c: Canvas): void {
   c.rect(14, 36, 12, 1, ':')
 }
 
+function vault(c: Canvas): void {
+  // The round strongroom door in the back wall with its spoked wheel and hinges, walls of deposit boxes at both
+  // edges, the framed lease, an alarm bell, coin stacks and a tiled floor (D252). The door stands behind the clear
+  // band between the hero and the foe; the bell hangs clear of the elite crown.
+  c.region = 'ceiling'
+  c.hline(0, STAGE_WIDTH - 1, 0)
+  c.hline(0, STAGE_WIDTH - 1, 2)
+  for (let x = 6; x < STAGE_WIDTH; x += 12) c.paint(x, 1, '#')
+  for (const left of [0, 131]) {
+    c.region = 'boxes'
+    c.rect(left, 5, 21, 29, '#')
+    for (let row = 0; row < 4; row += 1) {
+      for (let col = 0; col < 4; col += 1) {
+        const x = left + 1 + col * 5
+        const y = 6 + row * 7
+        c.region = 'boxes'
+        c.rect(x, y, 4, 6, 'w')
+        c.region = 'plate'
+        c.hline(x + 1, x + 2, y + 1)
+        c.region = 'keyhole'
+        c.paint(x + 2, y + 4, '#')
+      }
+    }
+  }
+  // The door: a steel disc in a frame, a ring of bolts, and the wheel that works them.
+  const cx = 70
+  const cy = 19
+  const disc = (radius: number, ch: string) => {
+    for (let y = -radius; y <= radius; y += 1) for (let x = -radius; x <= radius; x += 1) if (x * x + y * y <= radius * radius + radius) c.paint(cx + x, cy + y, ch)
+  }
+  c.region = 'frame'
+  disc(14, '#')
+  c.region = 'steel'
+  disc(13, ':')
+  c.region = 'frame'
+  disc(9, '#')
+  c.region = 'face'
+  disc(8, 'w')
+  c.region = 'bolt'
+  for (const [x, y] of [[0, -11], [8, -8], [11, 0], [8, 8], [0, 11], [-8, 8], [-11, 0], [-8, -8]] as const) c.rect(cx + x, cy + y, 1, 1, '#')
+  c.region = 'wheel'
+  c.hline(cx - 6, cx + 6, cy)
+  c.vline(cx, cy - 6, cy + 6)
+  for (let i = 2; i <= 4; i += 1) for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) c.paint(cx + sx * i, cy + sy * i, '#')
+  c.rect(cx - 1, cy - 1, 3, 3, '#')
+  c.paint(cx, cy, 'w')
+  c.region = 'hinge'
+  c.rect(53, 11, 4, 4, '#')
+  c.rect(53, 24, 4, 4, '#')
+  // The original lease, framed, and the alarm bell.
+  c.region = 'lease'
+  c.rect(37, 4, 11, 7, '#')
+  c.rect(38, 5, 9, 5, 'w')
+  c.region = 'script'
+  c.hline(40, 44, 6)
+  c.hline(40, 42, 8)
+  c.region = 'seal'
+  c.paint(45, 8, '#')
+  c.region = 'bell'
+  c.hline(126, 128, 5)
+  c.hline(125, 129, 6)
+  c.rect(124, 7, 7, 3, '#')
+  c.hline(126, 128, 6, 'w')
+  c.rect(125, 7, 5, 3, 'w')
+  c.hline(123, 131, 10)
+  c.rect(127, 11, 1, 2, '#')
+  // Floor tiles, and coin stacks left by the right-hand boxes.
+  c.region = 'tile'
+  for (let x = 2; x < STAGE_WIDTH; x += 10) c.hline(x, x + 5, 35)
+  c.region = 'coin'
+  for (const [x, height] of [[120, 3], [124, 5], [128, 2]] as const) {
+    for (let i = 0; i < height; i += 1) {
+      c.hline(x, x + 2, GROUND - 1 - i * 2)
+      c.hline(x, x + 2, GROUND - 2 - i * 2, 'w')
+    }
+  }
+}
+
 const burst = sprite(`
    #
  # # #
@@ -390,7 +468,7 @@ function windowView(c: Canvas, view: NonNullable<Dressing['window']>): void {
 }
 
 
-const BACKDROPS: Record<BiomeArt, (c: Canvas, time: SceneTime, view?: Dressing['window']) => void> = { office_cubicles: office, server_room: serverRoom, cafeteria_depths: cafeteria, archive, parking_garage: parkingGarage, boiler_room: boilerRoom }
+const BACKDROPS: Record<BiomeArt, (c: Canvas, time: SceneTime, view?: Dressing['window']) => void> = { office_cubicles: office, server_room: serverRoom, cafeteria_depths: cafeteria, archive, parking_garage: parkingGarage, boiler_room: boilerRoom, vault }
 
 /** Draw a sprite with a 1px white halo so it stays legible over busy backdrops. */
 function drawWithHalo(c: Canvas, s: Sprite, left: number, top: number, region: string): void {

@@ -92,3 +92,54 @@ export function familyProgress(state: AchievementState, content: ContentCatalog,
     return { family: family.id, name: family.name, category: family.category, tier: earned?.tier ?? 0, tiers: tiers.length, earned, next, value, target }
   })
 }
+
+/** D253: how many badges the "Within reach" card lists. */
+export const WITHIN_REACH_COUNT = 3
+/** D253: the Hero page shows the card from this level, or once the career ladder is finished; the Achievements page always does. */
+export const WITHIN_REACH_HERO_LEVEL = 20
+
+export interface WithinReach {
+  readonly def: AchievementDef
+  readonly value: number
+  readonly target: number
+}
+
+/**
+ * Whether this hero, as it stands, can earn the predicate by playing on: not another class's badge (P37), and no
+ * monster or floor behind a level the hero has not reached. A floor the level opens is reachable even if never visited.
+ */
+export function reachable(predicate: AchievementPredicate, state: AchievementState, content: ContentCatalog): boolean {
+  const open = (biome: ContentCatalog['biomes'][number] | undefined) => biome !== undefined && biome.unlockLevel <= state.level
+  switch (predicate.kind) {
+    case 'classLevel':
+    case 'classCounter':
+      return (state.heroClass ?? 'warrior') === predicate.heroClass
+    case 'monster':
+      return open(content.biomes.find((b) => b.monsterIds.includes(predicate.monsterId)))
+    case 'biomeMonsters':
+      return open(content.biomes.find((b) => b.id === predicate.biomeId))
+    case 'everyMonster':
+    case 'everyBiome':
+      return content.biomes.every(open)
+    default:
+      return true
+  }
+}
+
+/**
+ * D253: the unearned badges this hero is closest to, for the "Within reach" card. One candidate per family (its next
+ * tier, since a later tier is never nearer), kept when it is reachable and started but not yet met (a met one unlocks
+ * on the next evaluation). Closest is the highest share of the target; ties go to the smaller amount left, then
+ * catalog order, so the list is deterministic and copes with families appended to the catalog.
+ */
+export function withinReach(state: AchievementState, content: ContentCatalog, unlocked: ReadonlySet<string>, count: number = WITHIN_REACH_COUNT): WithinReach[] {
+  const candidates = familyProgress(state, content, unlocked).flatMap((family, order) => {
+    const def = family.next
+    if (def === null || family.target <= 0 || family.value <= 0 || family.value >= family.target) return []
+    if (!reachable(def.predicate, state, content)) return []
+    return [{ def, value: family.value, target: family.target, order }]
+  })
+  // value/target compared by cross-multiplying, so no float rounding decides a tie.
+  candidates.sort((a, b) => b.value * a.target - a.value * b.target || (a.target - a.value) - (b.target - b.value) || a.order - b.order)
+  return candidates.slice(0, count).map(({ def, value, target }) => ({ def, value, target }))
+}

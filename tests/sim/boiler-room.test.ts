@@ -177,8 +177,9 @@ describe('the Boiler Room (D228, content v30)', () => {
     expect(measureRung(v30.career!.rungs.find((r) => r.id === 'archive_win')!.predicate, wins({ ghost_car: 1 }), v30)).toEqual({ value: 1, target: 1 })
   })
 
-  it('appends four monster families, a floor set piece and a long-service levels family as catalog version 14', () => {
-    expect(ACHIEVEMENTS_VERSION).toBe(14)
+  it('appends four monster families, a floor set piece and a long-service levels family (catalog version 14, never edited since)', () => {
+    // The catalog only grows: version 14 is these six families in this order, wherever later versions append theirs.
+    expect(ACHIEVEMENTS_VERSION).toBeGreaterThanOrEqual(14)
     const families = ACHIEVEMENT_FAMILIES.map((f) => f.id)
     const at = families.indexOf('slay_pipe_python')
     expect(families.slice(at, at + 6)).toEqual(['slay_pipe_python', 'slay_fuse_box_fiend', 'slay_furnace_hound', 'slay_caretaker', 'floor_cleared_6', 'long_service'])

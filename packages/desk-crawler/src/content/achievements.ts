@@ -8,7 +8,7 @@ import type { HeroClass, NumericCounter } from '../sim/core/types'
  * never logs, so a hero who did the deed before an achievement existed earns
  * it on the first evaluation after release.
  */
-export const ACHIEVEMENTS_VERSION = 14
+export const ACHIEVEMENTS_VERSION = 15
 
 export type AchievementPredicate =
   | { readonly kind: 'counter'; readonly counter: NumericCounter; readonly atLeast: number }
@@ -494,6 +494,38 @@ family('long_service', 'Long service', 'Lifetime', [
   ['Chief Executive', 'Level 40. Nobody tells you anything any more.'],
   ['Founder', 'Level 50. The building was renamed after you while you were out.'],
 ], (i) => ({ kind: 'level', atLeast: [24, 28, 32, 40, 50][i]! }))
+
+// ---------------------------------------------------------------- D252 The Vault (catalog version 15; appended, never edited)
+
+monster('ledger_moth', 'Ledger Moth', 'Vault', [
+  ['Closed Book', 'Shut a moth in its ledger.'],
+  ['Mothballs', 'Five moths off the books.'],
+  ['Bookkeeper', 'Twenty-five moths shut in.'],
+  ['Balanced Books', 'A hundred moths shut in.'],
+  ['Year End', 'Five hundred moths shut in.'],
+])
+monster('time_lock', 'Time Lock', 'Vault', [
+  ['Nine O’Clock', 'Wound a time lock back to nine.'],
+  ['Combination', 'Five locks talked open.'],
+  ['Locksmith', 'Twenty-five locks wound back.'],
+  ['Master Key', 'A hundred locks wound back.'],
+  ['Out of Time', 'Five hundred locks wound back.'],
+])
+monster('bearer_bond', 'Bearer Bond', 'Vault', [
+  ['Face Value', 'Redeemed a bond at face value.'],
+  ['Coupon Clipper', 'Five bonds cashed in.'],
+  ['Bond Trader', 'Twenty-five bonds cashed in.'],
+  ['Bear Market', 'A hundred bonds cashed in.'],
+  ['Matured', 'Five hundred bonds cashed in.'],
+])
+monster('silent_partner', 'Silent Partner', 'Vault', [
+  ['Buyout', 'Bought out the Silent Partner, once.'],
+  ['Quiet Word', 'Five partners with nothing to say.'],
+  ['Majority Stake', 'Twenty-five partners bought out.'],
+  ['Sole Owner', 'A hundred partners bought out.'],
+  ['Hostile Takeover', 'Five hundred partners bought out.'],
+])
+family('floor_cleared_7', 'Vault Cleared', 'Set piece', [['Vault Cleared', 'Twenty-five of each in the Vault.']], () => ({ kind: 'biomeMonsters', biomeId: 'vault', atLeast: 25 }))
 
 /** Families in display order. */
 export const ACHIEVEMENT_FAMILIES: readonly AchievementFamily[] = families

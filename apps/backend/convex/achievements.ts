@@ -8,14 +8,14 @@ import { currentHero } from './lib/gameProfile'
 import { currentUser } from './lib/intent'
 import { achievementState, keepsakeTotal, MAX_UNLOCK_ROWS } from './lib/achievements'
 import { ACHIEVEMENTS_VERSION } from '@trmnl-games/desk-crawler/content/achievements'
-import { familyProgress } from '@trmnl-games/desk-crawler/sim/core/achievements'
+import { familyProgress, withinReach } from '@trmnl-games/desk-crawler/sim/core/achievements'
 import { achievementGoal } from '@trmnl-games/desk-crawler/content/achievementGoals'
 import { readWorld, worldContent } from './world'
 
 /**
  * The owner's achievements (achievements.md, D65): unlock rows, per-family
- * progress from live counters, and rarity from the current publication's
- * tally. Three bounded reads; nothing is recomputed on a visit.
+ * progress from live counters, the badges within reach (D253) and rarity from
+ * the current publication's tally. Three bounded reads; nothing is recomputed on a visit.
  */
 export const mine = query({
   args: {},
@@ -29,6 +29,7 @@ export const mine = query({
     const rows = await ctx.db.query('heroAchievements').withIndex('by_userId_and_achievementId', (q) => q.eq('userId', user._id)).take(MAX_UNLOCK_ROWS)
     const unlocked = new Map(rows.map((row) => [row.achievementId, row.unlockedAt]))
     const state = achievementState(hero, await keepsakeTotal(ctx, user._id))
+    const unlockedIds = new Set(unlocked.keys())
     const publication = world?.publishedPublicationId ? await ctx.db.get(world.publishedPublicationId) : null
     const stats = publication && publication.state === 'published'
       ? await ctx.db.query('achievementStats').withIndex('by_publicationId', (q) => q.eq('publicationId', publication._id)).unique()
@@ -37,7 +38,7 @@ export const mine = query({
       catalogVersion: ACHIEVEMENTS_VERSION,
       evaluatedVersion: hero.achievementsVersion ?? 0,
       unlocked: rows.map((row) => ({ id: row.achievementId, unlockedAt: row.unlockedAt })),
-      families: familyProgress(state, content, new Set(unlocked.keys())).map((family) => ({
+      families: familyProgress(state, content, unlockedIds).map((family) => ({
         family: family.family,
         name: family.name,
         category: family.category,
@@ -48,6 +49,8 @@ export const mine = query({
         value: family.value,
         target: family.target,
       })),
+      // D253: the three unearned badges nearest their target, for the "Within reach" card.
+      withinReach: withinReach(state, content, unlockedIds).map(({ def, value, target }) => ({ id: def.id, family: def.family, tier: def.tier, goal: achievementGoal(def, content), value, target })),
       rarity: stats ? { counts: stats.counts, totalPlayers: stats.totalPlayers, scoreAt: stats.scoreAt } : null,
     }
   },

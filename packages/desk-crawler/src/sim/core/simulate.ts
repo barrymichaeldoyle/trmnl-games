@@ -434,17 +434,18 @@ class TickRun {
         const monster = this.monster(standing?.monsterId ?? pickOne(this.rng.encounter, biome.monsterIds))
         const elite = standing !== undefined || this.rng.encounter.chance(c.elite.chancePct) || forced === 'elite'
         // D163: one more encounter draw on every new elite combat under a catalog with the rule, used or not, then the
-        // conditions. A guaranteed elite stays a one-tick fight, so the guarantee pays out this tick.
+        // conditions. D252: a floor tier may carry its own chance and strength; the draw is the same one, so nothing else moves. A guaranteed elite stays a one-tick fight, so the guarantee pays out this tick.
         const rule = content.standoff
-        const digIn = standing === undefined && elite && rule !== undefined && this.rng.encounter.chance(rule.digInPct) && forced === undefined && h.level >= rule.minLevel && biome.tier >= rule.minBiomeTier && !biome.safe
+        const deep = rule?.byTier?.[biome.tier]
+        const digIn = standing === undefined && elite && rule !== undefined && this.rng.encounter.chance(deep?.digInPct ?? rule.digInPct) && forced === undefined && h.level >= rule.minLevel && biome.tier >= rule.minBiomeTier && !biome.safe
         const phase: 'dug_in' | 'fighting' | undefined = standing !== undefined ? 'fighting' : digIn ? 'dug_in' : undefined
         if (phase === 'dug_in') this.metrics.standoffStarts = 1
         const stats = this.stats()
         const mods = stats.modifiers
-        const monsterHpMax = standing?.maxHp ?? (digIn ? Math.floor((monster.hp * rule!.hpMultiplierPct) / 100) : elite ? Math.floor((monster.hp * c.elite.hpMultiplierPct) / 100) : monster.hp)
+        const monsterHpMax = standing?.maxHp ?? (digIn ? Math.floor((monster.hp * (deep?.hpMultiplierPct ?? rule!.hpMultiplierPct)) / 100) : elite ? Math.floor((monster.hp * c.elite.hpMultiplierPct) / 100) : monster.hp)
         let monsterHp = standing?.hp ?? monsterHpMax
         const monsterHpStart = monsterHp
-        const monsterAttack = phase !== undefined ? Math.floor((monster.attack * rule!.attackPct) / 100) : monster.attack
+        const monsterAttack = phase !== undefined ? Math.floor((monster.attack * (deep?.attackPct ?? rule!.attackPct)) / 100) : monster.attack
         const rounds: CombatRound[] = []
         let result: 'victory' | 'retreat' | 'lethal' = 'retreat'
         for (let round = 0; round < c.maxCombatRounds; round += 1) {

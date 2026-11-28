@@ -751,11 +751,18 @@ export interface LoreRule {
 
 /**
  * P42 dug-in elites (D163): from `minLevel`, on a floor of `minBiomeTier` or deeper, `digInPct` of ordinary elite
- * draws dig in. The elite's HP carries over between ticks until it falls, the hero is knocked out or travels, the
+ * draws dig in (D252: `byTier` gives a floor tier its own chance and its own dug-in strength). The elite's HP carries over between ticks until it falls, the hero is knocked out or travels, the
  * player walks away, or `durationTicks` pass. Lines name only `{monster}`.
  */
 export interface StandoffRule {
   readonly digInPct: number
+  /**
+   * D252: per floor difficulty tier, the dig-in chance and the dug-in elite's HP and attack shares in place of the
+   * rule's own. A tier not listed, or a field left out, keeps the rule's number, so a catalog without this plays as
+   * before. The Vault's monsters are fitted to a hero of the floor's own level, and since v31 a hero stays near that
+   * level for weeks, so the strength D163 tuned against out-levelled floors is too much there.
+   */
+  readonly byTier?: Readonly<Record<number, StandoffTierRule>>
   readonly minLevel: number
   readonly minBiomeTier: number
   /** The dug-in elite's HP as a share of the monster's. */
@@ -782,6 +789,13 @@ export interface StandoffRule {
     /** A consequence on a rest line while the elite waits. */
     readonly waiting: string
   }
+}
+
+/** D252: what a floor tier may set for its own dug-in elites. */
+export interface StandoffTierRule {
+  readonly digInPct?: number
+  readonly hpMultiplierPct?: number
+  readonly attackPct?: number
 }
 
 /** P42: the elite this hero has dug in against, saved between ticks. */

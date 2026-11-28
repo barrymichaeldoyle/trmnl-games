@@ -162,6 +162,12 @@ if (flag('achievements')) {
 }
 if (flag('fresh') && data.achievements.unlocked.length) data.achievements.unlocked[0].unlockedAt = Date.now() - 600000; // an achievement ten minutes ago hides the hint (D127)
 if (flag('quiet')) { data.log = []; data.achievements.families.forEach((f) => { f.earned = null }); data.achievements.unlocked = [] }
+// D253: the Within reach card, picked from the families as the server does (highest share first, then fewer to go); the Hero page shows it from level=20 or career=done.
+data.achievements.withinReach = flag('quiet') ? [] : data.achievements.families
+  .filter((f) => f.next && f.value > 0 && f.value < f.target)
+  .sort((x, y) => y.value * x.target - x.value * y.target || (x.target - x.value) - (y.target - y.value))
+  .slice(0, 3)
+  .map((f) => ({ id: f.next.id, family: f.family, tier: f.next.tier, goal: dcGoal(ACHIEVEMENTS.find((d) => d.id === f.next.id)), value: f.value, target: f.target }));
 const raidsOn = flag('raids');
 if (flag('whatsnew')) data.me.user.whatsNewSince = '2026-10-12';
 // D152: move the hero down every board, swapping rows so the ranks stay in order.
