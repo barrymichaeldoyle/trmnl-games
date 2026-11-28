@@ -395,6 +395,8 @@ export type CareerPredicate =
   | { readonly kind: 'stance'; readonly stance: StanceId }
   /** D192: the hero has a stance of its own, any of the three, chosen once stances are unlocked. */
   | { readonly kind: 'stanceChosen' }
+  /** D254: the deepest level the hero has reached on the endless floor (B5 is 5). */
+  | { readonly kind: 'depth'; readonly atLeast: number }
 
 /** P35: the lucky event a rung guarantees once the hero has explored `withinTicks` ticks on that rung without it. */
 export type GuaranteedEvent = 'combat' | 'gear' | 'choice' | 'merchant' | 'elite'
@@ -810,6 +812,39 @@ export interface Standoff {
 }
 
 /**
+ * D254: an endless floor. On `biomeId` the hero has a depth (B1, B2, ...). `winsPerLevel` wins in a row take it one
+ * level down; a fight there that costs more than `costlyFightPct` of its maximum HP, a retreat, or a knockout sends it
+ * one level back up (never above B1). Each level below B1 adds a fixed share of the monster's HP, attack, XP and gold
+ * in whole percent, so the depth a hero settles at follows its own strength. Lines name only `{n}`, the depth's number.
+ */
+export interface DescentRule {
+  readonly biomeId: string
+  readonly winsPerLevel: number
+  readonly costlyFightPct: number
+  readonly hpStepPct: number
+  readonly attackStepPct: number
+  readonly xpStepPct: number
+  readonly goldStepPct: number
+  readonly narrative: {
+    /** Down a level, and down to a depth the hero has never reached. */
+    readonly down: readonly string[]
+    readonly best: readonly string[]
+    /** Back up a level after a costly fight, a retreat or a knockout. */
+    readonly up: readonly string[]
+  }
+}
+
+/** D254: where the hero stands on the endless floor; kept when it leaves, so it resumes there. */
+export interface Descent {
+  /** 1 is B1. */
+  readonly depth: number
+  /** The deepest it has reached; never falls. */
+  readonly best: number
+  /** Wins in a row at this depth toward the next level down. */
+  readonly streak: number
+}
+
+/**
  * D251: the level curve's slow-down. Each ramp raises the share of the shared curve's XP a level takes, in a straight
  * line from the share reached so far at level `from` to `pct` at level `to`; the share then holds until the next ramp.
  * Ramps are in level order and never lower the share, so a later catalog only ever asks for more XP at a level.
@@ -854,6 +889,8 @@ export interface ContentCatalog {
   readonly lostProperty?: LostPropertyRule
   /** Absent before v24 (D163): elites never dig in, and no dig-in draw. */
   readonly standoff?: StandoffRule
+  /** Absent before v33 (D254): no floor without an end; a stored depth is carried untouched. */
+  readonly descent?: DescentRule
   /**
    * D189 (v26): a full bag never stops the hero. The first find that does not fit is held as before, but the hero
    * keeps exploring; while a find is held and the bag is full, later finds stay behind. Absent: the find is held and
@@ -994,6 +1031,8 @@ export interface HeroState {
   readonly occasion?: OccasionMark
   /** D163: a dug-in elite, at most one; cleared by its fall, a knockout, travel, Walk away or its clock. */
   readonly standoff?: Standoff
+  /** D254: depth on the endless floor; absent until the hero's first fight there. */
+  readonly descent?: Descent
 }
 
 export interface OccasionMark {

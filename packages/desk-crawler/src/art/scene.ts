@@ -27,7 +27,7 @@ const SUBJECT_X = 92
 /** D139: an occasion's floor prop stands here, in the clear band between the hero and its foe. */
 const DECOR_X = 66
 
-export type BiomeArt = 'office_cubicles' | 'server_room' | 'cafeteria_depths' | 'archive' | 'parking_garage' | 'boiler_room' | 'vault'
+export type BiomeArt = 'office_cubicles' | 'server_room' | 'cafeteria_depths' | 'archive' | 'parking_garage' | 'boiler_room' | 'vault' | 'sub_basement'
 export type Subject =
   | { kind: 'monster'; id: keyof typeof monsterArt; elite: boolean }
   | { kind: 'prop'; id: PropId }
@@ -426,6 +426,76 @@ function vault(c: Canvas): void {
   }
 }
 
+function subBasement(c: Canvas): void {
+  // An unfinished level (D254): a bare slab with rebar stubs, the open lift shaft on the left with its cables and a
+  // band of hazard tape, a half-built pillar carrying the level's "B" plate, a bare bulb on its flex, a second pillar
+  // and scaffolding on the right, and a rough floor with rubble. The band between the hero and the foe stays clear.
+  c.region = 'slab'
+  c.hline(0, STAGE_WIDTH - 1, 0)
+  c.hline(0, STAGE_WIDTH - 1, 1, ':')
+  c.region = 'rebar'
+  for (const x of [26, 33, 47, 90, 97, 112, 128]) c.vline(x, 2, 3 + (x % 3))
+  // The lift shaft: an open cage, two cables and a counterweight, and hazard tape across the opening.
+  c.region = 'shaft'
+  c.vline(0, 2, 36)
+  c.vline(17, 2, 36)
+  for (const y of [8, 20, 32]) c.hline(0, 17, y)
+  c.region = 'cable'
+  c.vline(6, 2, 26)
+  c.vline(11, 2, 13)
+  c.region = 'weight'
+  c.rect(9, 14, 5, 7, '#')
+  c.rect(10, 15, 3, 5, ':')
+  c.region = 'tape'
+  for (let x = 0; x <= 17; x += 1) {
+    c.paint(x, 24, (x >> 1) % 2 === 0 ? '#' : 'w')
+    c.paint(x, 25, ((x + 1) >> 1) % 2 === 0 ? '#' : 'w')
+  }
+  // Two pillars poured partway: concrete up to the shuttering line, rebar the rest of the way to the slab.
+  for (const left of [56, 120]) {
+    c.region = 'pillar'
+    c.rect(left, 10, 8, 27, '#')
+    c.rect(left + 1, 11, 6, 26, ':')
+    c.region = 'rebar'
+    for (const x of [left + 1, left + 3, left + 4, left + 6]) c.vline(x, 2, 9)
+  }
+  // The level plate on the left pillar: a black B on white.
+  c.region = 'plate'
+  c.rect(56, 14, 8, 9, '#')
+  c.rect(57, 15, 6, 7, 'w')
+  c.region = 'letter'
+  c.vline(58, 16, 20)
+  c.hline(58, 60, 16)
+  c.hline(58, 60, 18)
+  c.hline(58, 60, 20)
+  c.paint(61, 17, '#')
+  c.paint(61, 19, '#')
+  // The bare bulb on its flex.
+  c.region = 'flex'
+  c.vline(80, 2, 6)
+  c.region = 'bulb'
+  c.rect(79, 7, 3, 1, '#')
+  c.rect(78, 8, 5, 3, '#')
+  c.rect(79, 8, 3, 2, 'w')
+  c.hline(79, 81, 11)
+  // Scaffolding: two poles, two boarded lifts and a brace.
+  c.region = 'scaffold'
+  c.vline(134, 2, 36)
+  c.vline(149, 2, 36)
+  for (const y of [13, 25]) {
+    c.rect(132, y, 20, 2, '#')
+    c.hline(133, 150, y, 'w')
+  }
+  for (let i = 0; i <= 10; i += 1) c.paint(135 + i + Math.floor(i / 3), 14 + i, '#')
+  // A rough floor, rubble and a puddle.
+  c.region = 'floor'
+  c.hline(0, STAGE_WIDTH - 1, 36, ':')
+  c.region = 'rubble'
+  for (const [x, w] of [[20, 3], [50, 2], [70, 3], [118, 2], [140, 4]] as const) c.hline(x, x + w - 1, 35)
+  c.region = 'puddle'
+  c.rect(84, 36, 9, 1, '=')
+}
+
 const burst = sprite(`
    #
  # # #
@@ -468,7 +538,7 @@ function windowView(c: Canvas, view: NonNullable<Dressing['window']>): void {
 }
 
 
-const BACKDROPS: Record<BiomeArt, (c: Canvas, time: SceneTime, view?: Dressing['window']) => void> = { office_cubicles: office, server_room: serverRoom, cafeteria_depths: cafeteria, archive, parking_garage: parkingGarage, boiler_room: boilerRoom, vault }
+const BACKDROPS: Record<BiomeArt, (c: Canvas, time: SceneTime, view?: Dressing['window']) => void> = { office_cubicles: office, server_room: serverRoom, cafeteria_depths: cafeteria, archive, parking_garage: parkingGarage, boiler_room: boilerRoom, vault, sub_basement: subBasement }
 
 /** Draw a sprite with a 1px white halo so it stays legible over busy backdrops. */
 function drawWithHalo(c: Canvas, s: Sprite, left: number, top: number, region: string): void {

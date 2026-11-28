@@ -28,7 +28,7 @@ The database adapter has already checked current ownership, persisted TRMNL acti
 
 | Member | Contract |
 | --- | --- |
-| `nextHeroState` | Only simulator-owned fields: level, XP/lifetime XP, HP/gold, status/biome/deadline/wake fields, last-level-up tick and lifetime counters |
+| `nextHeroState` | Only simulator-owned fields: level, XP/lifetime XP, HP/gold, status/biome/deadline/wake fields, last-level-up tick and lifetime counters, and from content v33 the Sub-basement depth `descent?: { depth, best, streak }` (D254: moves at most one level a tick, `best` never falls, carried untouched under a catalog without the rule) |
 | `itemChanges` | Bounded directives: decrement an existing potion quantity, add to that stack, create at most one new gear/potion row with bag-vs-held intent, delete a depleted potion row; adapter binds a held-create to its allocated item ID |
 | `event` | Optional single combined tick event with primary kind, <=90-code-point summary, typed detail and net deltas |
 | `metrics` | Fixed counters: encounter kind or none, victory/retreat/death/rescue/level-up/potion/held-find/sleep-start/wake/elite/jackpot counts |

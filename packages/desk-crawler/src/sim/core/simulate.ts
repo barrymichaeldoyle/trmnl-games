@@ -422,6 +422,8 @@ class TickRun {
     let effectGained: EffectRule | undefined
     /** D163: "Down to 31%." on a standoff tick the elite survives. */
     let standoffLine: string | undefined
+    /** D254: the depth line on the endless floor, when the fight moved the hero. */
+    let descentLine: string | undefined
     let outcome: OutcomeDetail
     let primary: string
     let compact: string
@@ -431,7 +433,9 @@ class TickRun {
 
     switch (kind) {
       case 'combat': {
-        const monster = this.monster(standing?.monsterId ?? pickOne(this.rng.encounter, biome.monsterIds))
+        // D254: on the endless floor the monster is drawn as before, then scaled for the hero's depth.
+        const depthPct = this.depthPcts(biome)
+        const monster = this.scaledMonster(this.monster(standing?.monsterId ?? pickOne(this.rng.encounter, biome.monsterIds)), depthPct)
         const elite = standing !== undefined || this.rng.encounter.chance(c.elite.chancePct) || forced === 'elite'
         // D163: one more encounter draw on every new elite combat under a catalog with the rule, used or not, then the
         // conditions. D252: a floor tier may carry its own chance and strength; the draw is the same one, so nothing else moves. A guaranteed elite stays a one-tick fight, so the guarantee pays out this tick.
@@ -473,8 +477,9 @@ class TickRun {
           // Rolled exactly as before; the stance and the modifiers scale the roll afterwards, so the reward stream is unchanged (D76, D80).
           const xpMultiplier = phase !== undefined ? rule!.xpMultiplier : elite ? c.elite.xpMultiplier : 1
           const goldMultiplier = phase !== undefined ? rule!.goldMultiplier : elite ? c.elite.goldMultiplier : 1
-          xpGranted = scaled(Math.max(1, Math.floor((this.rng.reward.int(monster.xp.min, monster.xp.max) * xpMultiplier * this.sustain().victoryXpPct) / 100)), mods.xpPct)
-          goldGranted = scaled(this.rng.reward.int(monster.gold.min, monster.gold.max) * goldMultiplier, mods.goldPct)
+          // D254: the depth's XP and gold shares scale the same rolls; 100 everywhere else, so the sums are unchanged.
+          xpGranted = scaled(Math.max(1, Math.floor((this.rng.reward.int(monster.xp.min, monster.xp.max) * xpMultiplier * this.sustain().victoryXpPct * depthPct.xp) / 10_000)), mods.xpPct)
+          goldGranted = scaled(Math.floor((this.rng.reward.int(monster.gold.min, monster.gold.max) * goldMultiplier * depthPct.gold) / 100), mods.goldPct)
           if (phase !== undefined) {
             // D163: the fall pays a find from the floor's tier, rare or better: a reward, not luck (D35 stands).
             gearDropped = true
@@ -535,6 +540,13 @@ class TickRun {
           goldGranted,
           gearDropped,
           ...(phase === undefined ? {} : { standoff: result === 'victory' ? ('won' as const) : phase, monsterHpMax }),
+        }
+        // D254: an ordinary fight on the endless floor moves the hero's depth; a dug-in elite's ticks do not, and a
+        // knockout is handled with the other knockout consequences below.
+        const endless = content.descent
+        if (endless !== undefined && endless.biomeId === biome.id && phase === undefined && result !== 'lethal') {
+          const cost = rounds.reduce((sum, round) => sum + round.monsterDamage, 0)
+          descentLine = this.descend(biome, result === 'victory' && cost * 100 <= max * endless.costlyFightPct)
         }
         break
       }
@@ -714,10 +726,13 @@ class TickRun {
         outcome = { ...outcome, outcome: 'death' } as OutcomeDetail
         if (goldPenalty > 0) consequences.push(`Lost ${goldPenalty} gold.`)
         consequences.push(...this.spareLine())
+        // D254: a knockout on the endless floor sends the hero one level up for when it comes back down.
+        descentLine = this.descend(biome, false)
       }
     } else if (goldPenalty > 0) {
       consequences.push(`Dropped ${goldPenalty} gold.`)
     }
+    if (descentLine !== undefined) consequences.push(descentLine)
 
     // Rewards, level-ups and lifetime counters.
     let levelsGained = 0
@@ -1136,6 +1151,49 @@ class TickRun {
     return { offers, expiresAtTick: this.input.tick + rule.staysForTicks, biomeId: h.biomeId }
   }
 
+  // ------------------------------------------------------------ the endless floor (D254)
+
+  /** The depth's shares in whole percent on the endless floor; 100 each everywhere else and under a catalog without it. */
+  private depthPcts(biome: BiomeTemplate): { hp: number; attack: number; xp: number; gold: number } {
+    const rule = this.content.descent
+    if (rule === undefined || rule.biomeId !== biome.id) return { hp: 100, attack: 100, xp: 100, gold: 100 }
+    const below = (this.h.descent?.depth ?? 1) - 1
+    return { hp: 100 + rule.hpStepPct * below, attack: 100 + rule.attackStepPct * below, xp: 100 + rule.xpStepPct * below, gold: 100 + rule.goldStepPct * below }
+  }
+
+  /** The monster at the hero's depth: HP and attack by the depth's shares, floored; the template itself when they are 100. */
+  private scaledMonster(monster: MonsterTemplate, pct: { hp: number; attack: number }): MonsterTemplate {
+    if (pct.hp === 100 && pct.attack === 100) return monster
+    return { ...monster, hp: Math.floor((monster.hp * pct.hp) / 100), attack: Math.floor((monster.attack * pct.attack) / 100) }
+  }
+
+  /**
+   * D254: one fight's verdict on the endless floor. A clean win adds to the streak, and `winsPerLevel` of them in a row
+   * take the hero a level down; anything else (a costly win, a retreat, a knockout) resets the streak and sends it a
+   * level up, never above B1. Returns the line for the summary, or undefined when the depth did not change. Off the
+   * floor, or under a catalog without the rule, nothing happens and nothing is drawn.
+   */
+  private descend(biome: BiomeTemplate, clean: boolean): string | undefined {
+    const rule = this.content.descent
+    if (rule === undefined || rule.biomeId !== biome.id) return undefined
+    const { h } = this
+    const before = h.descent ?? { depth: 1, best: 1, streak: 0 }
+    if (!clean) {
+      const depth = Math.max(1, before.depth - 1)
+      h.descent = { depth, best: before.best, streak: 0 }
+      return depth === before.depth ? undefined : this.narrate(rule.narrative.up, { n: depth })
+    }
+    const streak = before.streak + 1
+    if (streak < rule.winsPerLevel) {
+      h.descent = { ...before, streak }
+      return undefined
+    }
+    const depth = before.depth + 1
+    const best = Math.max(before.best, depth)
+    h.descent = { depth, best, streak: 0 }
+    return this.narrate(best > before.best ? rule.narrative.best : rule.narrative.down, { n: depth })
+  }
+
   // ------------------------------------------------------------ helpers
 
   private damage(attack: number, defense: number): number {
@@ -1304,6 +1362,10 @@ function validateOutput(input: SimulationInput, result: SimulationResult): void 
   const standoff = out.standoff
   if (standoff !== undefined && (out.status === 'dead' || out.status === 'travelling' || out.status === 'sleeping' || input.content.standoff === undefined)) fail('STANDOFF', 'a standoff needs a hero who can fight it under a catalog with the rule')
   if ((out.counters.standoffsWon ?? 0) - (hero.counters.standoffsWon ?? 0) !== result.metrics.standoffWins) fail('STANDOFF_COUNT', 'a fall is counted once and only by a fall')
+  // D254: one level at a time, and the best never falls; a catalog without the rule carries the state untouched.
+  const was = hero.descent
+  const now = out.descent
+  if (input.content.descent === undefined ? now !== was : now !== undefined && (Math.abs(now.depth - (was?.depth ?? 1)) > 1 || now.best < (was?.best ?? 1))) fail('DESCENT', 'the depth moves one level at a time and the best never falls')
   if (out.status === 'sleeping' && hero.status !== 'sleeping' && applied.hero.heldItemId === undefined) {
     fail('SLEEP_WITHOUT_FIND', 'inventory sleep requires a held find')
   }

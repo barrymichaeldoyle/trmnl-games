@@ -63,6 +63,12 @@ export function assertHeroInvariants(hero: HeroState, inventory: readonly ItemSn
     if (!isCount(standoff.startedTick) || !Number.isSafeInteger(standoff.untilTick) || standoff.startedTick >= standoff.untilTick) fail('STANDOFF', 'a standoff must start before it ends')
     if ((hero.status === 'exploring' || hero.status === 'resting') && standoff.biomeId !== hero.biomeId) fail('STANDOFF', 'a standoff stays on the hero\'s floor')
   }
+  // D254: the shape everywhere; the streak's bound only under a catalog with the rule, since an earlier one carries it.
+  const descent = hero.descent
+  if (descent !== undefined) {
+    if (!Number.isSafeInteger(descent.depth) || descent.depth < 1 || !Number.isSafeInteger(descent.best) || descent.best < descent.depth || !isCount(descent.streak)) fail('DESCENT', 'depth must be B1 or deeper, the best at least the depth, the streak a count')
+    if (content.descent !== undefined && descent.streak >= content.descent.winsPerLevel) fail('DESCENT', `streak ${descent.streak} is a level's worth of wins`)
+  }
   // P31: a stored list is checked only under a catalog that knows to-do rules; an earlier catalog carries it untouched.
   if (hero.todo !== undefined && content.todo !== undefined) {
     const problem = todoProblems(hero.todo, content)

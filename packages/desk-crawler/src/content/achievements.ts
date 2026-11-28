@@ -8,7 +8,7 @@ import type { HeroClass, NumericCounter } from '../sim/core/types'
  * never logs, so a hero who did the deed before an achievement existed earns
  * it on the first evaluation after release.
  */
-export const ACHIEVEMENTS_VERSION = 15
+export const ACHIEVEMENTS_VERSION = 16
 
 export type AchievementPredicate =
   | { readonly kind: 'counter'; readonly counter: NumericCounter; readonly atLeast: number }
@@ -26,6 +26,8 @@ export type AchievementPredicate =
   | { readonly kind: 'classLevel'; readonly heroClass: HeroClass; readonly atLeast: number }
   /** P37: the hero being evaluated is of this class and its counter is at least this. */
   | { readonly kind: 'classCounter'; readonly heroClass: HeroClass; readonly counter: NumericCounter; readonly atLeast: number }
+  /** D254: the deepest level reached on the endless floor (B5 is 5). */
+  | { readonly kind: 'depth'; readonly atLeast: number }
 
 export interface AchievementFamily {
   readonly id: string
@@ -526,6 +528,45 @@ monster('silent_partner', 'Silent Partner', 'Vault', [
   ['Hostile Takeover', 'Five hundred partners bought out.'],
 ])
 family('floor_cleared_7', 'Vault Cleared', 'Set piece', [['Vault Cleared', 'Twenty-five of each in the Vault.']], () => ({ kind: 'biomeMonsters', biomeId: 'vault', atLeast: 25 }))
+
+// ---------------------------------------------------------------- D254 The Sub-basement (catalog version 16; appended, never edited)
+
+monster('swivel_chair', 'Feral Swivel Chair', 'Sub-basement', [
+  ['Take a Seat', 'Sat on a feral chair until it gave up.'],
+  ['Castor Oil', 'Five chairs back on their castors.'],
+  ['Hot Desking', 'Twenty-five chairs tamed.'],
+  ['Ergonomics', 'A hundred chairs tamed.'],
+  ['Chair of the Board', 'Five hundred chairs tamed.'],
+])
+monster('fax_banshee', 'Fax Banshee', 'Sub-basement', [
+  ['Cover Sheet', 'Fed a banshee its cover sheet.'],
+  ['Handshake', 'Five faxes quietened.'],
+  ['Paper Jam', 'Twenty-five faxes unplugged.'],
+  ['Transmission Ended', 'A hundred faxes unplugged.'],
+  ['Confirmation Slip', 'Five hundred faxes unplugged.'],
+])
+monster('fire_drill', 'Fire Drill', 'Sub-basement', [
+  ['All Clear', 'Told a fire drill it was over.'],
+  ['Assembly Point', 'Five drills stood down.'],
+  ['Fire Marshal', 'Twenty-five drills stood down.'],
+  ['Hi-Vis', 'A hundred drills stood down.'],
+  ['Evacuated', 'Five hundred drills stood down.'],
+])
+monster('express_lift', 'Express Lift', 'Sub-basement', [
+  ['Ground Floor', 'Pressed G on an express lift.'],
+  ['Doors Closing', 'Five lifts stopped.'],
+  ['Lift Engineer', 'Twenty-five lifts stopped.'],
+  ['Out of Service', 'A hundred lifts stopped.'],
+  ['Going Down', 'Five hundred lifts stopped.'],
+])
+family('floor_cleared_8', 'Sub-basement Cleared', 'Set piece', [['Sub-basement Cleared', 'Twenty-five of each in the Sub-basement.']], () => ({ kind: 'biomeMonsters', biomeId: 'sub_basement', atLeast: 25 }))
+family('depth', 'Depth', 'Lifetime', [
+  ['Mind the Gap', 'Five levels under the Vault.'],
+  ['Deep Foundations', 'Ten levels down.'],
+  ['Below Sea Level', 'Fifteen levels down. The walls are damp.'],
+  ['Bedrock', 'Twenty levels down. The plans stopped long ago.'],
+  ['No Bottom', 'Thirty levels down, and the stairs still go on.'],
+], (i) => ({ kind: 'depth', atLeast: [5, 10, 15, 20, 30][i]! }))
 
 /** Families in display order. */
 export const ACHIEVEMENT_FAMILIES: readonly AchievementFamily[] = families

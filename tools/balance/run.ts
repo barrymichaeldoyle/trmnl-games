@@ -2,6 +2,9 @@
  * Deterministic balance harness (quality.md, A03). Runs the real pure simulator
  * in memory; never touches a database. Usage:
  *   pnpm balance [--heroes 500] [--days 30] [--content v3] [--stance cautious|balanced|bold] [--json out.json]
+ *     [--policies daily,three-day] [--descent '{"winsPerLevel":8}']
+ * D254: under a catalog with an endless floor the report adds the depth each cohort reaches by day; `--descent` overrides
+ * the rule's numbers for tuning and `--policies` runs only the named cohorts.
  * Under a catalog with to-do rules (P31) the report adds the to-do list, each hero lives in its own timezone, and a
  * daily cohort that moves its TRMNL clock forward four hours every morning measures timezone abuse.
  */
@@ -14,7 +17,7 @@ import { topGearTier } from '@trmnl-games/desk-crawler/sim/core/biomes'
 import { simulateHero, SIMULATION_VERSION } from '@trmnl-games/desk-crawler/sim/core/simulate'
 import { starterHero, starterKit } from '@trmnl-games/desk-crawler/sim/core/starter'
 import { cumulativeXpToReach } from '@trmnl-games/desk-crawler/sim/core/stats'
-import type { ContentCatalog, HeroState, ItemSnapshot, HeroClass, MaterialCount, SimulationResult, StanceId, TodoKind, UnlockableFeature } from '@trmnl-games/desk-crawler/sim/core/types'
+import type { ContentCatalog, DescentRule, HeroState, ItemSnapshot, HeroClass, MaterialCount, SimulationResult, StanceId, TodoKind, UnlockableFeature } from '@trmnl-games/desk-crawler/sim/core/types'
 import { eventById, optionOf, resolveEffect } from '@trmnl-games/desk-crawler/sim/core/choice'
 import { nextEarlyPouchTier, potionCap } from '@trmnl-games/desk-crawler/sim/core/pouch'
 import { currentRung, FEATURES, unlocked, unlockLevel } from '@trmnl-games/desk-crawler/sim/core/career'
@@ -140,6 +143,14 @@ export interface HeroLog {
   workbenchGold: number
   stepTick: Map<string, number>
   goldByDay: Map<number, number>
+  /** D254: the first tick on the endless floor and at each best depth, the depth and best at every 30-day mark, ticks there at each depth (and at the best), and the XP earned there by depth and on every floor. */
+  descentArrivalTick?: number
+  bestDepthTick: Map<number, number>
+  depthByDay: Map<number, { depth: number; best: number }>
+  presentTicksByDepth: Map<number, number>
+  xpByDepth: Map<number, number>
+  ticksAtBest: number
+  xpByBiome: Map<string, number>
 }
 
 function args() {
@@ -158,6 +169,8 @@ function args() {
     heroClass: get('--class', 'warrior') as HeroClass,
     json: get('--json', ''),
     ticks: argv.includes('--ticks') ? Number(get('--ticks', '')) : undefined,
+    policies: argv.includes('--policies') ? get('--policies', '').split(',') : undefined,
+    descent: argv.includes('--descent') ? (JSON.parse(get('--descent', '{}')) as Partial<DescentRule>) : undefined,
   }
 }
 
@@ -450,6 +463,12 @@ export function simulateCohort(policy: Policy, heroes: number, days: number, con
       workbenchGold: 0,
       stepTick: new Map(),
       goldByDay: new Map(),
+      bestDepthTick: new Map(),
+      depthByDay: new Map(),
+      presentTicksByDepth: new Map(),
+      xpByDepth: new Map(),
+      ticksAtBest: 0,
+      xpByBiome: new Map(),
     }
     let dayTasks = 0
     let daySleep = 0
@@ -537,9 +556,19 @@ export function simulateCohort(policy: Policy, heroes: number, days: number, con
       }
       log.potionsUsed += result.metrics.potionsUsed
       const bump = (map: Map<string, number>, n = 1) => map.set(biomeBefore, (map.get(biomeBefore) ?? 0) + n)
+      const xpNow = result.event?.deltas.xpEarned ?? 0
       if (hero.status === 'exploring' || hero.status === 'resting') {
         bump(log.presentTicksByBiome)
         if (potionsHeld(inventory) === 0) bump(log.emptyPouchTicksByBiome)
+        bump(log.xpByBiome, xpNow)
+        // D254: time and XP on the endless floor by the depth the tick began at.
+        if (content.descent !== undefined && biomeBefore === content.descent.biomeId) {
+          const at = hero.descent?.depth ?? 1
+          log.descentArrivalTick ??= tick
+          log.presentTicksByDepth.set(at, (log.presentTicksByDepth.get(at) ?? 0) + 1)
+          log.xpByDepth.set(at, (log.xpByDepth.get(at) ?? 0) + xpNow)
+          if (at === (hero.descent?.best ?? 1)) log.ticksAtBest += 1
+        }
       }
       if (result.metrics.potionsUsed) bump(log.potionsUsedByBiome, result.metrics.potionsUsed)
       log.retreats += result.metrics.retreats
@@ -592,9 +621,11 @@ export function simulateCohort(policy: Policy, heroes: number, days: number, con
         if ((w?.attack ?? 0) >= bis.attack && (a?.defense ?? 0) >= bis.defense) log.bestInSlotTick = tick
       }
       if (tick === 30 * TICKS_PER_DAY) log.goldDay30 = hero.gold
+      if (hero.descent !== undefined) for (let depth = 1; depth <= hero.descent.best; depth += 1) if (!log.bestDepthTick.has(depth)) log.bestDepthTick.set(depth, tick)
+      if (content.descent !== undefined && tick % (30 * TICKS_PER_DAY) === 0) log.depthByDay.set(tick / TICKS_PER_DAY, { depth: hero.descent?.depth ?? 0, best: hero.descent?.best ?? 0 })
       if (tick % (30 * TICKS_PER_DAY) === 0) log.goldByDay.set(tick / TICKS_PER_DAY, hero.gold)
       if (tick % TICKS_PER_DAY === 0 && (ACHIEVEMENT_DAYS as readonly number[]).includes(tick / TICKS_PER_DAY)) {
-        log.achievementsByDay.set(tick / TICKS_PER_DAY, allSatisfied({ level: hero.level, bagCapacity: hero.bagCapacity, counters: hero.counters, keepsakeTotal: 0 }, content).map((a) => a.id))
+        log.achievementsByDay.set(tick / TICKS_PER_DAY, allSatisfied({ level: hero.level, bagCapacity: hero.bagCapacity, counters: hero.counters, keepsakeTotal: 0, ...(hero.descent === undefined ? {} : { bestDepth: hero.descent.best }) }, content).map((a) => a.id))
       }
       if (tick % TICKS_PER_DAY === 0) {
         log.dailyXp.push(dayXp)
@@ -691,6 +722,7 @@ export function summarize(policy: Policy, logs: HeroLog[], totalDays: number, co
     todo: content.todo === undefined ? null : todoReport(logs, totalDays),
     career: content.career === undefined ? null : careerReport(logs, totalDays, content, censored),
     workbench: content.workbench === undefined ? null : workbenchReport(logs, content, censored),
+    descent: content.descent === undefined ? null : descentReport(logs, content, totalDays, censored),
     jackpotGoldShare: Math.round((sum((l) => l.jackpotGold) / Math.max(1, sum((l) => l.goldEarned))) * 1000) / 10,
     elitesPerHeroDay: Math.round((sum((l) => l.elites) / logs.length / totalDays) * 100) / 100,
     bag: {
@@ -803,6 +835,63 @@ function workbenchReport(logs: HeroLog[], content: ContentCatalog, censored: (ti
 }
 
 /**
+ * D254 reports: when each cohort first stands on the endless floor and reaches each best depth (censored
+ * percentiles), the best and current depth at every 30-day mark, the days between new bests once the hero is there,
+ * the first week without a new best, the share of floor time spent at the best depth, and XP a day by depth beside
+ * the floor above. Knockouts there are in `deathByBiome` with the other floors.
+ */
+function descentReport(logs: HeroLog[], content: ContentCatalog, totalDays: number, censored: (ticks: (number | undefined)[]) => { p10: number | string; median: number | string; p90: number | string; reached: number }) {
+  const rule = content.descent!
+  const floor = content.biomes.find((b) => b.id === rule.biomeId)!
+  const above = content.biomes.filter((b) => !b.safe && b.tier < floor.tier).at(-1)
+  const marks = [...new Set(logs.flatMap((l) => [...l.depthByDay.keys()]))].sort((a, b) => a - b)
+  const top = Math.max(0, ...logs.flatMap((l) => [...l.bestDepthTick.keys()]))
+  const shown = [...new Set([2, 3, 5, 10, 15, 20, 25, 30, top].filter((d) => d >= 2 && d <= Math.max(top, 30)))].sort((a, b) => a - b)
+  // Days between successive new bests from B5 on, pooled over heroes, and the first seven days on the floor without one.
+  const gaps = logs.flatMap((l) => {
+    const ticks = [...l.bestDepthTick.entries()].filter(([d]) => d >= 5).sort((a, b) => a[0] - b[0]).map(([, t]) => t)
+    return ticks.slice(1).map((t, i) => (t - ticks[i]!) / TICKS_PER_DAY)
+  })
+  const stalls = logs.flatMap((l) => {
+    if (l.descentArrivalTick === undefined) return []
+    const ticks = [...l.bestDepthTick.entries()].sort((a, b) => a[0] - b[0])
+    for (let i = 0; i < ticks.length; i += 1) {
+      const next = ticks[i + 1]?.[1] ?? totalDays * TICKS_PER_DAY
+      if (next - ticks[i]![1] >= 7 * TICKS_PER_DAY) return [{ day: ticks[i]![1] / TICKS_PER_DAY, depth: ticks[i]![0], afterArrival: (ticks[i]![1] - l.descentArrivalTick) / TICKS_PER_DAY }]
+    }
+    return []
+  })
+  const sumMap = (pick: (l: HeroLog) => Map<number, number>) => {
+    const total = new Map<number, number>()
+    for (const l of logs) for (const [k, v] of pick(l)) total.set(k, (total.get(k) ?? 0) + v)
+    return total
+  }
+  const ticksByDepth = sumMap((l) => l.presentTicksByDepth)
+  const xpByDepth = sumMap((l) => l.xpByDepth)
+  const floorTicks = [...ticksByDepth.values()].reduce((a, b) => a + b, 0)
+  const perDay = (xp: number, ticks: number) => (ticks > 0 ? Math.round((xp / ticks) * TICKS_PER_DAY) : null)
+  const aboveTicks = above === undefined ? 0 : logs.reduce((sum, l) => sum + (l.presentTicksByBiome.get(above.id) ?? 0), 0)
+  const aboveXp = above === undefined ? 0 : logs.reduce((sum, l) => sum + (l.xpByBiome.get(above.id) ?? 0), 0)
+  const b1 = perDay(xpByDepth.get(1) ?? 0, ticksByDepth.get(1) ?? 0)
+  const abovePerDay = perDay(aboveXp, aboveTicks)
+  return {
+    rule: { winsPerLevel: rule.winsPerLevel, costlyFightPct: rule.costlyFightPct, hpStepPct: rule.hpStepPct, attackStepPct: rule.attackStepPct, xpStepPct: rule.xpStepPct, goldStepPct: rule.goldStepPct },
+    arrival: censored(logs.map((l) => l.descentArrivalTick)),
+    reachBest: shown.map((depth) => ({ depth, ...censored(logs.map((l) => l.bestDepthTick.get(depth))) })),
+    byDay: marks.map((day) => {
+      const at = logs.map((l) => l.depthByDay.get(day)).filter((x): x is { depth: number; best: number } => x !== undefined && x.best > 0)
+      return { day, onFloorEver: at.length, best: { p10: pct(at.map((x) => x.best), 0.1), median: pct(at.map((x) => x.best), 0.5), p90: pct(at.map((x) => x.best), 0.9) }, depthMedian: pct(at.map((x) => x.depth), 0.5) }
+    }),
+    daysBetweenBestsFromB5: gaps.length === 0 ? null : { n: gaps.length, p10: round1(pct(gaps, 0.1)), median: round1(pct(gaps, 0.5)), p90: round1(pct(gaps, 0.9)) },
+    firstWeekWithoutBest: stalls.length === 0 ? null : { heroes: stalls.length, dayMedian: round1(pct(stalls.map((x) => x.day), 0.5)), daysAfterArrivalMedian: round1(pct(stalls.map((x) => x.afterArrival), 0.5)), depthMedian: pct(stalls.map((x) => x.depth), 0.5) },
+    atBestSharePct: floorTicks > 0 ? round1((logs.reduce((sum, l) => sum + l.ticksAtBest, 0) / floorTicks) * 100) : null,
+    floorHeroDays: round1(floorTicks / TICKS_PER_DAY),
+    xpPerDayByDepth: Object.fromEntries([...ticksByDepth.keys()].sort((a, b) => a - b).filter((d) => (ticksByDepth.get(d) ?? 0) >= TICKS_PER_DAY).map((d) => [`B${d}`, perDay(xpByDepth.get(d) ?? 0, ticksByDepth.get(d)!)])),
+    xpPerDayAbove: above === undefined ? null : { biomeId: above.id, perDay: abovePerDay, b1Ratio: b1 !== null && abovePerDay ? Math.round((b1 / abovePerDay) * 100) / 100 : null },
+  }
+}
+
+/**
  * Share of heroes holding each achievement at each snapshot day, plus a band
  * census, so a release can check that monster tier V stays Legendary at day 30.
  */
@@ -842,13 +931,14 @@ function main() {
   if (options.ticks !== undefined && (!Number.isSafeInteger(options.ticks) || options.ticks < 1 || options.ticks > 365 * TICKS_PER_DAY)) throw new Error('--ticks must be an integer from 1 to 35040')
   const catalog = catalogs[options.content]
   if (!catalog) throw new Error(`unknown content ${options.content}`)
-  const content: ContentCatalog = catalog
+  // D254: `--descent` replaces the rule's numbers for a tuning run.
+  const content: ContentCatalog = options.descent === undefined || catalog.descent === undefined ? catalog : { ...catalog, descent: { ...catalog.descent, ...options.descent } }
   const started = Date.now()
   const ticks = options.ticks ?? options.days * TICKS_PER_DAY
   const totalDays = ticks / TICKS_PER_DAY
-  const policies = [...POLICIES, ...(content.todo === undefined ? [] : [TIMEZONE_ABUSE]), ...(content.bagLadder.tiers.some((tier) => tier.capacity > CORE_BAG_TOP) ? [BAGS_FIRST] : [])]
+  const policies = [...POLICIES, ...(content.todo === undefined ? [] : [TIMEZONE_ABUSE]), ...(content.bagLadder.tiers.some((tier) => tier.capacity > CORE_BAG_TOP) ? [BAGS_FIRST] : [])].filter((policy) => options.policies === undefined || options.policies.includes(policy.name))
   const reports = policies.map((policy) => summarize(policy, simulateCohort(policy, options.heroes, totalDays, content, ticks, options.stance, options.heroClass), totalDays, content))
-  const meta = { reportVersion: 3, contentVersion: content.contentVersion, stance: options.stance ?? null, simulationVersion: SIMULATION_VERSION, heroes: options.heroes, days: totalDays, ticks, seconds: (Date.now() - started) / 1000, cumulativeXpToLevel8: cumulativeXpToReach(8), deathDenominator: 'hero-days with at least one exploring/resting tick in the biome; multiple deaths count once for probability', uncertainty: 'Wilson 95% descriptive interval; repeated days per seeded hero are correlated, not a player forecast' }
+  const meta = { reportVersion: 3, contentVersion: content.contentVersion, ...(options.descent === undefined ? {} : { descentOverride: options.descent }), stance: options.stance ?? null, simulationVersion: SIMULATION_VERSION, heroes: options.heroes, days: totalDays, ticks, seconds: (Date.now() - started) / 1000, cumulativeXpToLevel8: cumulativeXpToReach(8), deathDenominator: 'hero-days with at least one exploring/resting tick in the biome; multiple deaths count once for probability', uncertainty: 'Wilson 95% descriptive interval; repeated days per seeded hero are correlated, not a player forecast' }
   if (options.json) writeFileSync(options.json, JSON.stringify({ meta, reports }, null, 2) + '\n')
   console.log(JSON.stringify(meta))
   for (const r of reports) {
@@ -881,6 +971,13 @@ function main() {
     }
     console.log(`  bag ${r.bag.reach.map((b) => `${b.capacity}: ${b.median}d (p10 ${b.p10}, p90 ${b.p90})`).join('; ')}; finds/hero ${r.bag.findsPerHero}; buys/hero ${r.bag.purchasesPerHero}; gold spent median ${r.bag.goldSpentMedian}`)
     console.log(`  XP last day ${JSON.stringify(r.xpLastDay)}; last 7 days ${JSON.stringify(r.xpLast7Days)}`)
+    if (r.descent) {
+      const d = r.descent
+      console.log(`  descent: rule ${JSON.stringify(d.rule)}; arrival ${d.arrival.median}d (${d.arrival.reached}/${r.heroes}); floor hero-days ${d.floorHeroDays}; at best ${d.atBestSharePct}% of floor time`)
+      console.log(`  descent: best ${d.reachBest.map((x) => `B${x.depth} ${x.median}d (${x.reached})`).join('; ')}`)
+      console.log(`  descent: by day ${d.byDay.map((x) => `d${x.day} best ${x.best.p10}/${x.best.median}/${x.best.p90} now ${x.depthMedian} (n ${x.onFloorEver})`).join('; ')}`)
+      console.log(`  descent: days between bests from B5 ${JSON.stringify(d.daysBetweenBestsFromB5)}; first week without a best ${JSON.stringify(d.firstWeekWithoutBest)}; XP/day ${JSON.stringify(d.xpPerDayByDepth)} vs ${JSON.stringify(d.xpPerDayAbove)}`)
+    }
     for (const [day, a] of Object.entries(r.achievements)) {
       console.log(`  achievements ${day}: bands ${JSON.stringify(a.bands)}; monster tier shares % ${Object.entries(a.monsterTiers).map(([f, tiers]) => `${f.slice(5)} ${tiers.join('/')}`).join('; ')}`)
     }

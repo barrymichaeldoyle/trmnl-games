@@ -135,7 +135,7 @@ Content v32 adds `standoff.byTier`: per floor difficulty tier, a dig-in chance a
 | Floor tier | Dig-in chance | Dug-in HP | Dug-in attack |
 | --- | ---: | ---: | ---: |
 | 3 to 5 (Cafeteria, Archive, Garage) | 12% | 1,000% | 180% |
-| 6 and 7 (Boiler Room, Vault) | 18% | 800% | 155% |
+| 6, 7 and 8 (Boiler Room, Vault, Sub-basement) | 18% | 800% | 155% |
 
 D163's numbers were tuned against floors a hero out-levels within a week. Since content v31 a hero stays near a deep floor's own level for weeks, where the same elite is a much harder fight, and with a seventh floor the deep floors are where veterans spend all their time. Twice the chance (24%) at the old strength was won barely one time in four in the harness. At 24%, 800% and 155% the Vault's knockouts read 1.4 / 1.0 / 1.3% of hero-days for daily, three-day and weekly managers against a gate of about 1%, so the chance came down to 18%: the Vault reads 0.9 / 1.0 / 1.0% and the Boiler Room 1.0 / 0.5 / 1.0%. A dug-in elite on the two deepest floors is now met 1.5 to 1.7 times a week against 1.1 to 1.2 on the v31 Boiler Room, about one and a half times as often, won about three times in five and ends in a knockout about one time in six ([evidence](evidence/vault.md)). Duration, rewards, the level and floor gates and everything a player can do are unchanged.
 
@@ -153,3 +153,5 @@ Built in one pass, E1 to E5, as content v24 with template v55 and achievement ca
 - **Device.** The bar sits in the attention slot every layout already has, so an attention line (a knockout, a full bag) takes its place; the full layouts add "leaves HH:MM". The scene already crowns the monster from the latest combat log, so no art changed.
 
 Evidence: [standoffs](evidence/standoffs.md).
+
+D254 (content v33) gives tier 8, the Sub-basement, the same numbers. There a dug-in elite is drawn from the hero's depth: its HP is 800% of the monster's HP at that depth and its attack 155% of the monster's attack at that depth, so a dug-in elite at B12 is that much harder than one at B1. A standoff tick that the hero steps back from does not move the depth (only a knockout does), so a dug-in elite never sends a hero up the stairs by itself ([evidence](evidence/sub-basement.md)).

@@ -22,6 +22,12 @@ export type Occasion = NonNullable<typeof catalog.occasions>[number]
 export const HELP_FACTS = {
   floors: catalog.biomes.map((biome) => ({ id: biome.id, name: biome.name, level: biome.unlockLevel, monsters: biome.monsterIds.map((id) => catalog.monsters.find((m) => m.id === id)?.name ?? id) })),
   lore: catalog.lore !== undefined,
+  // D254: the floor without an end and its rule, in whole numbers.
+  descent: catalog.descent === undefined ? undefined : (() => {
+    const rule = catalog.descent
+    const floor = catalog.biomes.find((b) => b.id === rule.biomeId)
+    return floor === undefined ? undefined : { floor: floor.name, level: floor.unlockLevel, wins: rule.winsPerLevel, costlyPct: rule.costlyFightPct, hpPct: rule.hpStepPct, attackPct: rule.attackStepPct, xpPct: rule.xpStepPct, goldPct: rule.goldStepPct }
+  })(),
   todo: todo === undefined ? undefined : {
     standup: `${String(todo.refillHour).padStart(2, '0')}:00`,
     pay: [...new Set(catalog.biomes.map((b) => b.tier))].sort((a, b) => a - b).map((tier) => todo.rewardByTier[tier] ?? 0),

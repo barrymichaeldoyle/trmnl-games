@@ -1,4 +1,4 @@
-import type { BiomeTemplate, ContentCatalog, HeroCounters, HeroState } from './types'
+import type { BiomeTemplate, ContentCatalog, Descent, HeroCounters, HeroState } from './types'
 
 /**
  * Biome helpers and field notes (D133). The Archive and the Parking Garage are difficulty tiers 4 and 5 for monsters,
@@ -84,3 +84,14 @@ export function loreProblems(content: ContentCatalog): string[] {
   for (const id of Object.keys(lore.monsters)) if (!content.monsters.some((m) => m.id === id)) problems.push(`field note for unknown monster ${id}`)
   return problems
 }
+
+/**
+ * D254: the hero's depth when `biomeId` is the catalog's endless floor (B1 before its first fight there, and the depth
+ * it left at when it is on its way back); undefined anywhere else and under a catalog without the floor.
+ */
+export function depthOn(content: Pick<ContentCatalog, 'descent'>, biomeId: string | undefined, descent: Pick<Descent, 'depth'> | undefined): number | undefined {
+  return biomeId !== undefined && content.descent?.biomeId === biomeId ? (descent?.depth ?? 1) : undefined
+}
+
+/** D254: " B7" after a floor's name on the endless floor; empty anywhere else. The tag reads the same in every language. */
+export const depthSuffix = (depth: number | undefined): string => (depth === undefined ? '' : ` B${depth}`)

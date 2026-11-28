@@ -7,6 +7,7 @@ import { seo } from '../../../lib/seo'
 import { useIntent } from '../../../lib/intent'
 import { BUTTON_PRIMARY, Button, LoadingState, Meter, NoticeBar, useFocusWithin, useNotice } from '../../../lib/ui'
 import { BIOME_SWATCH } from '../../../lib/palette'
+import { depthSuffix } from '@trmnl-games/desk-crawler/sim/core/biomes'
 import { preload } from '../../../lib/preload'
 import { Glyph, SectionTitle } from '../../../lib/glyphs'
 import { ReturnNudge } from './-recap'
@@ -61,6 +62,8 @@ function HeroHome() {
   const biomeName = hero.biomes.find((b: Biome) => b.id === hero.biomeId)?.name ?? ''
   const targetName = hero.biomes.find((b: Biome) => b.id === hero.targetBiomeId)?.name ?? ''
   const bagReady = (bag as { canResume?: boolean } | undefined)?.canResume === true
+  // D254: the Sub-basement's name carries the hero's depth, there and on the way back down.
+  const depthOf = (id: string | null) => (hero.descent && hero.descent.biomeId === id ? depthSuffix(hero.descent.depth) : '')
 
   return (
     <div className="flex min-w-0 flex-col gap-8">
@@ -70,7 +73,7 @@ function HeroHome() {
       <PlaylistNudge activatedAt={hero.activatedAt} screenServed={hero.screenServed} />
       {/* D243: changes the player has not acknowledged, above the game screen; once seen they live on the More tab. */}
       <WhatsNewCard game="desk-crawler" />
-      <GameScreen hero={{ ...hero, biomeName, targetName, bagReady }} />
+      <GameScreen hero={{ ...hero, biomeName, targetName, biomeDepth: depthOf(hero.biomeId), targetDepth: depthOf(hero.targetBiomeId), bagReady }} />
       <ReturnNudge />
       <IdleAnglerNote />
       <HeroSheet hero={hero} />

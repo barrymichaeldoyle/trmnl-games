@@ -195,6 +195,7 @@ async function payloadFor(ctx: QueryCtx, user: Doc<'users'>, now: number, instan
           ...(hero.pausedReason === undefined ? {} : { pausedReason: hero.pausedReason }),
           ...(hero.merchant === undefined ? {} : { merchantExpiresAtTick: hero.merchant.expiresAtTick }),
           ...(hero.standoff === undefined ? {} : { standoff: { monsterId: hero.standoff.monsterId, hp: hero.standoff.hp, maxHp: hero.standoff.maxHp, untilTick: hero.standoff.untilTick } }),
+          ...(hero.descent === undefined ? {} : { descent: { depth: hero.descent.depth } }),
           ...(hero.choice === undefined ? {} : { choiceExpiresAtTick: hero.choice.expiresAtTick }),
           ...(hero.stance === undefined ? {} : { stance: hero.stance }),
           class: hero.class,

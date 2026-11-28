@@ -15,6 +15,7 @@ import { ACHIEVEMENT_BY_ID } from '../content/achievements'
 import { occasionAt } from '../sim/core/occasions'
 import { nextSlotAfter, slotEta, SLOT_MS } from '../sim/schedule'
 import { bold } from '../sim/core/narrative'
+import { depthOn, depthSuffix } from '../sim/core/biomes'
 import { logPresentation, type LogDeltas } from './logPresentation'
 import { activityRecap, recapPeriod, type ActivityEntry } from './activityRecap'
 import { INTL_TAG, type Locale } from '@trmnl-games/platform'
@@ -68,6 +69,8 @@ export interface PayloadHero {
   readonly gender?: HeroGender
   /** D163: a dug-in elite: its monster, HP and the tick it leaves. */
   readonly standoff?: { readonly monsterId: string; readonly hp: number; readonly maxHp: number; readonly untilTick: number }
+  /** D254: the hero's depth on the endless floor, absent before its first fight there. */
+  readonly descent?: { readonly depth: number }
 }
 
 export interface PayloadInput {
@@ -411,7 +414,9 @@ export function buildPayload(input: PayloadInput) {
   const xpToNext = xpToLeave(hero.level, content)
   const eta = (deadline: number | undefined) => (deadline === undefined ? 0 : Math.max(0, deadline - hero.lastTick))
   // Area names carry bold marks, rendered by the templates like log summaries; another language's article sits outside them.
-  const area = (id: string | undefined, use: 'at' | 'into' | 'object') => (locale === 'en' ? bold(biomeName(id)) : deviceArea(locale, biomeName(id), use))
+  // D254: the endless floor carries the hero's depth ("Sub-basement B7"), on the way there too, since it resumes there.
+  const depth = (id: string | undefined) => depthSuffix(depthOn(content, id, hero.descent))
+  const area = (id: string | undefined, use: 'at' | 'into' | 'object') => (locale === 'en' ? bold(`${biomeName(id)}${depth(id)}`) : deviceArea(locale, biomeName(id), use, depth(id)))
   let statusLabel: string
   /** With an ETA, the status leading into its HH:MM ("Knocked out, back at"); the template appends the time. */
   let etaLabel = ''
@@ -518,7 +523,7 @@ export function buildPayload(input: PayloadInput) {
     status_eta_label: etaTicks > 0 ? etaLabel : '',
     next_tick_at: nextTickAt,
     biome_id: hero.biomeId,
-    biome_name: t.name(biomeName(hero.biomeId)),
+    biome_name: `${t.name(biomeName(hero.biomeId))}${depth(hero.biomeId)}`,
     sprite: hero.status === 'dead' ? 'warrior_dead_v1' : 'warrior_idle_v1',
     sprite_url: input.spriteBaseUrl ? `${input.spriteBaseUrl}/sprites/${hero.status === 'dead' ? 'warrior-dead-v1' : 'warrior-idle-v1'}.png` : '',
     weapon: input.weaponName === null ? '' : t.name(input.weaponName),

@@ -63,6 +63,7 @@ export const OTHER_GOALS = {
   keepsakeMany: 'Collect {target} desk keepsakes',
   rogueRecruit: 'Recruit a Rogue',
   rogueLevel: 'Reach level {level} with your Rogue',
+  depth: 'Reach B{level} in the Sub-basement',
 } as const
 
 /** English grouping, which the dictionaries' number variables read back ("10,000"). */
@@ -105,6 +106,8 @@ export function goalOf(predicate: AchievementPredicate, content: ContentCatalog)
     case 'classCounter':
       if (predicate.heroClass !== 'rogue') throw new Error(`no achievement goal for class ${predicate.heroClass}`)
       return pick(ROGUE_GOALS[predicate.counter], predicate.counter, predicate.atLeast)
+    case 'depth':
+      return fill(OTHER_GOALS.depth, { level: n(predicate.atLeast) })
   }
 }
 

@@ -298,9 +298,10 @@ describe('the Vault (D252, content v32)', () => {
   })
 
   it('appends four monster families and a floor set piece as catalog version 15', () => {
-    expect(ACHIEVEMENTS_VERSION).toBe(15)
+    expect(ACHIEVEMENTS_VERSION).toBeGreaterThanOrEqual(15)
     const families = ACHIEVEMENT_FAMILIES.map((f) => f.id)
-    expect(families.slice(-5)).toEqual(['slay_ledger_moth', 'slay_time_lock', 'slay_bearer_bond', 'slay_silent_partner', 'floor_cleared_7'])
+    const first = families.indexOf('slay_ledger_moth')
+    expect(families.slice(first, first + 5)).toEqual(['slay_ledger_moth', 'slay_time_lock', 'slay_bearer_bond', 'slay_silent_partner', 'floor_cleared_7'])
     expect(families.indexOf('slay_ledger_moth')).toBe(families.indexOf('long_service') + 1)
     expect(ACHIEVEMENTS.find((a) => a.id === 'floor_cleared_7')?.predicate).toEqual({ kind: 'biomeMonsters', biomeId: 'vault', atLeast: 25 })
     for (const id of v32.biomes[6]!.monsterIds) {

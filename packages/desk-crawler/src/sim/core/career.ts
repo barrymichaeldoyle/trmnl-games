@@ -81,6 +81,8 @@ export function measureRung(predicate: CareerPredicate, hero: HeroState, content
       return { value: (effectiveStance(content, hero) ?? 'balanced') === predicate.stance ? 1 : 0, target: 1 }
     case 'stanceChosen':
       return { value: effectiveStance(content, hero) === undefined ? 0 : 1, target: 1 }
+    case 'depth':
+      return { value: hero.descent?.best ?? 0, target: predicate.atLeast }
   }
 }
 

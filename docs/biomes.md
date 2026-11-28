@@ -116,6 +116,82 @@ The gate is D133's, as for the Boiler Room, with one more line: XP a day on the 
 
 One rung, "Win a fight in the Vault" (250 gold), sits right after "Reach level 28", whose blurb now says what it opens ([objectives](objectives.md), change 17). Both are inside the run of goals v31 put before "Reinforce an item to +3", so a hero switching from v30 on that goal or past the end of its ladder meets them in turn. A hero switching from v31 meets the Vault goal only when it stands on "Reach level 28" or "Finish 100 to-do tasks"; one already further along is not sent back to it (change 17 says who that is). Achievement catalog version 15 appends four monster families and Vault Cleared, so Office Census and Full Tour need twenty-eight monsters and seven floors ([achievements](achievements.md)). One backdrop (the round strongroom door with its wheel, walls of deposit boxes, the framed lease, an alarm bell, coin stacks, a tiled floor) and four sprites on the scene paths, banker's-lamp green bands on the hero card and the companion, four bag icons, a safe for the Vault Cleared badge, and the public floor picture from `tools/landing/floors.ts`. No template change.
 
+## The Sub-basement (D254)
+
+Status: built 2026-11-28 as content v33 ([evidence](evidence/sub-basement.md)). The eighth and last hand-built floor, under the Vault, and the first without an end.
+
+Hand-built floors are consumed in weeks; the best players have months in them. Below the Vault the architects kept digging, and every level they started is still there: B1, B2, B3 and on, none finished, with whatever fell down the lift shaft. The floor's difficulty has no top. The hero has a depth there, and the depth it settles at follows its own strength, so every level and every workbench step shows up, over time, as a deeper B number.
+
+| Floor | Level | Tier | Gear | Combat / Loot / Trap / Rest | Loot gold | Trap damage | Potion share | Monsters |
+| --- | ---: | ---: | ---: | --- | --- | --- | ---: | --- |
+| Sub-basement (`sub_basement`) | 36 | 8 | 5 | 50 / 25 / 15 / 10 | 24–29 | 70–105 | 35 (D222, as the Vault) | Feral Swivel Chair, Fax Banshee, Fire Drill, Express Lift |
+
+No new gear tier: the floor drops the Vault's Mk V gear (`gearTier: 5`). To-do pay is 90 gold a task (tier 8 targets continue the tier-3 ranges, gold targets at 3.0 times); potion drops are the Vault's (0 minor / 15 healing / 85 major); dug-in elites use the Vault's numbers (18%, 800%, 155%, [elites](elites.md#per-floor-numbers-d252)). The floor has its own field notes, two arrivals, eight victories, six gold finds, eighteen mishaps with one callback, six rests, three elite victories, three jackpots, three gear finds, two signature lines a monster, three dug-in and three won standoff lines, and eight depth lines (three down, two for a new best, three up).
+
+### Depth: the rule
+
+**Ten wins in a row take the hero a level down, and a fight that costs it more than a quarter of its health, a retreat or a knockout sends it a level back up.** That is the sentence players read (the help page, the changelog). In the catalog (`descent`, validated in `content/validate.ts`):
+
+| Field | Value | Meaning |
+| --- | ---: | --- |
+| `winsPerLevel` | 10 | Clean wins in a row that take the hero one level down |
+| `costlyFightPct` | 25 | A won fight whose monster damage, summed over its rounds, is more than this share of maximum HP is not clean: it resets the count and sends the hero a level up |
+| `hpStepPct` | 8 | Each level below B1 adds 8% of the monster's HP |
+| `attackStepPct` | 2 | and 2% of its attack |
+| `xpStepPct` | 1 | and pays 1% more XP |
+| `goldStepPct` | 2 | and 2% more monster gold |
+
+- Shares are whole percents of the template, floored, and the XP and gold shares scale the same reward draws after they are taken, so every draw and every other floor are untouched. Defense, trap damage and loot gold do not scale.
+- A retreat (six rounds without a kill) and a knockout on the floor also send the hero up. The depth never goes above B1, and the best never falls.
+- Ticks against a dug-in elite (D163) do not move the depth; only a knockout there does. The dug-in elite is drawn at the hero's depth.
+- The hero keeps its depth when it leaves the floor (travel, a knockout's revival in the Office, a pause, roster parking) and resumes there.
+- State: `descent?: { depth, best, streak }` on the hero (simulator `HeroState`, Convex `heroes`), absent until the first fight there. A catalog without the rule carries it untouched.
+
+Why the brake is the cost of a fight and not knockouts: with "N wins in a row go down, a knockout goes up" the hero only learns its limit by being knocked out, and in the harness that put managed heroes on the floor into a knockout on about half of their days. A one-third threshold still read 3.6 to 4.7%. At one quarter the hero turns round while a typical fight costs a fifth of its health, well clear of the 35% rest line that is the lowest health it fights from (balanced stance), and knockouts read 0.2 to 0.4% of hero-days ([evidence](evidence/sub-basement.md) has every variant).
+
+### Monster numbers
+
+Fitted at B1 to a level-36 hero in common Mk V gear (520 HP, attack 105, defense 50): three to four rounds and about a fifth of its HP a fight, softer than the Vault's band at its own unlock so a fresh arrival has room to go down a few levels. XP is about 1.18 times the Vault's a fight (233 against 197), so about 1.2 times its XP a day.
+
+| Monster | HP | ATK | DEF | XP | Gold |
+| --- | ---: | ---: | ---: | --- | --- |
+| Feral Swivel Chair | 250 | 64 | 30 | 204–226 | 22–26 |
+| Fax Banshee | 272 | 67 | 33 | 214–238 | 23–27 |
+| Fire Drill | 296 | 71 | 31 | 226–250 | 23–28 |
+| Express Lift | 284 | 75 | 35 | 238–266 | 24–29 |
+
+The Express Lift by depth (HP and attack floored; XP and gold as a share of the roll):
+
+| Depth | HP | ATK | XP | Gold |
+| --- | ---: | ---: | ---: | ---: |
+| B1 | 284 | 75 | 100% | 100% |
+| B5 | 374 | 81 | 104% | 108% |
+| B10 | 488 | 88 | 109% | 118% |
+| B15 | 602 | 96 | 114% | 128% |
+| B20 | 715 | 103 | 119% | 138% |
+| B30 | 942 | 118 | 129% | 158% |
+
+### Pacing (240-day harness, 40 heroes a cohort)
+
+| Cohort | Arrives (day; level 36 on) | B5 | B10 | B15 | Best depth by day 90 / 120 / 150 / 180 / 210 / 240 (median) | Days between new bests from B5 (median) |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| Daily | 82.9 (82.1) | 103.6 | 148.1 | 237.6 (22 of 40) | 3 / 6 / 10 / 11 / 13 / 15 | 12.4 |
+| Three-day | 87.6 (85.2) | 108.9 | 157.7 | after 240 (17) | 3 / 6 / 9 / 11 / 13 / 14 | 11.8 |
+| Seven-day | 98.5 (94.8) | 117.1 | 164.2 | after 240 (9) | 3 / 5 / 8 / 11 / 12 / 14 | 11.7 |
+| Undergeared three-day | 108.6 (107.8) | 145.1 | 205.5 | after 240 | – / 2 / 5 / 8 / 10 / 11 | 12.3 |
+
+The gate is D133's with D252's XP line: knockouts on the new floor for managed cohorts at or under about 1% of hero-days (0.2 / 0.4 / 0.3%), the undergeared cohort worse but not stuck (0.7%, B11 at day 240), XP a day at B1 no more than about 1.25 times the Vault's (1.23 / 1.21 / 1.18), and nothing below level 36 changes (`tests/sim/sub-basement.test.ts`).
+
+### What the player sees
+
+- **Device**: the floor's name carries the depth wherever the hero's location is shown, "Exploring the Sub-basement B7", and in `biome_name`; the tag joins the name inside its bold marks after any article or declension, so it reads "den Tiefkeller B7", "le Sous-sol B7", "Podziemie B7". No new panel or line: the depth lines ride in the log.
+- **Log**: "Took the stairs down to B7.", "Down to B9, the deepest yet.", "That was enough. Back up to B6." and their variants, in eight languages.
+- **Companion**: the Hero page's status line as the device, and a staircase glyph with the best depth beside ATK and DEF in the HUD; the public hero page adds the depth to its status line and a "Deepest level" row.
+
+### Ladder, achievements, art
+
+Three rungs: "Win a fight in the Sub-basement" (300 gold) right after "Reach level 36", which now names the floor; "Reach B5" (400) right after "Reach level 40"; "Reach B10" (600) right after "Reach level 45", on the new `depth` predicate ([objectives](objectives.md), change 18). Achievement catalog version 16 appends four monster families, Sub-basement Cleared and Depth (B5, B10, B15, B20, B30), 81 families and 306 ids ([achievements](achievements.md)). One backdrop (a bare slab with rebar stubs, the open lift shaft with its cables, counterweight and hazard tape, a half-poured pillar carrying a "B" plate, a bare bulb on its flex, a second pillar, scaffolding, rubble and a puddle) and four sprites on the scene paths, raw-concrete bands on the hero card and the companion, a hard hat and a staircase for the two new badges, and the public floor picture from `tools/landing/floors.ts`. No template change.
+
 ## What does not change
 
 Pacing below level 12 is identical: the floors, their tables and the ladder rungs sit after everything a lower hero can reach, so a level-9 hero in the Cafeteria replays v15 tick for tick under v16 (`tests/sim/biomes.test.ts`). The device template, the bounded reads, the raid rules and the stance thresholds are untouched. Bigger bags and a fourth gear tier stay separate slices.

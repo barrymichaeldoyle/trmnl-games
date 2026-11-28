@@ -1,3 +1,4 @@
+import { depthOn } from '@trmnl-games/desk-crawler/sim/core/biomes'
 import { v } from 'convex/values'
 import { internalQuery, query, type QueryCtx } from './_generated/server'
 import { ACHIEVEMENT_BY_ID, ACHIEVEMENT_FAMILIES } from '@trmnl-games/desk-crawler/content/achievements'
@@ -88,6 +89,9 @@ export const view = query({
       level: hero.level,
       status: hero.status,
       biome: content.biomes.find((biome) => biome.id === hero.biomeId)?.name ?? null,
+      // D254: the depth beside the floor's name while the hero is on the endless floor, and the deepest it has reached.
+      depth: depthOn(content, hero.biomeId, hero.descent) ?? null,
+      bestDepth: content.descent === undefined ? null : hero.descent?.best ?? null,
       scenePath: scenePath(hero.biomeId, scene.pose, scene.subject, FULL_SCALE, 'day', sceneOccasion(content, Date.now(), user.trmnlUtcOffset)),
       adventuringSince: hero.activatedAt ?? hero.createdAt,
       rank: found.rank,

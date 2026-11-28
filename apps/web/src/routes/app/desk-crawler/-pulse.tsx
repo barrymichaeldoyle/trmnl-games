@@ -12,6 +12,9 @@ export type PulseHero = {
   simulationState: string
   biomeName: string
   targetName: string
+  /** D254: " B7" after the floor's name on the Sub-basement (where the hero is, and where it is headed), else empty. */
+  biomeDepth?: string
+  targetDepth?: string
   arriveAtTick: number | null
   reviveAtTick: number | null
   wakeAtTick: number | null
@@ -41,11 +44,11 @@ function countdown(ms: number): string {
 function sentence(hero: PulseHero, t: (typeof dcScreenMessages)['en']): string {
   switch (hero.status) {
     case 'exploring':
-      return t.exploring(hero.biomeName)
+      return t.exploring(hero.biomeName, hero.biomeDepth)
     case 'resting':
-      return t.resting(hero.biomeName)
+      return t.resting(hero.biomeName, hero.biomeDepth)
     case 'travelling':
-      return t.travelling(hero.targetName)
+      return t.travelling(hero.targetName, hero.targetDepth)
     case 'dead':
       return t.knockedOut
     case 'paused':

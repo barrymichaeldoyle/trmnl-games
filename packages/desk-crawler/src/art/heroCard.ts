@@ -41,6 +41,7 @@ const BANDS: Record<BiomeArt, readonly [string, string, string, string]> = {
   parking_garage: ['#6b7280', '#8a93a3', '#b8c0cc', '#4b5563'],
   boiler_room: ['#7a3b22', '#a35a33', '#d9a070', '#3a2a24'],
   vault: ['#2f5d4f', '#4a7f6c', '#a9cdb8', '#22362f'],
+  sub_basement: ['#4a4f55', '#6b7178', '#c8c3b4', '#2a2c2f'],
 }
 /** Band rows on the 40-row stage, at the companion's 18 / 14 / 40 / 28% split. */
 const band = (y: number) => (y < 7 ? 0 : y < 13 ? 1 : y < 29 ? 2 : 3)

@@ -35,6 +35,7 @@ export function toHeroState(hero: Doc<'heroes'>): HeroState {
     ...(hero.career === undefined ? {} : { career: hero.career }),
     ...(hero.occasion === undefined ? {} : { occasion: hero.occasion }),
     ...(hero.standoff === undefined ? {} : { standoff: hero.standoff }),
+    ...(hero.descent === undefined ? {} : { descent: hero.descent }),
   }
 }
 
@@ -102,6 +103,8 @@ export async function applyResult(
     occasion: next.occasion === undefined ? undefined : { ...next.occasion },
     // D163: cleared by the core on a fall, knockout, travel or its clock; an earlier catalog drops it the same way.
     standoff: next.standoff === undefined ? undefined : { ...next.standoff },
+    // D254: a catalog without the rule carries the depth untouched, so this never clears one.
+    descent: next.descent === undefined ? undefined : { ...next.descent },
     lastLevelUpTick: next.lastLevelUpTick,
     counters: next.counters,
   }

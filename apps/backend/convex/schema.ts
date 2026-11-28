@@ -1033,6 +1033,8 @@ export default defineSchema({
     occasion: v.optional(v.object({ key: v.string(), gifted: v.optional(v.literal(true)) })),
     /** D163: a dug-in elite, cleared by its fall, a knockout, travel, Walk away or its clock. */
     standoff: v.optional(v.object({ monsterId: v.string(), biomeId: v.string(), hp: v.number(), maxHp: v.number(), startedTick: v.number(), untilTick: v.number() })),
+    /** D254: depth on the Sub-basement (1 is B1), the deepest reached and the wins in a row toward the next level; absent until the first fight there. */
+    descent: v.optional(v.object({ depth: v.number(), best: v.number(), streak: v.number() })),
     eligibleFromTick: v.number(),
     lastTick: v.number(),
     lastProgressTick: v.number(),

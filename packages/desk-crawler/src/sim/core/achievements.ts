@@ -16,6 +16,8 @@ export interface AchievementState {
   readonly keepsakeTotal: number
   /** P37: the evaluated hero's class; absent means warrior. */
   readonly heroClass?: HeroClass
+  /** D254: the deepest level reached on the endless floor; absent before the first fight there. */
+  readonly bestDepth?: number
 }
 
 /** Current value and target of one predicate, for progress figures and tests. */
@@ -47,6 +49,9 @@ export function measure(predicate: AchievementPredicate, state: AchievementState
       return { value: (state.heroClass ?? 'warrior') === predicate.heroClass ? state.level : 0, target: predicate.atLeast }
     case 'classCounter':
       return { value: (state.heroClass ?? 'warrior') === predicate.heroClass ? state.counters[predicate.counter] : 0, target: predicate.atLeast }
+    // D254: B1 is 1, so a hero that has fought there reads "1/5" toward B5.
+    case 'depth':
+      return { value: state.bestDepth ?? 0, target: predicate.atLeast }
   }
 }
 
@@ -121,6 +126,8 @@ export function reachable(predicate: AchievementPredicate, state: AchievementSta
     case 'everyMonster':
     case 'everyBiome':
       return content.biomes.every(open)
+    case 'depth':
+      return open(content.biomes.find((b) => b.id === content.descent?.biomeId))
     default:
       return true
   }

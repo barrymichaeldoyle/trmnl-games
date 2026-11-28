@@ -24,6 +24,9 @@ type Profile = {
   level: number
   status: 'exploring' | 'resting' | 'travelling' | 'dead' | 'paused' | 'sleeping'
   biome: string | null
+  /** D254: the depth while the hero is on the Sub-basement, and the deepest it has reached there; absent from older backends. */
+  depth?: number | null
+  bestDepth?: number | null
   scenePath: string
   adventuringSince: number
   rank: { rank: number; totalPlayers: number } | null
@@ -104,11 +107,13 @@ function Found({ profile }: { profile: Profile }) {
   const since = formatDate(locale, profile.adventuringSince, { day: 'numeric', month: 'long', year: 'numeric' })
   const biome = profile.biome ?? 'Office Cubicles'
   const r = t.lifetimeRows
-  const rows: Array<[string, number]> = [[r.fightsWon, profile.lifetime.combatWins], [r.itemsFound, profile.lifetime.itemsFound], [r.trips, profile.lifetime.trips], [r.rescues, profile.lifetime.rescues], [r.epicFinds, profile.lifetime.epicFinds]]
+  const rows: Array<[string, number | string]> = [[r.fightsWon, profile.lifetime.combatWins], [r.itemsFound, profile.lifetime.itemsFound], [r.trips, profile.lifetime.trips], [r.rescues, profile.lifetime.rescues], [r.epicFinds, profile.lifetime.epicFinds]]
   // D110: the raid record, once there is one; never who was raided or the gold that moved.
   const raids = profile.raids
   if (raids && raids.won + raids.failed + raids.repelled + raids.lost > 0) rows.push([r.raidsWon, raids.won], [r.repelled, raids.repelled])
   if ((profile.lostPropertyFound ?? 0) > 0) rows.push([r.sparesFound, profile.lostPropertyFound!])
+  if (profile.bestDepth) rows.push([r.deepest, `B${profile.bestDepth}`])
+  const depth = profile.depth ? ` B${profile.depth}` : ''
   const spares = profile.lostProperty ?? []
   return (
     <>
@@ -119,13 +124,13 @@ function Found({ profile }: { profile: Profile }) {
           <span className="hud text-base text-xp-ink">{t.level(profile.level)}</span>
           {profile.rank ? <span><span className="hud text-base text-gold-ink">#{profile.rank.rank}</span>{t.ofAllTime(profile.rank.totalPlayers)}</span> : null}
         </p>
-        <p>{t.status(profile.status, biome)}.{t.since(since)}</p>
+        <p>{t.status(profile.status, biome, depth)}.{t.since(since)}</p>
       </header>
       <FollowControls alias={profile.alias} />
       <img src={artUrl(profile.scenePath)} alt={t.sceneAlt(profile.heroName, biome)} width={760} height={200} className="w-full border-[3px] border-night bg-cream [image-rendering:pixelated]" />
       <Card title={t.lifetime}>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
-          {rows.map(([label, value]) => <div key={label} className="flex flex-col"><dt className="text-sm text-muted">{label}</dt><dd className="hud text-base tabular-nums">{formatNumber(locale, value)}</dd></div>)}
+          {rows.map(([label, value]) => <div key={label} className="flex flex-col"><dt className="text-sm text-muted">{label}</dt><dd className="hud text-base tabular-nums">{typeof value === 'number' ? formatNumber(locale, value) : value}</dd></div>)}
         </dl>
       </Card>
       {spares.length > 0 ? (

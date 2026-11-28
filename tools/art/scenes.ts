@@ -28,6 +28,10 @@ const samples: Array<[string, Parameters<typeof composeScene>[0], Parameters<typ
   ['vault-moth', 'vault', 'fight', { kind: 'monster', id: 'ledger_moth', elite: true }],
   ['vault-lock', 'vault', 'idle', { kind: 'monster', id: 'time_lock', elite: false }],
   ['vault-partner', 'vault', 'knocked_out', { kind: 'monster', id: 'silent_partner', elite: false }],
+  ['sub-chair', 'sub_basement', 'fight', { kind: 'monster', id: 'swivel_chair', elite: false }],
+  ['sub-fax', 'sub_basement', 'fight', { kind: 'monster', id: 'fax_banshee', elite: true }],
+  ['sub-drill', 'sub_basement', 'idle', { kind: 'monster', id: 'fire_drill', elite: false }],
+  ['sub-lift', 'sub_basement', 'knocked_out', { kind: 'monster', id: 'express_lift', elite: false }],
 ]
 for (const [name, biome, pose, subject] of samples) {
   const { width, height, ink } = composeScene(biome, pose, subject).scaled(FULL_SCALE)

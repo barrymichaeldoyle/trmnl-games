@@ -758,13 +758,14 @@ const AREA_FORM: Readonly<Record<Locale, Partial<Record<'at' | 'into' | 'object'
  * line supplies "the"), `la [[Salle des serveurs]]`, `im [[Serverraum]]`. `use` picks the case: where the hero is
  * (`at`), where it goes (`into`), or what it explores (`object`).
  */
-export function deviceArea(locale: Locale, english: string, use: 'at' | 'into' | 'object' | 'bare'): string {
+export function deviceArea(locale: Locale, english: string, use: 'at' | 'into' | 'object' | 'bare', suffix = ''): string {
   if (english === '') return ''
-  if (locale === 'en') return `[[${english}]]`
+  // D254: a depth tag (" B7") joins the name inside its marks, after any declension, so it reads the same in every language.
+  if (locale === 'en') return `[[${english}${suffix}]]`
   const t = contentTranslator(locale)
   const name = t.name(english)
   const form = use === 'bare' ? undefined : AREA_FORM[locale][use]
-  if (form === undefined) return `[[${name}]]`
+  if (form === undefined) return `[[${name}${suffix}]]`
   const phrase = t.nameWith(english, form)
-  return phrase.endsWith(name) ? `${phrase.slice(0, phrase.length - name.length)}[[${name}]]` : `[[${phrase}]]`
+  return phrase.endsWith(name) ? `${phrase.slice(0, phrase.length - name.length)}[[${name}${suffix}]]` : `[[${phrase}${suffix}]]`
 }

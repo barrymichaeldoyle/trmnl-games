@@ -225,6 +225,26 @@ export function validateCatalog(content: ContentCatalog): string[] {
     if (!fit(lines.wonCompact, ` Found an Epic ${longestItem}.`)) problems.push('standoff won line too long beside the longest name and find')
     if (!fit(lines.slippedCompact, '')) problems.push('standoff slipped line too long')
   }
+  // D254: the endless floor is a real, deepest floor; its steps are whole percents that stay modest; every line names
+  // only the depth's number and fits beside the longest knockout consequences.
+  const descent = content.descent
+  if (descent) {
+    const floor = content.biomes.find((b) => b.id === descent.biomeId)
+    if (floor === undefined || floor.safe) problems.push(`the endless floor ${descent.biomeId} must be a floor that is not safe`)
+    else if (content.biomes.some((b) => b.tier > floor.tier)) problems.push('the endless floor must be the deepest floor')
+    if (!Number.isSafeInteger(descent.winsPerLevel) || descent.winsPerLevel < 2 || descent.winsPerLevel > 50) problems.push('wins per level must be 2 to 50')
+    if (!Number.isSafeInteger(descent.costlyFightPct) || descent.costlyFightPct < 10 || descent.costlyFightPct > 100) problems.push('a costly fight is 10 to 100% of maximum HP')
+    for (const [name, value, top] of [['hpStepPct', descent.hpStepPct, 25], ['attackStepPct', descent.attackStepPct, 25], ['xpStepPct', descent.xpStepPct, 5], ['goldStepPct', descent.goldStepPct, 10]] as const) {
+      if (!Number.isSafeInteger(value) || value < 0 || value > top) problems.push(`descent ${name} must be a whole percent from 0 to ${top}`)
+    }
+    const lines = descent.narrative
+    if (lines.down.length < 3 || lines.best.length < 1 || lines.up.length < 3) problems.push('descent lines need three down, one best and three up')
+    for (const line of [...lines.down, ...lines.best, ...lines.up]) {
+      for (const [, name] of line.matchAll(/\{(\w+)\}/g)) if (name !== 'n') problems.push(`descent line uses {${name}}: ${line}`)
+      if (!line.includes('{n}')) problems.push(`descent line needs {n}: ${line}`)
+      if ([...line.replace('{n}', '999')].length > 48) problems.push(`descent line longer than 48 characters: ${line}`)
+    }
+  }
   const todo = content.todo
   if (todo) {
     // P31: one template per kind, enough kinds to fill three slots at level 1, a target for every tier a task can name.
@@ -302,6 +322,7 @@ export function validateCatalog(content: ContentCatalog): string[] {
       if ((p.kind === 'counter' && !counters.has(p.counter)) || (p.kind === 'anyCounter' && (p.counters.length === 0 || p.counters.some((counter) => !counters.has(counter))))) problems.push(`career rung ${rung.id} names an unknown counter`)
       if ('atLeast' in p && (!Number.isSafeInteger(p.atLeast) || p.atLeast < 1)) problems.push(`career rung ${rung.id} target must be a positive integer`)
       if (p.kind === 'biomeWin' && !content.biomes.some((biome) => biome.id === p.biomeId)) problems.push(`career rung ${rung.id} names an unknown biome`)
+      if (p.kind === 'depth' && (content.descent === undefined || !Number.isSafeInteger(p.atLeast) || p.atLeast < 2)) problems.push(`career rung ${rung.id} needs a floor without an end and a depth of B2 or deeper`)
       if (p.kind === 'stance' && content.stances?.[p.stance] === undefined) problems.push(`career rung ${rung.id} names an unknown stance`)
       if (rung.supersedes !== undefined && !content.career.rungs.some((other) => other.id === rung.supersedes && other.retired)) problems.push(`career rung ${rung.id} supersedes a rung that is not retired`)
       if (p.kind === 'bag' && !content.bagLadder.tiers.some((tier) => tier.capacity === p.atLeast)) problems.push(`career rung ${rung.id} bag target is not a tier`)

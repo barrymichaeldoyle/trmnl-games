@@ -200,3 +200,5 @@ Confirmations (2026-10-09, at Barry's direction after an accidental swap): any c
 ## Idle Angler (D115)
 
 Idle Angler's companion lives at `/app/idle-angler` with five tabs: Dock, Cooler, Shop, Log and More ([spec](idle-angler.md#companion)). While the game is hidden its routes answer not-found for everyone but admins, and the shell shows the status to admins. Phone checks use the fixtures harness (`node tools/review/companion-fixtures.mjs`) with `?ia=` states. The Dock's scene, the fish and the flies are painted in colour from the device's 1-bit art (D120), as the hero page's scene is (D96).
+
+The Sub-basement (D254): while the hero is on it, or on the way back to it, the Hero page's status line names the depth with the floor ("Exploring the Sub-basement B7"), as the device does, and the HUD's ATK and DEF line adds a third figure once the hero has fought there: a staircase glyph and the deepest level reached ("B9"), labelled for screen readers as "Deepest reached: B9". The public hero page adds the depth to its status line and a "Deepest level" row to its lifetime numbers. No new card or panel.

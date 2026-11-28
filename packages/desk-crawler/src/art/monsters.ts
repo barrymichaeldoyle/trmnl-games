@@ -1,6 +1,6 @@
 import { sprite } from './canvas'
 
-/* Twenty-eight monsters, ~24x24, facing left toward the hero. Reserved art (LICENSE). */
+/* Thirty-two monsters, ~24x24, facing left toward the hero. Reserved art (LICENSE). */
 
 // ---------------------------------------------------------------- Office Cubicles
 
@@ -555,6 +555,101 @@ export const silentPartner = sprite(`
     ##### #####
 `)
 
+// ---------------------------------------------------------------- Sub-basement (D254)
+
+export const swivelChair = sprite(`
+           ########
+          #wwwwwwww#
+          #w##ww##w#
+          #ww#ww#ww#
+          #wwwwwwww#
+          #ww####ww#
+          #w#ww#w#w#
+          #wwwwwwww#
+           #wwwwww#
+            ##ww##
+ ###############w#
+#wwwwwwwwwwwwwwwww#
+#:::::::::::::::::#
+ #################
+        #::#
+        #::#
+        #::#
+   ##############
+  ##     ##     ##
+ ###    ####    ###
+ ###            ###
+`)
+
+export const faxBanshee = sprite(`
+             ########
+             #wwwwww#
+             #w====w#
+             #wwwwww#
+   ######    #w====w#
+  #wwwwww#   #wwwwww#
+ #ww####ww#########w##
+ #w#    #w#wwwwwwwwwww#
+ ###    ###wwwwwwwwwwww#
+#wwwwwwwwwwwwwwwwwwwwwww#
+#ww#wwww#wwwww#w#w#w#ww#
+#www#ww#wwwwwwwwwwwwwww#
+#wwwwwwwwwwwww#w#w#w#ww#
+#wwww####wwwwwwwwwwwwww#
+#www#wwww#wwww#w#w#w#ww#
+#www#wwww#wwwwwwwwwwwww#
+#wwww####wwwwwwwwwwwwww#
+########################
+#::::::::::::::::::::::#
+########################
+`)
+
+export const fireDrill = sprite(`
+                 ########
+               ##wwwwwwww#
+               #wwwwwwwwww#
+  #  #  #  #####ww#w#wwwww#
+###############wwwwwwwwwww#
+  #  #  #  #####wwwwwwwwww#
+               #wwwwwwwwww#
+               ####:::#####
+                  #:::#
+                  #:::#
+                 #:::#
+                 #:::#
+                #:::#
+               #########
+               #w#w#w#w#
+               #########
+              ##       ##
+             ###       ###
+`)
+
+export const expressLift = sprite(`
+         #      #
+         #      #
+         #      #
+  ##################
+  #wwwwwwwwwwwwwwww#
+  #wwwww######wwwww#
+  #wwwwww####wwwwww#
+  #wwwwwww##wwwwwww#
+  #wwwwwwwwwwwwwwww#
+  ##################
+  #::::########::::#
+  #::::########::::#
+  #::::#ww##ww#::::#
+  #::::#ww##ww#::::#
+  #::::########::::#
+  #::::########::::#
+  #::::########::::#
+  #::::########::::#
+  #::::########::::#
+  #::::########::::#
+  ##################
+ ####################
+`)
+
 export const monsterArt = {
   paper_imp: paperImp,
   rogue_roomba: rogueRoomba,
@@ -584,4 +679,8 @@ export const monsterArt = {
   time_lock: timeLock,
   bearer_bond: bearerBond,
   silent_partner: silentPartner,
+  swivel_chair: swivelChair,
+  fax_banshee: faxBanshee,
+  fire_drill: fireDrill,
+  express_lift: expressLift,
 } as const

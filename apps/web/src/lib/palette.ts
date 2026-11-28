@@ -21,7 +21,7 @@ export const KIND_TONE: Record<string, string> = {
   system: 'text-muted',
 }
 
-/** Each biome's world-map tile: Office Cubicles in carpet tan, Server Room in status-LED blue, Cafeteria Depths in ketchup coral, the Archive in old-paper buff, the Parking Garage in concrete grey, the Boiler Room in furnace copper, the Vault in banker's-lamp green. */
+/** Each biome's world-map tile: Office Cubicles in carpet tan, Server Room in status-LED blue, Cafeteria Depths in ketchup coral, the Archive in old-paper buff, the Parking Garage in concrete grey, the Boiler Room in furnace copper, the Vault in banker's-lamp green, the Sub-basement in raw-concrete stone. */
 export const BIOME_SWATCH: Record<string, string> = {
   office_cubicles: 'bg-[#f3d394] text-night',
   server_room: 'bg-sky text-night',
@@ -30,6 +30,7 @@ export const BIOME_SWATCH: Record<string, string> = {
   parking_garage: 'bg-[#b8c0cc] text-night',
   boiler_room: 'bg-[#d9a070] text-night',
   vault: 'bg-[#a9cdb8] text-night',
+  sub_basement: 'bg-[#c8c3b4] text-night',
 }
 
 /** Item rarity: name colour plus a gem whose facets grow with rarity. */
@@ -71,4 +72,5 @@ export const BIOME_BANDS: Record<string, readonly [string, string, string, strin
   parking_garage: ['#6b7280', '#8a93a3', '#b8c0cc', '#4b5563'],
   boiler_room: ['#7a3b22', '#a35a33', '#d9a070', '#3a2a24'],
   vault: ['#2f5d4f', '#4a7f6c', '#a9cdb8', '#22362f'],
+  sub_basement: ['#4a4f55', '#6b7178', '#c8c3b4', '#2a2c2f'],
 }

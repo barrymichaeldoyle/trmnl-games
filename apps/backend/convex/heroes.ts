@@ -119,6 +119,9 @@ export const mine = query({
       standoff: hero.standoff
         ? { monsterId: hero.standoff.monsterId, name: content.monsters.find((m) => m.id === hero.standoff!.monsterId)?.name ?? 'elite', hp: hero.standoff.hp, maxHp: hero.standoff.maxHp, hpPct: Math.max(1, Math.ceil((hero.standoff.hp * 100) / hero.standoff.maxHp)), ticksLeft: Math.max(1, hero.standoff.untilTick - (world?.currentTick ?? hero.lastTick)) }
         : null,
+      // D254: the endless floor's id, the hero's depth there (B1 before its first fight) and the deepest it has reached
+      // (null before then); null under a catalog without the floor.
+      descent: descentView(worldContent(world), hero),
       // D79: the pending choice with its options and what each one would do to this hero right now.
       choice: choiceView(content, hero, potionsHeld(items), world?.currentTick ?? 0),
       stance: hero.stance ?? 'balanced',
@@ -161,6 +164,13 @@ export const mine = query({
     }
   },
 })
+
+/** D254: what the Hero page and the public page show of the endless floor. */
+export function descentView(content: ContentCatalog, hero: Pick<Doc<'heroes'>, 'descent'>): { biomeId: string; depth: number; best: number | null } | null {
+  const rule = content.descent
+  if (rule === undefined) return null
+  return { biomeId: rule.biomeId, depth: hero.descent?.depth ?? 1, best: hero.descent?.best ?? null }
+}
 
 /** A log row as the companion shows it, rival names masked. */
 async function logViews(ctx: QueryCtx, logs: readonly Doc<'tickLogs'>[]) {

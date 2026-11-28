@@ -49,6 +49,10 @@ const MONSTER: Record<keyof typeof monsterArt, string> = {
   time_lock: '#c9a23a',
   bearer_bond: '#7fae7a',
   silent_partner: '#4b5563',
+  swivel_chair: '#3d4a5c',
+  fax_banshee: '#d8d2c0',
+  fire_drill: '#d6402e',
+  express_lift: '#9aa5b0',
 }
 
 const PROP: Record<PropId, string> = {
@@ -280,6 +284,26 @@ const BACKDROP: Record<BiomeArt, Record<SceneTime, Record<string, Tones>>> = {
     }
     return { day: tones, night: tones }
   })(),
+  sub_basement: (() => {
+    const tones: Record<string, Tones> = {
+      slab: { ink: '#4a4f55', shade: ['#6b7178', '#8a9097'] },
+      rebar: { ink: '#8a4b2a' },
+      shaft: { ink: '#2a2c2f' },
+      cable: { ink: '#3a3d41' },
+      weight: { ink: '#2a2c2f', shade: ['#4a4f55', '#6b7178'] },
+      tape: { ink: '#1f1f1f', paper: '#f2c14e' },
+      pillar: { ink: '#4a4f55', shade: ['#8a9097', '#b3b8bd'] },
+      plate: { ink: '#2a2c2f', paper: '#f4f1e8' },
+      letter: { ink: '#1f1f1f' },
+      flex: { ink: '#2a2c2f' },
+      bulb: { ink: '#8a6a1f', paper: '#fff4c2' },
+      scaffold: { ink: '#5a636e', paper: '#c9a66b' },
+      floor: { shade: ['#6b7178', '#8a9097'] },
+      rubble: { ink: '#6b7178' },
+      puddle: { ink: '#5b7f9c' },
+    }
+    return { day: tones, night: tones }
+  })(),
 }
 
 /** How each foe and prop paints on the companion: paper and shade over the page's ink; exported for the Field notes page (D133). */
@@ -312,6 +336,10 @@ export const FOE: Record<string, Tones> = {
   'monster:time_lock': { paper: '#f4ecd2', shade: ['#c9a23a', '#e6c35a'] },
   'monster:bearer_bond': { paper: '#f4ecd2', shade: ['#3f8a5a', '#7fae7a'] },
   'monster:silent_partner': { paper: '#e9e2d6', shade: ['#22262b', '#4b5563'] },
+  'monster:swivel_chair': { paper: '#5a6b82', shade: ['#22262b', '#3d4a5c'] },
+  'monster:fax_banshee': { paper: '#f4f1e8', shade: ['#8a8578', '#b8b2a2'] },
+  'monster:fire_drill': { paper: '#f2c14e', shade: ['#a32a1e', '#d6402e'] },
+  'monster:express_lift': { paper: '#f2c14e', shade: ['#5a636e', '#9aa5b0'] },
   'prop:chest': { paper: '#d9a066', shade: ['#8a5a2c', '#b5793f'] },
   'prop:gold': { paper: '#f2c14e' },
   'prop:potion': { paper: '#e6eef5', shade: ['#b8303a', '#e0505a'] },

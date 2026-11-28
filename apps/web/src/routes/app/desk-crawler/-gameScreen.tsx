@@ -48,7 +48,7 @@ export function Hearts({ hp, maxHp }: { hp: number; maxHp: number }) {
   )
 }
 
-type ScreenHero = PulseHero & { name: string; level: number; hp: number; maxHp: number; xp: number; xpToNext: number; attack: number; defense: number; gold: number; biomeId: string; scenePath: string }
+type ScreenHero = PulseHero & { name: string; level: number; hp: number; maxHp: number; xp: number; xpToNext: number; attack: number; defense: number; gold: number; biomeId: string; scenePath: string; descent?: { best: number | null } | null }
 
 /**
  * The hero page's game screen: the hero's current scene painted in colour over
@@ -89,6 +89,16 @@ export function GameScreen({ hero }: { hero: ScreenHero }) {
             </div>
             <p className="label-px text-muted">
               {t.atk} <span className="text-ink">{hero.attack}</span> · {t.def} <span className="text-ink">{hero.defense}</span>
+              {/* D254: the deepest level reached in the Sub-basement, as stairs going down and its B number. */}
+              {hero.descent?.best ? (
+                <>
+                  {' · '}
+                  <span role="img" aria-label={t.deepest(hero.descent.best)} className="inline-flex items-baseline gap-1">
+                    <svg viewBox="0 0 7 6" width={14} height={12} aria-hidden="true" shapeRendering="crispEdges" className="self-center fill-cream"><path d="M0 0h2v6H0zM2 2h2v4H2zM4 4h3v2H4z" /></svg>
+                    <span className="text-ink">B{hero.descent.best}</span>
+                  </span>
+                </>
+              ) : null}
             </p>
           </div>
         </div>
