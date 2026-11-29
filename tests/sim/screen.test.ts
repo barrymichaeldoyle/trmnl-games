@@ -702,9 +702,9 @@ describe('HUD hearts and counters (D72)', () => {
       expect(view).toMatch(new RegExp(`level 5</span>\\s*<div[^>]*data-attack-defense="true"><div[^>]*><img[^>]*src="${escape(hudMarkUri('sword', 24, 24))}" alt=""><span class="label lg:title--small">18</span></div><div[^>]*><img[^>]*src="${escape(hudMarkUri('shield', 24, 24))}" alt=""><span class="label lg:title--small">7</span></div></div></div>`))
       expect(view).toMatch(/data-hp-count="true">118\/148 HP<\/span><\/div>/)
     }
-    // Both arrangements: the named counts under the hero on every device; the XP row ends at its count.
+    // Both arrangements: the counts under the hero on every device, the gold and potions named on the X only (v69); the XP row ends at its count.
     for (const view of [landscape, portrait]) {
-      expect(view).toMatch(/<div class="flex[^"]*" data-counters="words">(?:<div[^>]*><img[^>]*><span class="label lg:title--small">(?:640 gold|1 potion|3\/30)<\/span><\/div>){3}<\/div>/)
+      expect(view).toMatch(/<div class="flex[^"]*" data-counters="words">(?:<div[^>]*><img[^>]*><span class="label lg:title--small">(?:640<span class="hidden lg:inline-block"> gold<\/span>|1<span class="hidden lg:inline-block"> potion<\/span>|3\/30)<\/span><\/div>){3}<\/div>/)
       expect(view).toMatch(/data-xp-count="true">210\/656 XP<\/span><\/div>/)
       // The OG names the gear by the attack and defense marks.
       expect(view).toMatch(/data-gear-line="og">.*>Uncommon Cable Cutter<\/span><\/div>.*>No armor<\/span><\/div><\/div>/)
@@ -717,7 +717,7 @@ describe('HUD hearts and counters (D72)', () => {
       const stanced = await new Liquid({ timezoneOffset: 0 }).parseAndRender(markup, { ...vars, stance: 'bold', stance_name: 'Bold' })
       expect(stanced).toMatch(new RegExp(`data-stance="bold"[^>]*><img[^>]*src="${escape(hudMarkUri('stanceBold', 24, 24))}" alt=""><span class="label lg:title--small">Bold</span>`))
     }
-    expect(await render({ ...vars, potions: 2 })).toContain('>2 potions<')
+    expect(await render({ ...vars, potions: 2 })).toContain('2<span class="hidden lg:inline-block">\u00a0potions<')
     expect(fullView).toMatch(/data-gear-line="true"><span class="title--small text--regular" data-clamp="0" data-clamp-lg="0">Weapon <span class="text--bold inline-block">Uncommon Cable Cutter<\/span> · Armor <span class="text--bold inline-block">None<\/span><\/span>/)
     // Narrow columns: the HP count leads the combat row, and coins and potions take their own row.
     const side = await new Liquid({ timezoneOffset: 0 }).parseAndRender(screenMarkup.markup_half_vertical, vars)

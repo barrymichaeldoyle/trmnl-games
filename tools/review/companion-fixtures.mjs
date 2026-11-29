@@ -20,6 +20,7 @@
  *   trophy=all|bait (D226: all catches are trophy-size, or the first bait-sized catch is a trophy)
  *   wall=1 (D246: odd trophy-size rows beat a lighter mounted one; even rows after the first are outweighed by the wall or the cooler) hold=1 (D245: the second catch is held)   result=gold|medals|entry (D247: last weekend's Open result card on the Dock)
  *   whatsnew=1 (D154: the What's new card, with every entry after 12 October)
+ *   depth=7 (D254: a level-38 hero on the Sub-basement at B7, deepest B9; best=12 sets the deepest; status=travelling heads down to it; also on the public hero page)
  *   rank=9 (D152: the hero ninth on every board, so the rankings open with the rows around it)
  *   lang=fr|de (D169: the companion in French or German)
  *   /desk-crawler/heroes/<name> serves the public hero page (private=1 reads as not found)
@@ -168,6 +169,11 @@ data.achievements.withinReach = flag('quiet') ? [] : data.achievements.families
   .sort((x, y) => y.value * x.target - x.value * y.target || (x.target - x.value) - (y.target - y.value))
   .slice(0, 3)
   .map((f) => ({ id: f.next.id, family: f.family, tier: f.next.tier, goal: dcGoal(ACHIEVEMENTS.find((d) => d.id === f.next.id)), value: f.value, target: f.target }));
+// D254: with depth=, the Depth badge's next tier leads the card (B10 one level past a deepest of B9).
+if (params.get('depth') && !flag('quiet')) {
+  const best = Number(params.get('best') || Math.max(Number(params.get('depth')), 9)), next = ACHIEVEMENTS.find((d) => d.family === 'depth' && d.predicate.atLeast > best);
+  if (next) data.achievements.withinReach = [{ id: next.id, family: 'depth', tier: next.tier, goal: dcGoal(next), value: best, target: next.predicate.atLeast }, ...data.achievements.withinReach].slice(0, 3);
+}
 const raidsOn = flag('raids');
 if (flag('whatsnew')) data.me.user.whatsNewSince = '2026-10-12';
 // D152: move the hero down every board, swapping rows so the ranks stay in order.
@@ -306,8 +312,16 @@ if (params.get('notes') === '1') {
 if (params.get('notes') === 'new') { hero.level = 1; hero.biomeId = 'office_cubicles'; hero.counters = { ...hero.counters, monsterWins: {}, biomesVisited: undefined } }
 // D216: others on each floor; company=none leaves the hero alone, company=crowd fills its floor past the line's three names.
 const floorOthers = { office_cubicles: 2, server_room: 11, cafeteria_depths: 4, archive: 1 };
-hero.biomes = contentV16.biomes.map((b) => ({ id: b.id, name: b.name, unlockLevel: b.unlockLevel, unlocked: b.unlockLevel <= hero.level, safe: b.safe, others: params.get('company') === 'none' ? 0 : floorOthers[b.id] ?? 0 }));
-hero.lore = loreView(contentV16, { biomeId: hero.biomeId, counters: { monsterWins: hero.counters.monsterWins ?? {}, biomesVisited: hero.counters.biomesVisited } });
+// D254: depth=7 puts a level-38 hero on the Sub-basement at B7 (deepest B9) from the active catalog's floors; best=12 sets the deepest.
+// The 'travelling' status with depth= heads back down to the Sub-basement.
+const depthParam = Number(params.get('depth') || 0);
+if (depthParam) {
+  hero.level = Math.max(hero.level, Number(params.get('level') || 38)); hero.unlocks = (hero.unlocks ?? []).map((entry) => ({ ...entry, unlocked: entry.level <= hero.level }));
+  hero.biomeId = hero.status === 'travelling' ? 'office_cubicles' : 'sub_basement'; if (hero.status === 'travelling') hero.targetBiomeId = 'sub_basement';
+  hero.descent = { biomeId: 'sub_basement', depth: depthParam, best: Number(params.get('best') || Math.max(depthParam, 9)) };
+} else hero.descent = null;
+hero.biomes = (depthParam ? dcCatalogs[DC_ACTIVE] : contentV16).biomes.map((b) => ({ id: b.id, name: b.name, unlockLevel: b.unlockLevel, unlocked: b.unlockLevel <= hero.level, safe: b.safe, others: params.get('company') === 'none' ? 0 : floorOthers[b.id] ?? 0 }));
+hero.lore = loreView(depthParam ? dcCatalogs[DC_ACTIVE] : contentV16, { biomeId: hero.biomeId, counters: { monsterWins: hero.counters.monsterWins ?? {}, biomesVisited: hero.counters.biomesVisited } });
 // D112: todo=1 gives the hero a to-do list with each state the card draws; todo=used spends the swap.
 if (params.has('todo')) {
   hero.todo = { swapAvailable: params.get('todo') !== 'used', nextStandupAt: Date.now() + 36e5 * 14, refillHour: 7, tasks: [
@@ -537,7 +551,7 @@ const queries = {
   ] } : { limit: 20, follows: [] },
   'follows:status': () => params.get('follow') === 'none' ? null : { followId: params.get('follow') === 'following' ? 'f1' : null, full: params.get('follow') === 'full' },
   // The public hero page (D109) from the same fictional hero; raids=1 adds a raid record, private=1 reads as not found.
-  'profiles:view': (args) => flag('private') ? null : { alias: args.alias, heroName: hero.name, heroClass: 'warrior', level: hero.level, status: hero.status, biome: 'Server Room', scenePath: hero.scenePath, adventuringSince: Date.now() - 86400000 * 12, rank: { rank: 3, totalPlayers: 41 }, lifetime: { combatWins: hero.counters.combatWins, itemsFound: hero.counters.itemsFound, trips: hero.counters.trips ?? 4, rescues: hero.counters.rescues, epicFinds: hero.counters.epicFinds ?? 1 }, raids: raidsOn ? { won: 5, failed: 4, repelled: 4, lost: 3 } : { won: 0, failed: 0, repelled: 0, lost: 0 }, achievements: data.achievements.families.filter((f) => f.earned).slice(0, 4).map((f) => ({ id: f.earned.id, tier: f.earned.tier, name: f.earned.name, blurb: f.earned.blurb, family: f.name })), rarity: null, achievementCount: data.achievements.unlocked.length },
+  'profiles:view': (args) => flag('private') ? null : { alias: args.alias, heroName: hero.name, heroClass: 'warrior', level: hero.level, status: hero.status, biome: depthParam ? 'Sub-basement' : 'Server Room', depth: depthParam && hero.biomeId === 'sub_basement' ? depthParam : null, bestDepth: hero.descent?.best ?? null, scenePath: hero.scenePath, adventuringSince: Date.now() - 86400000 * 12, rank: { rank: 3, totalPlayers: 41 }, lifetime: { combatWins: hero.counters.combatWins, itemsFound: hero.counters.itemsFound, trips: hero.counters.trips ?? 4, rescues: hero.counters.rescues, epicFinds: hero.counters.epicFinds ?? 1 }, raids: raidsOn ? { won: 5, failed: 4, repelled: 4, lost: 3 } : { won: 0, failed: 0, repelled: 0, lost: 0 }, achievements: data.achievements.families.filter((f) => f.earned).slice(0, 4).map((f) => ({ id: f.earned.id, tier: f.earned.tier, name: f.earned.name, blurb: f.earned.blurb, family: f.name })), rarity: null, achievementCount: data.achievements.unlocked.length },
 };
 if (raidsOn) data.leaderboard.recent_24h?.entries?.forEach((row, i) => { row.profile = i % 2 === 0 });
 // A nested path proxy: api.users.me reads 'users:me' and api.idleAngler.anglers.dock reads 'idleAngler/anglers:dock'.

@@ -126,7 +126,7 @@ export function GameScreen({ hero }: { hero: ScreenHero }) {
       <div className="relative z-10 flex min-h-[4.25rem] items-start gap-3 border-t-4 border-night bg-cream py-3 pr-9 pl-3 text-night sm:pl-4">
         <PixelIcon kind={pulse.glyph} plain className="mt-0.5 text-night" />
         <p className="min-w-0 flex-1">
-          <span className="hud block text-hud-sm">{pulse.sentence}</span>
+          <span className="hud block text-hud-sm">{hero.biomeDepth || hero.targetDepth ? unbrokenHyphens(pulse.sentence) : pulse.sentence}</span>
           {pulse.detail ? <span className="mt-1 block text-sm text-[#3a3566]">{pulse.detail}</span> : null}
           <LatestEvent />
         </p>
@@ -138,6 +138,12 @@ export function GameScreen({ hero }: { hero: ScreenHero }) {
     </section>
   )
 }
+
+/**
+ * D254: a word joiner after each hyphen inside a word, so "Sub-basement B7" (French "Sous-sol B7") wraps as a whole
+ * rather than leaving "Sub-" at the end of a phone's line and "basement B7" on the next.
+ */
+const unbrokenHyphens = (text: string) => text.replace(/(?<=\p{L})-(?=\p{L})/gu, '-\u2060')
 
 /** The HUD's next-adventure box, on its own second clock so the rest of the screen holds still between ticks. */
 function NextAdventure({ hero }: { hero: PulseHero }) {

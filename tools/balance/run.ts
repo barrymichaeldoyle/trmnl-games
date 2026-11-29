@@ -82,6 +82,8 @@ export interface HeroLog {
   firstSleepTick?: number
   bestInSlotTick?: number
   deathsByBiome: Map<string, number>
+  /** Knockouts by floor and by what dealt them: an ordinary fight, an elite, a dug-in elite or a trap. */
+  deathCauses: Map<string, number>
   exploringTicksByBiome: Map<string, number>
   eligibleDaysByBiome: Map<string, Set<number>>
   deathDaysByBiome: Map<string, Set<number>>
@@ -150,6 +152,8 @@ export interface HeroLog {
   presentTicksByDepth: Map<number, number>
   xpByDepth: Map<number, number>
   ticksAtBest: number
+  /** Times the depth changed (a level down or back up), each of which writes a clause on the log line. */
+  depthMoves: number
   xpByBiome: Map<string, number>
 }
 
@@ -412,6 +416,7 @@ export function simulateCohort(policy: Policy, heroes: number, days: number, con
     const log: HeroLog = {
       reachTick: new Map(),
       deathsByBiome: new Map(),
+      deathCauses: new Map(),
       exploringTicksByBiome: new Map(),
       eligibleDaysByBiome: new Map(),
       deathDaysByBiome: new Map(),
@@ -468,6 +473,7 @@ export function simulateCohort(policy: Policy, heroes: number, days: number, con
       presentTicksByDepth: new Map(),
       xpByDepth: new Map(),
       ticksAtBest: 0,
+      depthMoves: 0,
       xpByBiome: new Map(),
     }
     let dayTasks = 0
@@ -553,6 +559,9 @@ export function simulateCohort(policy: Policy, heroes: number, days: number, con
       if (result.metrics.deaths) {
         log.deathsByBiome.set(biomeBefore, (log.deathsByBiome.get(biomeBefore) ?? 0) + result.metrics.deaths)
         markDay(log.deathDaysByBiome, biomeBefore, day)
+        const dealt = result.event?.detail.outcome
+        const cause = dealt?.variant === 'combat' ? (dealt.standoff !== undefined ? 'dugIn' : dealt.elite ? 'elite' : 'fight') : (dealt?.variant ?? 'other')
+        log.deathCauses.set(`${biomeBefore}:${cause}`, (log.deathCauses.get(`${biomeBefore}:${cause}`) ?? 0) + result.metrics.deaths)
       }
       log.potionsUsed += result.metrics.potionsUsed
       const bump = (map: Map<string, number>, n = 1) => map.set(biomeBefore, (map.get(biomeBefore) ?? 0) + n)
@@ -568,6 +577,7 @@ export function simulateCohort(policy: Policy, heroes: number, days: number, con
           log.presentTicksByDepth.set(at, (log.presentTicksByDepth.get(at) ?? 0) + 1)
           log.xpByDepth.set(at, (log.xpByDepth.get(at) ?? 0) + xpNow)
           if (at === (hero.descent?.best ?? 1)) log.ticksAtBest += 1
+          if ((result.nextHero.descent?.depth ?? 1) !== at) log.depthMoves += 1
         }
       }
       if (result.metrics.potionsUsed) bump(log.potionsUsedByBiome, result.metrics.potionsUsed)
@@ -699,6 +709,7 @@ export function summarize(policy: Policy, logs: HeroLog[], totalDays: number, co
     reach: [...new Set([2, ...content.biomes.map((b) => b.unlockLevel).filter((l) => l > 1), 12])].sort((a, b) => a - b).map(reach),
     finalLevelMedian: pct(logs.map((l) => l.finalLevel), 0.5),
     deathByBiome: deathRate,
+    deathCauses: Object.fromEntries([...new Set(logs.flatMap((l) => [...l.deathCauses.keys()]))].sort().map((key) => [key, sum((l) => l.deathCauses.get(key) ?? 0)])),
     stateSharePct: states,
     firstInventorySleep: censored(logs.map(l => l.firstSleepTick)),
     gearPerDay: round1(sum((l) => l.gearFound) / logs.length / totalDays),
@@ -886,6 +897,7 @@ function descentReport(logs: HeroLog[], content: ContentCatalog, totalDays: numb
     firstWeekWithoutBest: stalls.length === 0 ? null : { heroes: stalls.length, dayMedian: round1(pct(stalls.map((x) => x.day), 0.5)), daysAfterArrivalMedian: round1(pct(stalls.map((x) => x.afterArrival), 0.5)), depthMedian: pct(stalls.map((x) => x.depth), 0.5) },
     atBestSharePct: floorTicks > 0 ? round1((logs.reduce((sum, l) => sum + l.ticksAtBest, 0) / floorTicks) * 100) : null,
     floorHeroDays: round1(floorTicks / TICKS_PER_DAY),
+    movesPerFloorDay: floorTicks > 0 ? round1((logs.reduce((sum, l) => sum + l.depthMoves, 0) / floorTicks) * TICKS_PER_DAY) : null,
     xpPerDayByDepth: Object.fromEntries([...ticksByDepth.keys()].sort((a, b) => a - b).filter((d) => (ticksByDepth.get(d) ?? 0) >= TICKS_PER_DAY).map((d) => [`B${d}`, perDay(xpByDepth.get(d) ?? 0, ticksByDepth.get(d)!)])),
     xpPerDayAbove: above === undefined ? null : { biomeId: above.id, perDay: abovePerDay, b1Ratio: b1 !== null && abovePerDay ? Math.round((b1 / abovePerDay) * 100) / 100 : null },
   }
@@ -973,7 +985,7 @@ function main() {
     console.log(`  XP last day ${JSON.stringify(r.xpLastDay)}; last 7 days ${JSON.stringify(r.xpLast7Days)}`)
     if (r.descent) {
       const d = r.descent
-      console.log(`  descent: rule ${JSON.stringify(d.rule)}; arrival ${d.arrival.median}d (${d.arrival.reached}/${r.heroes}); floor hero-days ${d.floorHeroDays}; at best ${d.atBestSharePct}% of floor time`)
+      console.log(`  descent: rule ${JSON.stringify(d.rule)}; arrival ${d.arrival.median}d (${d.arrival.reached}/${r.heroes}); floor hero-days ${d.floorHeroDays}; at best ${d.atBestSharePct}% of floor time; depth moves ${d.movesPerFloorDay} a floor day`)
       console.log(`  descent: best ${d.reachBest.map((x) => `B${x.depth} ${x.median}d (${x.reached})`).join('; ')}`)
       console.log(`  descent: by day ${d.byDay.map((x) => `d${x.day} best ${x.best.p10}/${x.best.median}/${x.best.p90} now ${x.depthMedian} (n ${x.onFloorEver})`).join('; ')}`)
       console.log(`  descent: days between bests from B5 ${JSON.stringify(d.daysBetweenBestsFromB5)}; first week without a best ${JSON.stringify(d.firstWeekWithoutBest)}; XP/day ${JSON.stringify(d.xpPerDayByDepth)} vs ${JSON.stringify(d.xpPerDayAbove)}`)

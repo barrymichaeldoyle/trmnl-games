@@ -9,6 +9,7 @@
  * `--inline-art` draws scenes and codes locally and inlines them, so art changes preview before any deployment serves them.
  * `--occasion <id>` (D139) dresses every scene for one occasion, e.g. `--occasion halloween`.
  * `--locale fr|de|es|it|pt|pl|nl` (D169, D193) renders the screen in that language; its pages are named `fr.<state>--…`, so `--filter fr.` sweeps them.
+ * `--only <state,state>` renders just those states, for a quick check that skips the full matrix.
  * `--theme dark|white-and-red|black-and-yellow` renders under that TRMNL theme; its pages are named `dark.<state>--…`.
  */
 import { isLocale, type Locale } from '@trmnl-games/platform'
@@ -69,7 +70,10 @@ mkdirSync('.previews', { recursive: true })
 let written = 0
 const contextsIndex = process.argv.indexOf('--dump-contexts')
 const contexts: Array<{ name: string; layout: PreviewLayout; context: Record<string, unknown> }> = []
+const onlyIndex = process.argv.indexOf('--only')
+const only = onlyIndex >= 0 ? new Set(process.argv[onlyIndex + 1]!.split(',')) : null
 for (const [state, scenario] of Object.entries(previewStates)) {
+  if (only !== null && !only.has(state)) continue
   const named = locale === null ? state : `${locale}.${state}`
   const name = theme === undefined ? named : `${theme}.${named}`
   const input = locale === null ? scenario : { ...scenario, locale }

@@ -113,7 +113,8 @@ function Found({ profile }: { profile: Profile }) {
   if (raids && raids.won + raids.failed + raids.repelled + raids.lost > 0) rows.push([r.raidsWon, raids.won], [r.repelled, raids.repelled])
   if ((profile.lostPropertyFound ?? 0) > 0) rows.push([r.sparesFound, profile.lostPropertyFound!])
   if (profile.bestDepth) rows.push([r.deepest, `B${profile.bestDepth}`])
-  const depth = profile.depth ? ` B${profile.depth}` : ''
+  // A no-break space keeps the B number on the floor name's line.
+  const depth = profile.depth ? `\u00a0B${profile.depth}` : ''
   const spares = profile.lostProperty ?? []
   return (
     <>

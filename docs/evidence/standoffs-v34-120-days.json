@@ -1,0 +1,494 @@
+{
+  "content": "v34",
+  "before": "v33",
+  "heroes": 60,
+  "days": 120,
+  "rows": [
+    {
+      "cohort": "daily",
+      "eligibleHeroWeeks": 918.3,
+      "standoffsPerHeroWeek": 1.5,
+      "starts": 1359,
+      "winShare": 52.5,
+      "ended": {
+        "won": 714,
+        "knockout": 295,
+        "clock": 349,
+        "other": 0
+      },
+      "medianFightTicksToWin": 5,
+      "medianTicksToWin": 7,
+      "knockoutsPerHeroDayAt12": {
+        "before": 0.115,
+        "after": 0.096,
+        "changePct": -16.4
+      },
+      "xpMedianChangePct": 5.1,
+      "goldEarnedMedianChangePct": 1.1,
+      "finalLevelMedian": {
+        "before": 42,
+        "after": 43
+      },
+      "floors": {
+        "before": {
+          "cafeteria_depths": {
+            "heroDays": 274,
+            "xpPerDay": 1796,
+            "knockoutsPerHeroDay": 0.175,
+            "standoffsPerHeroWeek": 0.1,
+            "starts": 2,
+            "wonPct": 0,
+            "knockoutPct": 0,
+            "clockPct": 100
+          },
+          "archive": {
+            "heroDays": 346,
+            "xpPerDay": 3155,
+            "knockoutsPerHeroDay": 0.113,
+            "standoffsPerHeroWeek": 1.3,
+            "starts": 64,
+            "wonPct": 26.6,
+            "knockoutPct": 32.8,
+            "clockPct": 40.6
+          },
+          "parking_garage": {
+            "heroDays": 466,
+            "xpPerDay": 4520,
+            "knockoutsPerHeroDay": 0.159,
+            "standoffsPerHeroWeek": 1.1,
+            "starts": 70,
+            "wonPct": 17.1,
+            "knockoutPct": 31.4,
+            "clockPct": 51.4
+          },
+          "boiler_room": {
+            "heroDays": 1288,
+            "xpPerDay": 7051,
+            "knockoutsPerHeroDay": 0.11,
+            "standoffsPerHeroWeek": 1.5,
+            "starts": 276,
+            "wonPct": 56.9,
+            "knockoutPct": 19.6,
+            "clockPct": 23.6
+          },
+          "vault": {
+            "heroDays": 2029,
+            "xpPerDay": 8776,
+            "knockoutsPerHeroDay": 0.149,
+            "standoffsPerHeroWeek": 1.6,
+            "starts": 471,
+            "wonPct": 42.3,
+            "knockoutPct": 27,
+            "clockPct": 30.8
+          },
+          "sub_basement": {
+            "heroDays": 1888,
+            "xpPerDay": 10810,
+            "knockoutsPerHeroDay": 0.096,
+            "standoffsPerHeroWeek": 1.6,
+            "starts": 433,
+            "wonPct": 40.9,
+            "knockoutPct": 22.6,
+            "clockPct": 36
+          }
+        },
+        "after": {
+          "cafeteria_depths": {
+            "heroDays": 274,
+            "xpPerDay": 1796,
+            "knockoutsPerHeroDay": 0.175,
+            "standoffsPerHeroWeek": 0.1,
+            "starts": 2,
+            "wonPct": 0,
+            "knockoutPct": 0,
+            "clockPct": 100
+          },
+          "archive": {
+            "heroDays": 346,
+            "xpPerDay": 3155,
+            "knockoutsPerHeroDay": 0.113,
+            "standoffsPerHeroWeek": 1.3,
+            "starts": 64,
+            "wonPct": 26.6,
+            "knockoutPct": 32.8,
+            "clockPct": 40.6
+          },
+          "parking_garage": {
+            "heroDays": 466,
+            "xpPerDay": 4520,
+            "knockoutsPerHeroDay": 0.159,
+            "standoffsPerHeroWeek": 1.1,
+            "starts": 70,
+            "wonPct": 17.1,
+            "knockoutPct": 31.4,
+            "clockPct": 51.4
+          },
+          "boiler_room": {
+            "heroDays": 1288,
+            "xpPerDay": 7051,
+            "knockoutsPerHeroDay": 0.11,
+            "standoffsPerHeroWeek": 1.5,
+            "starts": 276,
+            "wonPct": 56.9,
+            "knockoutPct": 19.6,
+            "clockPct": 23.6
+          },
+          "vault": {
+            "heroDays": 1927,
+            "xpPerDay": 9280,
+            "knockoutsPerHeroDay": 0.108,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 463,
+            "wonPct": 62,
+            "knockoutPct": 17.9,
+            "clockPct": 20.1
+          },
+          "sub_basement": {
+            "heroDays": 2052,
+            "xpPerDay": 11467,
+            "knockoutsPerHeroDay": 0.076,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 484,
+            "wonPct": 49.8,
+            "knockoutPct": 23.8,
+            "clockPct": 26.2
+          }
+        }
+      }
+    },
+    {
+      "cohort": "three-day",
+      "eligibleHeroWeeks": 903.1,
+      "standoffsPerHeroWeek": 1.4,
+      "starts": 1269,
+      "winShare": 57.4,
+      "ended": {
+        "won": 729,
+        "knockout": 235,
+        "clock": 303,
+        "other": 0
+      },
+      "medianFightTicksToWin": 4,
+      "medianTicksToWin": 7,
+      "knockoutsPerHeroDayAt12": {
+        "before": 0.07,
+        "after": 0.062,
+        "changePct": -11.3
+      },
+      "xpMedianChangePct": 4.6,
+      "goldEarnedMedianChangePct": 1,
+      "finalLevelMedian": {
+        "before": 40,
+        "after": 41
+      },
+      "floors": {
+        "before": {
+          "cafeteria_depths": {
+            "heroDays": 310,
+            "xpPerDay": 1765,
+            "knockoutsPerHeroDay": 0.123,
+            "standoffsPerHeroWeek": 0.3,
+            "starts": 13,
+            "wonPct": 46.2,
+            "knockoutPct": 23.1,
+            "clockPct": 30.8
+          },
+          "archive": {
+            "heroDays": 380,
+            "xpPerDay": 3181,
+            "knockoutsPerHeroDay": 0.082,
+            "standoffsPerHeroWeek": 1.4,
+            "starts": 77,
+            "wonPct": 36.4,
+            "knockoutPct": 26,
+            "clockPct": 37.7
+          },
+          "parking_garage": {
+            "heroDays": 455,
+            "xpPerDay": 4597,
+            "knockoutsPerHeroDay": 0.088,
+            "standoffsPerHeroWeek": 0.9,
+            "starts": 58,
+            "wonPct": 10.3,
+            "knockoutPct": 31,
+            "clockPct": 58.6
+          },
+          "boiler_room": {
+            "heroDays": 1296,
+            "xpPerDay": 7172,
+            "knockoutsPerHeroDay": 0.084,
+            "standoffsPerHeroWeek": 1.6,
+            "starts": 290,
+            "wonPct": 61,
+            "knockoutPct": 21.4,
+            "clockPct": 17.6
+          },
+          "vault": {
+            "heroDays": 2011,
+            "xpPerDay": 8880,
+            "knockoutsPerHeroDay": 0.098,
+            "standoffsPerHeroWeek": 1.6,
+            "starts": 453,
+            "wonPct": 40.8,
+            "knockoutPct": 26.5,
+            "clockPct": 32.7
+          },
+          "sub_basement": {
+            "heroDays": 1350,
+            "xpPerDay": 10446,
+            "knockoutsPerHeroDay": 0.044,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 321,
+            "wonPct": 40.8,
+            "knockoutPct": 14.3,
+            "clockPct": 44.2
+          }
+        },
+        "after": {
+          "cafeteria_depths": {
+            "heroDays": 310,
+            "xpPerDay": 1765,
+            "knockoutsPerHeroDay": 0.123,
+            "standoffsPerHeroWeek": 0.3,
+            "starts": 13,
+            "wonPct": 46.2,
+            "knockoutPct": 23.1,
+            "clockPct": 30.8
+          },
+          "archive": {
+            "heroDays": 380,
+            "xpPerDay": 3181,
+            "knockoutsPerHeroDay": 0.082,
+            "standoffsPerHeroWeek": 1.4,
+            "starts": 77,
+            "wonPct": 36.4,
+            "knockoutPct": 26,
+            "clockPct": 37.7
+          },
+          "parking_garage": {
+            "heroDays": 455,
+            "xpPerDay": 4597,
+            "knockoutsPerHeroDay": 0.088,
+            "standoffsPerHeroWeek": 0.9,
+            "starts": 58,
+            "wonPct": 10.3,
+            "knockoutPct": 31,
+            "clockPct": 58.6
+          },
+          "boiler_room": {
+            "heroDays": 1296,
+            "xpPerDay": 7172,
+            "knockoutsPerHeroDay": 0.084,
+            "standoffsPerHeroWeek": 1.6,
+            "starts": 290,
+            "wonPct": 61,
+            "knockoutPct": 21.4,
+            "clockPct": 17.6
+          },
+          "vault": {
+            "heroDays": 1920,
+            "xpPerDay": 9430,
+            "knockoutsPerHeroDay": 0.07,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 462,
+            "wonPct": 66.2,
+            "knockoutPct": 15.6,
+            "clockPct": 18.2
+          },
+          "sub_basement": {
+            "heroDays": 1535,
+            "xpPerDay": 11153,
+            "knockoutsPerHeroDay": 0.047,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 369,
+            "wonPct": 55.8,
+            "knockoutPct": 16.3,
+            "clockPct": 27.4
+          }
+        }
+      }
+    },
+    {
+      "cohort": "seven-day",
+      "eligibleHeroWeeks": 861.9,
+      "standoffsPerHeroWeek": 1.3,
+      "starts": 1098,
+      "winShare": 59.5,
+      "ended": {
+        "won": 653,
+        "knockout": 167,
+        "clock": 277,
+        "other": 0
+      },
+      "medianFightTicksToWin": 4,
+      "medianTicksToWin": 7,
+      "knockoutsPerHeroDayAt12": {
+        "before": 0.042,
+        "after": 0.037000000000000005,
+        "changePct": -11.5
+      },
+      "xpMedianChangePct": 5.5,
+      "goldEarnedMedianChangePct": 4.4,
+      "finalLevelMedian": {
+        "before": 39,
+        "after": 39
+      },
+      "floors": {
+        "before": {
+          "cafeteria_depths": {
+            "heroDays": 392,
+            "xpPerDay": 1796,
+            "knockoutsPerHeroDay": 0.089,
+            "standoffsPerHeroWeek": 0.6,
+            "starts": 33,
+            "wonPct": 21.2,
+            "knockoutPct": 42.4,
+            "clockPct": 36.4
+          },
+          "archive": {
+            "heroDays": 388,
+            "xpPerDay": 3299,
+            "knockoutsPerHeroDay": 0.059,
+            "standoffsPerHeroWeek": 1.1,
+            "starts": 60,
+            "wonPct": 36.7,
+            "knockoutPct": 35,
+            "clockPct": 28.3
+          },
+          "parking_garage": {
+            "heroDays": 490,
+            "xpPerDay": 4657,
+            "knockoutsPerHeroDay": 0.069,
+            "standoffsPerHeroWeek": 1.1,
+            "starts": 80,
+            "wonPct": 16.3,
+            "knockoutPct": 31.3,
+            "clockPct": 52.5
+          },
+          "boiler_room": {
+            "heroDays": 1342,
+            "xpPerDay": 7345,
+            "knockoutsPerHeroDay": 0.056,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 328,
+            "wonPct": 68.3,
+            "knockoutPct": 16.2,
+            "clockPct": 15.5
+          },
+          "vault": {
+            "heroDays": 1713,
+            "xpPerDay": 8705,
+            "knockoutsPerHeroDay": 0.058,
+            "standoffsPerHeroWeek": 1.5,
+            "starts": 366,
+            "wonPct": 45.4,
+            "knockoutPct": 17.2,
+            "clockPct": 37.4
+          },
+          "sub_basement": {
+            "heroDays": 759,
+            "xpPerDay": 10000,
+            "knockoutsPerHeroDay": 0.011,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 181,
+            "wonPct": 49.2,
+            "knockoutPct": 1.1,
+            "clockPct": 48.6
+          }
+        },
+        "after": {
+          "cafeteria_depths": {
+            "heroDays": 392,
+            "xpPerDay": 1796,
+            "knockoutsPerHeroDay": 0.089,
+            "standoffsPerHeroWeek": 0.6,
+            "starts": 33,
+            "wonPct": 21.2,
+            "knockoutPct": 42.4,
+            "clockPct": 36.4
+          },
+          "archive": {
+            "heroDays": 388,
+            "xpPerDay": 3299,
+            "knockoutsPerHeroDay": 0.059,
+            "standoffsPerHeroWeek": 1.1,
+            "starts": 60,
+            "wonPct": 36.7,
+            "knockoutPct": 35,
+            "clockPct": 28.3
+          },
+          "parking_garage": {
+            "heroDays": 490,
+            "xpPerDay": 4657,
+            "knockoutsPerHeroDay": 0.069,
+            "standoffsPerHeroWeek": 1.1,
+            "starts": 80,
+            "wonPct": 16.3,
+            "knockoutPct": 31.3,
+            "clockPct": 52.5
+          },
+          "boiler_room": {
+            "heroDays": 1342,
+            "xpPerDay": 7345,
+            "knockoutsPerHeroDay": 0.056,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 328,
+            "wonPct": 68.3,
+            "knockoutPct": 16.2,
+            "clockPct": 15.5
+          },
+          "vault": {
+            "heroDays": 1740,
+            "xpPerDay": 9297,
+            "knockoutsPerHeroDay": 0.04,
+            "standoffsPerHeroWeek": 1.5,
+            "starts": 385,
+            "wonPct": 68.6,
+            "knockoutPct": 12.2,
+            "clockPct": 19.2
+          },
+          "sub_basement": {
+            "heroDays": 872,
+            "xpPerDay": 10621,
+            "knockoutsPerHeroDay": 0.009,
+            "standoffsPerHeroWeek": 1.7,
+            "starts": 212,
+            "wonPct": 58,
+            "knockoutPct": 3.3,
+            "clockPct": 38.2
+          }
+        }
+      }
+    },
+    {
+      "cohort": "unattended",
+      "eligibleHeroWeeks": 520.6,
+      "standoffsPerHeroWeek": 0,
+      "starts": 0,
+      "winShare": 0,
+      "ended": {
+        "won": 0,
+        "knockout": 0,
+        "clock": 0,
+        "other": 0
+      },
+      "medianFightTicksToWin": null,
+      "medianTicksToWin": null,
+      "knockoutsPerHeroDayAt12": {
+        "before": 0,
+        "after": 0,
+        "changePct": 0
+      },
+      "xpMedianChangePct": 0,
+      "goldEarnedMedianChangePct": 0,
+      "finalLevelMedian": {
+        "before": 15,
+        "after": 15
+      },
+      "floors": {
+        "before": {},
+        "after": {}
+      }
+    }
+  ]
+}

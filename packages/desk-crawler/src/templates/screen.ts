@@ -53,8 +53,8 @@ import { GLYPHS, glyphRows } from '../art/glyphs'
 import { hudMarkUri } from '../art/hud'
 import { DEVICE_WORDS, type DeviceWords } from '../i18n/device'
 
-/** v68 (P49): an achievement's celebration tag leads with its badge. */
-export const TEMPLATE_VERSION = 68
+/** v69: the OG's full header shows gold and potions by their marks alone, so long-game numbers keep the HP count on its line. */
+export const TEMPLATE_VERSION = 69
 
 /**
  * D169: one of the template's own words, from the payload's `labels` in the owner's language. The English default keeps
@@ -209,11 +209,14 @@ const stanceCount = (classes = '') =>
   `${counter('hud_stance', '{{ stance_name | escape }}', classes).replace('<div class="', '<div data-stance="{{ stance | escape }}" class="')}{% endif %}`
 const goldPotions = (classes = '') => counter('hud_coin', '{{ gold }}', classes) + counter('hud_potion', '{{ potions }}', classes)
 /**
- * Gold, potions, bag slots and the stance under the hero in the full layouts (D88, D103), each count named: the OG's full header has the
- * width for the words too. `lg:flex` keeps the X's wider default gap.
+ * Gold, potions, bag slots and the stance under the hero in the full layouts (D88, D103). The X names the gold and
+ * potions; the OG shows their marks and numbers alone (v69), as its narrow columns do: with five-digit gold and a long
+ * stance ("Draufgängerisch", "Evenwichtig") the named row pushed the OG landscape's HP count under its hearts. The word
+ * follows a no-break space, which survives the label's flex layout. `lg:flex` keeps the X's wider default gap.
  */
+const xWord = (word: string) => `<span class="hidden lg:inline-block"> ${word}</span>`
 const heroCounters =
-  hudRow('data-counters="words"', counter('hud_coin', `{{ gold }} ${L('gold')}`) + counter('hud_potion', `{{ potions }} {% if potions == 1 %}${L('potion')}{% else %}${L('potions')}{% endif %}`) + bagCount() + stanceCount(), COUNTER_GAP).replace('class="flex', 'class="flex lg:flex')
+  hudRow('data-counters="words"', counter('hud_coin', `{{ gold }}${xWord(L('gold'))}`) + counter('hud_potion', `{{ potions }}${xWord(`{% if potions == 1 %}${L('potion')}{% else %}${L('potions')}{% endif %}`)}`) + bagCount() + stanceCount(), COUNTER_GAP).replace('class="flex', 'class="flex lg:flex')
 
 /**
  * The full layouts' name line (D88): the hero and level, then the attack and defense marks. On the OG a long name

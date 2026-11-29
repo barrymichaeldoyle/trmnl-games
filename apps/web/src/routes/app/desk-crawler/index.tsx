@@ -62,8 +62,9 @@ function HeroHome() {
   const biomeName = hero.biomes.find((b: Biome) => b.id === hero.biomeId)?.name ?? ''
   const targetName = hero.biomes.find((b: Biome) => b.id === hero.targetBiomeId)?.name ?? ''
   const bagReady = (bag as { canResume?: boolean } | undefined)?.canResume === true
-  // D254: the Sub-basement's name carries the hero's depth, there and on the way back down.
-  const depthOf = (id: string | null) => (hero.descent && hero.descent.biomeId === id ? depthSuffix(hero.descent.depth) : '')
+  // D254: the Sub-basement's name carries the hero's depth, there and on the way back down; a no-break space keeps the B
+  // number on the name's line (German and Polish pushed "B7" onto a line of its own at phone width).
+  const depthOf = (id: string | null) => (hero.descent && hero.descent.biomeId === id ? depthSuffix(hero.descent.depth).replace(' ', '\u00a0') : '')
 
   return (
     <div className="flex min-w-0 flex-col gap-8">
