@@ -53,8 +53,8 @@ import { GLYPHS, glyphRows } from '../art/glyphs'
 import { hudMarkUri } from '../art/hud'
 import { DEVICE_WORDS, type DeviceWords } from '../i18n/device'
 
-/** v69: the OG's full header shows gold and potions by their marks alone, so long-game numbers keep the HP count on its line. */
-export const TEMPLATE_VERSION = 69
+/** v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
+export const TEMPLATE_VERSION = 70
 
 /**
  * D169: one of the template's own words, from the payload's `labels` in the owner's language. The English default keeps
@@ -299,9 +299,13 @@ const logIcon = (kind: string, size: number) =>
 
 /**
  * Stored text with names in [[bold marks]]: escaped first, then each mark becomes an atomic inline `text--bold` span (plain <b> loses to
- * the X fonts' fixed weight axis). Older text has no marks.
+ * the X fonts' fixed weight axis). Older text has no marks. An atomic span lets the line break straight after it, so
+ * punctuation that follows a name joins the span in regular weight (v70): "Tastaturkeule." no longer leaves its full
+ * stop alone on the next line. Longer tails first, so "'s" travels with the name rather than only the apostrophe.
  */
-const rich = (expr: string) => `{{ ${expr} | escape | replace: "[[", '<span class="text--bold inline-block">' | replace: "]]", "</span>" }}`
+const NAME_TAILS = ['&#39;s', '’s', '.', ',', ':', ';', '!', '?', ')', '…', '&#39;', '’', '&quot;']
+const rich = (expr: string) =>
+  `{{ ${expr} | escape | replace: "[[", '<span class="text--bold inline-block">'${NAME_TAILS.map((tail) => ` | replace: "]]${tail}", '<span class="text--regular">${tail}</span></span>'`).join('')} | replace: "]]", "</span>" }}`
 
 /**
  * Rich text in one regular-weight span: `.label` is inline-flex and would lay out each run as its own item, and label
@@ -475,6 +479,16 @@ const fitStories = `<script>
       delete el.dataset.gaveWay;
     });
     view.querySelectorAll('[data-revealed]').forEach(el => { el.classList.add('hidden'); delete el.dataset.revealed; });
+    // v70: the framework clamps a name against its own width, so one clamped early (before the row settles) keeps its
+    // shorter width and never widens again. Put the whole name back wherever it now fits on its line.
+    view.querySelectorAll('[data-name-level] > [data-clamp-original]').forEach(name => {
+      const original = name.getAttribute('data-clamp-original');
+      if (!original || !name.getClientRects().length || name.textContent === original) return;
+      const clamped = name.textContent;
+      const height = name.getBoundingClientRect().height;
+      name.textContent = original;
+      if (name.scrollWidth > name.clientWidth + 1 || name.getBoundingClientRect().height > height + 1) name.textContent = clamped;
+    });
     // Hiding: an element shown by a breakpoint or bit-depth display class drops it too, since that outranks hidden.
     const giveWay = el => {
       const shownBy = Array.from(el.classList).filter(cls => /^(sm|md|lg|1bit|2bit|4bit):(block|flex|inline-block|inline|grid)$/.test(cls));
@@ -1014,7 +1028,13 @@ const xBlock = (inner: string, classes = 'no-shrink') => `<div class="hidden lg:
  * attack and defense marks drop under a name too wide to share their line (the X half's details column, D97).
  */
 const xName = (clamp = 0, size = 'title', wrap = false) => {
-  const row = nameRow(`<span class="${size} ${clamp ? `w--min-0" data-clamp="{% if hero_name.size > ${clamp} %}1{% else %}0{% endif %}" data-clamp-lg="{% if hero_name.size > ${clamp} %}1{% else %}0{% endif %}` : 'no-shrink'}">{{ hero_name | escape }}, ${L('level')} {{ level }}</span>`)
+  // v70: only the name clamps; the level keeps its place after it (a no-break space survives the flex row).
+  const clampAttr = `{% if hero_name.size > ${clamp} %}1{% else %}0{% endif %}`
+  const row = nameRow(
+    clamp
+      ? `<div class="flex flex--row flex--center-y gap--none w--min-0" data-name-level="true"><span class="${size} w--min-0" data-clamp="${clampAttr}" data-clamp-lg="${clampAttr}">{{ hero_name | escape }},</span><span class="${size} no-shrink"> ${L('level')} {{ level }}</span></div>`
+      : `<span class="${size} no-shrink">{{ hero_name | escape }}, ${L('level')} {{ level }}</span>`,
+  )
   return wrap ? row.replace('flex--center-y gap--small stretch-x" data-name-row', 'flex--wrap flex--center-y gap--small stretch-x" data-name-row') : row
 }
 /**
@@ -1123,7 +1143,7 @@ const xQuadrant = (portrait: boolean) => `
     : `<div class="flex flex--row flex--top gap--medium stretch-x"><div class="grow w--min-0 flex flex--col flex--left flex--stretch-x gap--xsmall" data-hero-header="x">${xName(14, 'title--small')}${statusLine(1, 40)}${hearts(true)}${xpTicks()}</div>${xCode}</div>`)}
   ${xBlock(`<div class="flex flex--col flex--stretch-x h--full stretch-x"><div class="grow w--min-0 h--full flex flex--col flex--left flex--top flex--stretch-x gap--xsmall" data-ledger="x">
       {% if attention %}${attention('title--small', 3)}{% else %}${attention('title--small', 3)}${portrait ? recapBlock(2) : ''}{% endif %}
-      ${storyList(2, 'title--small', 16, 40, portrait)}
+      ${portrait ? storyList(2, 'title--small', 16, 40, true) : storyList(2, 'title--small', 16, 40, false, 'lg', 28, false, true)}
     </div></div>`, 'grow h--min-0')}
   ${portrait ? xBlock(qrFooter(3, 3)) : `{% unless attention %}${xBlock(recapRibbon)}{% endunless %}`}`
 

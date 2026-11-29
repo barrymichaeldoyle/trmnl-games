@@ -424,6 +424,21 @@ describe('rich text and status times (D45)', () => {
     expect(html).toContain('Fed a <span class="text--bold inline-block">Paper Imp</span> to the &lt;shredder&gt;.</span>')
   })
 
+  it('keeps punctuation after a marked name inside its span, so the line never breaks before it (v70)', async () => {
+    const vars = payload() as { log: Array<Record<string, unknown>> } & Record<string, unknown>
+    const tail = (text: string) => `<span class="text--regular">${text}</span></span>`
+    const html = await render({ ...vars, utc_offset: 0, log: [{ ...vars.log[0], n: "Pulled a [[Rare Keyboard Mace]]. Raided [[Ana]]'s desk, then [[Bo]]: [[Cy]]" }] })
+    expect(html).toContain(`<span class="text--bold inline-block">Rare Keyboard Mace${tail('.')}`)
+    expect(html).toContain(`<span class="text--bold inline-block">Ana${tail('&#39;s')} desk`)
+    expect(html).toContain(`<span class="text--bold inline-block">Bo${tail(':')}`)
+    expect(html).toContain('<span class="text--bold inline-block">Cy</span>')
+  })
+
+  it('clamps only the name in the X quarter and side headers, never the level (v70)', async () => {
+    const html = await new Liquid({ timezoneOffset: 0 }).parseAndRender(screenMarkup.markup_quadrant, { ...payload(), hero_name: 'Sir Staplington' })
+    expect(html).toMatch(/data-name-level="true"><span class="title--small w--min-0" data-clamp="1" data-clamp-lg="1">Sir Staplington,<\/span><span class="title--small no-shrink"> level 5<\/span><\/div>/)
+  })
+
   it('shows a pending status with its owner-local time, or the fallback label without an offset', async () => {
     const dead = { ...payload(), status_label: 'Knocked out. Back in about 2 h', status_eta_label: 'Knocked out, back at', status_eta_at: Date.UTC(2026, 9, 4, 10, 30) / 1000 }
     expect(await render({ ...dead, utc_offset: 7200 })).toContain('<span class="text--regular">Knocked out, back at 12:30</span>')

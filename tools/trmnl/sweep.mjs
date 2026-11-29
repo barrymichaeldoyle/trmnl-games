@@ -114,6 +114,32 @@ async function sweepOne(page, file) {
     }).map((e) => ({ tag: e.tagName, cls: e.className, text: (e.innerText || e.getAttribute('src') || '').slice(0, 60), bottom: e.getBoundingClientRect().bottom, right: e.getBoundingClientRect().right, bound, viewRight: v.right }))
     const broken = Array.from(layoutEl.querySelectorAll('img')).filter(visible).filter((e) => e.complete && e.naturalWidth === 0).map((e) => e.src.slice(0, 80))
     const textOverflow = Array.from(layoutEl.querySelectorAll('span')).filter(visible).filter((e) => !e.querySelector('span') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'hidden' && !e.closest('[data-clamp]')).map((e) => ({ text: e.innerText.slice(0, 60), scroll: e.scrollWidth, client: e.clientWidth }))
+    // v70: punctuation right after an atomic name span ("Tastaturkeule" then "." alone on the next line).
+    const strandedPunctuation = []
+    const walker = document.createTreeWalker(layoutEl, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const before = node.previousSibling
+      if (!before || before.nodeType !== 1 || !visible(before) || !/^[.,:;!?)…’'"]/.test(node.textContent)) continue
+      const range = document.createRange()
+      range.setStart(node, 0)
+      range.setEnd(node, 1)
+      const mark = range.getBoundingClientRect()
+      if (mark.height && mark.top + mark.height / 2 > before.getBoundingClientRect().bottom) strandedPunctuation.push(`${before.textContent.slice(-30)}|${node.textContent.slice(0, 10)}`)
+    }
+    // v70: the X's clamped name rows clamp the name, never the level, and a name that fits is never clamped.
+    const nameLevel = Array.from(layoutEl.querySelectorAll('[data-name-level]')).filter(visible).flatMap((row) => {
+      const [name, level] = row.children
+      const problems = []
+      if (!level || !/\d/.test(level.textContent) || level.getBoundingClientRect().right > v.right + 1) problems.push(`level hidden: ${row.textContent.slice(0, 40)}`)
+      const original = name?.getAttribute('data-clamp-original')
+      if (original && name.textContent !== original) {
+        const clamped = name.textContent
+        name.textContent = original
+        if (name.scrollWidth <= name.clientWidth + 1) problems.push(`name clamped with room: ${original}`)
+        name.textContent = clamped
+      }
+      return problems
+    })
     const lists = Array.from(layoutEl.querySelectorAll('[data-story-list]')).filter(visible).map((e) => ({ fit: e.dataset.storyFit, count: Number(e.dataset.storyCount), candidates: e.querySelectorAll(':scope > .block').length }))
     const hearts = Array.from(layoutEl.querySelectorAll('[data-hearts]')).filter(visible).map((e) => ({ halves: Number(e.dataset.hearts), images: e.firstElementChild.querySelectorAll('img').length, width: e.getBoundingClientRect().width, wrappedRows: new Set(Array.from(e.firstElementChild.querySelectorAll('img')).map((i) => Math.round(i.getBoundingClientRect().top))).size, rows: ((boxes) => (Math.max(...boxes.map((b) => b.top)) >= Math.min(...boxes.map((b) => b.bottom)) ? 2 : 1))(Array.from(e.children).filter(visible).map((i) => i.getBoundingClientRect())) }))
     const ticks = Array.from(layoutEl.querySelectorAll('[data-xp-ticks]')).filter(visible).map((e) => ({ halves: Number(e.dataset.xpTicks), images: e.firstElementChild.querySelectorAll('img').length, rows: new Set(Array.from(e.children).map((i) => Math.round(i.getBoundingClientRect().top))).size, tickRows: new Set(Array.from(e.firstElementChild.querySelectorAll('img')).map((i) => Math.round(i.getBoundingClientRect().top))).size }))
@@ -152,7 +178,7 @@ async function sweepOne(page, file) {
     const adaptiveStories = Array.from(layoutEl.querySelectorAll('[data-adaptive-story]')).filter(visible).map(el => ({ arrangement: el.dataset.storyArrangement, text: el.querySelector('[data-adaptive-text]').innerText, metadataRows: Array.from(el.querySelectorAll('[data-story-time]')).filter(visible).length }));
     // P48: whether an Idle Angler badge is on the screen, so a sweep can tell one that gave way.
     const badges = Array.from(layoutEl.querySelectorAll('[data-badge], [data-celebration-badge]')).filter(visible).length
-    return { badges, adaptiveStories, bound, overflow, broken, textOverflow, titleOverflow, underRibbon, underCode, underBoard, lists, recaps, hearts, ticks, counters, rankRows, chips, sceneTop: scene ? scene.getBoundingClientRect().top : null, storyTop: lists.length ? layoutEl.querySelector('[data-story-list]').getBoundingClientRect().top : null }
+    return { badges, adaptiveStories, bound, strandedPunctuation, nameLevel, overflow, broken, textOverflow, titleOverflow, underRibbon, underCode, underBoard, lists, recaps, hearts, ticks, counters, rankRows, chips, sceneTop: scene ? scene.getBoundingClientRect().top : null, storyTop: lists.length ? layoutEl.querySelector('[data-story-list]').getBoundingClientRect().top : null }
   }, noTitleBar)
   // Regression for the X side view: an inner ledger can outgrow its fixed flex slot during reflow.
   // Grow only the inner box, rerun the real fitter, then restore it before taking the normal screenshot.
@@ -178,7 +204,7 @@ async function sweepOne(page, file) {
     }
   }) : null
   const hasRegressionStory = state !== 'sideAchievementLog' || result.lists?.some(list => list.count > 0)
-  const ok = hasRegressionStory && (!slotStress || slotStress.overlap === 0) && !result.error && result.overflow.length === 0 && result.titleOverflow.length === 0 && result.underRibbon.length === 0 && result.underCode.length === 0 && result.underBoard.length === 0 && result.broken.length === 0 && result.textOverflow.length === 0 && result.lists.every((l) => l.fit === 'complete') && result.recaps.every((r) => r.fit === 'complete') && result.hearts.every((h) => h.images === 10 && h.wrappedRows === 1 && h.rows === 1) && result.ticks.every((t) => t.images === 10 && t.tickRows === 1)
+  const ok = hasRegressionStory && (!slotStress || slotStress.overlap === 0) && !result.error && result.overflow.length === 0 && result.titleOverflow.length === 0 && result.underRibbon.length === 0 && result.underCode.length === 0 && result.underBoard.length === 0 && result.broken.length === 0 && (result.strandedPunctuation ?? []).length === 0 && (result.nameLevel ?? []).length === 0 && result.textOverflow.length === 0 && result.lists.every((l) => l.fit === 'complete') && result.recaps.every((r) => r.fit === 'complete') && result.hearts.every((h) => h.images === 10 && h.wrappedRows === 1 && h.rows === 1) && result.ticks.every((t) => t.images === 10 && t.tickRows === 1)
   if (!ok) failures++
   results.push({ file, state, device, portrait, layout, ok, slotStress, ...result })
   // Default to the plugin view for regression evidence; --full-screen retains the display's outer padding for sharing.

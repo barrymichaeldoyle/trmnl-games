@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { catalogs, type CatalogId } from '@trmnl-games/desk-crawler/content'
+import { ACTIVE_CONTENT, catalogs, type CatalogId } from '@trmnl-games/desk-crawler/content'
+import { taskLabel } from '@trmnl-games/desk-crawler/sim/core/todo'
+import type { TodoTask } from '@trmnl-games/desk-crawler/sim/core/types'
 import { ACHIEVEMENTS } from '@trmnl-games/desk-crawler/content/achievements'
 import { contentTranslator, type ContentDictionary } from '@trmnl-games/desk-crawler/i18n'
 import { AGREEMENT_FORMS, ARTICLE_FORMS, type GrammarLocale } from '@trmnl-games/desk-crawler/i18n/grammar'
@@ -73,6 +75,21 @@ describe('story translation (D169)', () => {
   it('drops consequences the chips already show and keeps the rest', () => {
     expect(t.fr.story('Knocked out by a [[Ghost Car]]. Knocked out for about 2 hours. Lost 12 gold.')).toBe('K.-O. face à une [[Voiture fantôme]]. K.-O. pour environ 2 heures.')
     expect(t.de.story('Ticked off: Defeat 4 [[Paper Imps]]. Win 3 fights.')).toBe('Abgehakt: Besiege 4 [[Papierkobolde]]. Gewinne 3 Kämpfe.')
+  })
+
+  it('translates every to-do label the live catalog can write, so the device never shows one in English', () => {
+    const content = catalogs[ACTIVE_CONTENT]
+    const labels = new Set<string>()
+    for (const template of content.todo!.templates) for (const target of [1, 3]) {
+      const monsters = template.label.includes('{monster') ? content.monsters : [undefined]
+      const biomes = template.label.includes('{biome') ? content.biomes : [undefined]
+      for (const monster of monsters) for (const biome of biomes) labels.add(taskLabel({ templateId: template.kind, target, progress: 0, monsterId: monster?.id, biomeId: biome?.id } as TodoTask, content))
+    }
+    expect(labels.size).toBeGreaterThan(50)
+    for (const [locale] of DICTIONARIES) {
+      const translate = contentTranslator(locale)
+      expect([...labels].filter((label) => translate.story(label) === null), locale).toEqual([])
+    }
   })
 
   it('leaves player names alone and unmatched lines untranslated', () => {
