@@ -42,7 +42,7 @@ export interface ChangelogEntry {
 export const changeIn = (change: Change, locale: Locale): { title: string; body: string } => (locale === 'en' ? change : change[locale])
 export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
   {
-    date: '2026-11-28',
+    date: '2026-11-29',
     changes: [
       {
         game: 'desk-crawler',
