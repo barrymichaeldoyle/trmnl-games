@@ -54,7 +54,7 @@ import { hudMarkUri } from '../art/hud'
 import { DEVICE_WORDS, type DeviceWords } from '../i18n/device'
 
 /** v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
-export const TEMPLATE_VERSION = 70
+export const TEMPLATE_VERSION = 71
 
 /**
  * D169: one of the template's own words, from the payload's `labels` in the owner's language. The English default keeps
@@ -638,6 +638,19 @@ const fitStories = `<script>
       row.dataset.recapFit = count === 1 || row.getBoundingClientRect().height <= limit ? 'complete' : 'over';
     });
     const layoutBottom = Math.min(footerTop, viewBox.bottom, layout.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(layout).paddingBottom) || 0));
+    // Hide one board row and the rule beside it. The hero's row stays: drop the end farther from it (the bottom on a
+    // tie), or the row before an appended hero.
+    const dropRow = visible => {
+      const own = visible.findIndex(row => row.classList.contains('label--inverted'));
+      const appended = own === visible.length - 1 && own > 0 && Number(visible[own].dataset.rankRow) > Number(visible[own - 1].dataset.rankRow) + 1;
+      const drop = visible.length < 2 || own < 0 ? visible[visible.length - 1] : appended ? visible[own - 1] : own > visible.length - 1 - own ? visible[0] : visible[visible.length - 1];
+      // Its own rule goes with it: the one above, or the one below when it was the first row showing.
+      const ruled = el => !!el && el.matches('.border--h-30') && !el.classList.contains('hidden');
+      const rule = ruled(drop.previousElementSibling) ? drop.previousElementSibling : ruled(drop.nextElementSibling) ? drop.nextElementSibling : null;
+      drop.classList.add('hidden');
+      if (rule) rule.classList.add('hidden');
+      return rule ? [drop, rule] : [drop];
+    };
     // Boards in a bounded slot (the X half's, under its scene): drop trailing rows, and the rule above each, until the
     // board ends inside the slot, keeping the hero's own row.
     view.querySelectorAll('[data-fit-rows]').forEach(board => {
@@ -648,20 +661,20 @@ const fitStories = `<script>
       const slot = board.closest('[data-fit-bound]');
       const bound = Math.min(layoutBottom, slot ? slot.getBoundingClientRect().bottom : layoutBottom);
       const shown = () => rows.filter(row => !row.classList.contains('hidden'));
-      while (shown().length && board.getBoundingClientRect().bottom > bound + 0.5) {
-        const visible = shown();
-        // The hero's row stays: drop the end farther from it (the bottom on a tie), or the row before an appended hero.
-        const own = visible.findIndex(row => row.classList.contains('label--inverted'));
-        const appended = own === visible.length - 1 && own > 0 && Number(visible[own].dataset.rankRow) > Number(visible[own - 1].dataset.rankRow) + 1;
-        const drop = visible.length < 2 || own < 0 ? visible[visible.length - 1] : appended ? visible[own - 1] : own > visible.length - 1 - own ? visible[0] : visible[visible.length - 1];
-        drop.classList.add('hidden');
-        const rule = drop.previousElementSibling && drop.previousElementSibling.matches('.border--h-30') ? drop.previousElementSibling : drop.nextElementSibling && drop.nextElementSibling.matches('.border--h-30') ? drop.nextElementSibling : null;
-        if (rule) rule.classList.add('hidden');
-      }
+      while (shown().length && board.getBoundingClientRect().bottom > bound + 0.5) dropRow(shown());
       // A slot too short for the caption and one row (the longest names wrap the header) shows no board at all. The
       // X-only boards use plain rules, since lg:block would outrank hidden.
       if (!shown().length || board.getBoundingClientRect().bottom > bound + 0.5) board.classList.add('hidden');
       board.dataset.rowCount = String(board.classList.contains('hidden') ? 0 : shown().length);
+    });
+    // v71: a board under a growing story list (the X side view's) starts at its usual rows; the rest wait (below).
+    const fillBoards = Array.from(view.querySelectorAll('[data-fill-rows]')).filter(board => board.getClientRects().length > 0).map(board => {
+      const rows = Array.from(board.querySelectorAll('[data-rank-row]'));
+      rows.forEach(row => { row.classList.remove('hidden'); [row.previousElementSibling, row.nextElementSibling].forEach(rule => { if (rule && rule.matches('.border--h-30')) rule.classList.remove('hidden'); }); });
+      const waiting = [];
+      const shown = () => rows.filter(row => !row.classList.contains('hidden'));
+      while (shown().length > Number(board.dataset.fillRows)) waiting.push(dropRow(shown()));
+      return { board, waiting, shown };
     });
     const fitLists = () => {
       const starved = [];
@@ -714,6 +727,22 @@ const fitStories = `<script>
     };
     const shown = el => el.getClientRects().length > 0 && !starved.some(list => list.contains(el) || el.contains(list));
     let starved = fitLists();
+    // The stories never fill their slot exactly, so the band left under them goes to the board: its waiting rows come
+    // back one at a time, nearest the hero first, for as long as every story shown stays.
+    const storyCount = () => Array.from(view.querySelectorAll('[data-story-list]')).reduce((sum, list) => sum + (Number(list.dataset.storyCount) || 0), 0);
+    fillBoards.forEach(({ board, waiting, shown }) => {
+      while (!starved.length && waiting.length) {
+        const before = storyCount();
+        const back = waiting.pop();
+        back.forEach(el => el.classList.remove('hidden'));
+        starved = fitLists();
+        if (!starved.length && storyCount() >= before && board.getBoundingClientRect().bottom <= layoutBottom + 0.5) continue;
+        back.forEach(el => el.classList.add('hidden'));
+        starved = fitLists();
+        break;
+      }
+      board.dataset.rowCount = String(shown().length);
+    });
     while (scaled && starved.length) {
       const rows = Array.from(view.querySelectorAll('[data-rank-row]')).filter(shown);
       if (rows.length < 2) break;
@@ -1062,10 +1091,12 @@ const xScene = (field: SceneField, code = '') => `{% if ${field} != "" %}<div cl
  * A ruled board of up to `limit` rows under its caption; a hero below them takes the last row's place. The X keeps
  * whole rows at its size, so the narrow columns clamp the name rather than the score.
  */
-const xBoard = (limit: number, fit = false) => `<div class="flex flex--col flex--left flex--top flex--stretch-x gap--xsmall stretch-x" data-board-column="x"${fit ? ' data-fit-rows="true"' : ''}>
+/** The most rows the X side view's board grows to when its stories leave room (v71). */
+const X_SIDE_BOARD_ROWS = 10
+const xBoard = (limit: number, fit = false, fill = 0) => `<div class="flex flex--col flex--left flex--top flex--stretch-x gap--xsmall stretch-x" data-board-column="x"${fit ? ' data-fit-rows="true"' : ''}${fill ? ` data-fill-rows="${limit}"` : ''}>
       ${rankCaption}
       {% unless rank %}{% if rank_status == "dormant" %}<span class="title--small">${L('not_ranked_paused')}</span>{% else %}<span class="title--small">${L('ranking_soon')}</span>{% endif %}{% endunless %}
-      ${boardWindow(limit)}
+      ${boardWindow(fill || limit)}
       {% for row in board_rows offset: board_offset limit: board_limit %}{% unless forloop.first %}<div class="border--h-30 stretch-x"></div>{% endunless %}${rankRow('row.rank', 'row.score', '', 'rank and row.rank == rank')}{% endfor %}
       {% if board_append %}<div class="border--h-30 stretch-x"></div>${rankRow('rank', 'leaderboard_score', '', 'true')}{% endif %}
     </div>`
@@ -1123,13 +1154,13 @@ const xSide = (portrait: boolean) => portrait
   ${xBlock(xStackedHeader(10))}
   ${xBlock(`<div class="flex flex--col flex--center-x gap--small stretch-x">${xScene('scene_url_small')}${divider}</div>`)}
   ${xBlock(`<div class="flex flex--col flex--stretch-x h--full stretch-x">${xLedger(false, 3)}</div>`, 'grow h--min-0')}
-  ${xBlock(xBoard(5))}
+  ${xBlock(xBoard(5, false, X_SIDE_BOARD_ROWS))}
   ${xBlock(qrFooter(3, 3))}`
   : `
   ${xBlock(`<div class="flex flex--col flex--stretch-x gap--xsmall stretch-x"><div class="flex flex--row flex--top gap--large stretch-x"><div class="grow w--min-0">${xStackedHeader(12, '')}</div>${xCode}</div>${gearIcons}</div>`)}
   ${xBlock(`<div class="flex flex--col flex--center-x gap--small stretch-x">${xScene('scene_url_medium')}${divider}</div>`)}
   ${xBlock(`<div class="flex flex--col flex--stretch-x h--full stretch-x">${xLedger(false, 0)}</div>`, 'grow h--min-0')}
-  ${xBlock(xBoard(4))}
+  ${xBlock(xBoard(4, false, X_SIDE_BOARD_ROWS))}
   {% unless attention %}${xBlock(recapRibbon)}{% endunless %}`
 
 /**

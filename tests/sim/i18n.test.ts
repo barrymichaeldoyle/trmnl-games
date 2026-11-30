@@ -12,6 +12,7 @@ import { it as italian } from '@trmnl-games/desk-crawler/i18n/it'
 import { pt } from '@trmnl-games/desk-crawler/i18n/pt'
 import { pl } from '@trmnl-games/desk-crawler/i18n/pl'
 import { nl } from '@trmnl-games/desk-crawler/i18n/nl'
+import { previewScenarios } from '@trmnl-games/desk-crawler/templates/previewScenarios'
 import { POLICIES, simulateCohort } from '../../tools/balance/run'
 
 /** D169, D193: every translated language and its content dictionary. */
@@ -114,6 +115,16 @@ describe('story translation (D169)', () => {
       expect(lostNames, `${locale} ${version}`).toEqual([])
     }
   }, 30_000)
+
+  it('writes every preview story in wording the game uses, so previews in other languages show no English', () => {
+    const lines = new Set<string>()
+    for (const group of Object.values(previewScenarios(null).groups)) for (const input of Object.values(group)) for (const log of input.logs) {
+      lines.add(log.summary)
+      if (log.compact !== undefined) lines.add(log.compact)
+    }
+    expect(lines.size).toBeGreaterThan(40)
+    for (const [locale] of DICTIONARIES) expect([...lines].filter((line) => contentTranslator(locale).story(line) === null), locale).toEqual([])
+  })
 
   it('keeps the Portuguese article apart from its agreement ending (D193)', () => {
     const pt = contentTranslator('pt')

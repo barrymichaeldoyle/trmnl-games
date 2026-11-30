@@ -64,7 +64,7 @@ let failures = 0
 const untilSettled = async () => {
   const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   const signature = () => {
-    const marks = Array.from(document.querySelectorAll('[data-story-list], [data-fit-rows], [data-recap-items], [data-adaptive-story], [data-gave-way]'))
+    const marks = Array.from(document.querySelectorAll('[data-story-list], [data-fit-rows], [data-fill-rows], [data-recap-items], [data-adaptive-story], [data-gave-way]'))
       .map((el) => [el.dataset.storyCount, el.dataset.rowCount, el.dataset.recapCount, el.dataset.storyArrangement, el.dataset.gaveWay, Math.round(el.getBoundingClientRect().height)].join(','))
     return `${marks.join('|')}#${document.querySelectorAll('.hidden').length}#${document.querySelector('.view')?.innerText.length ?? 0}#${Array.from(document.images).filter((img) => !img.complete).length}`
   }

@@ -49,10 +49,10 @@ export function withOvernightRecap(input: PayloadInput, overnightEntries: Activi
 const olderLogs: PayloadInput['logs'] = Array.from({ length: 14 }, (_, i) => {
   const at = NOW - (97 + i * 15) * 60_000
   return [
-    { at, kind: 'combat', summary: 'Filed a [[Paper Imp]] under defeated. +6 XP, +2 gold.', deltas: { xpEarned: 6, gold: 2, hp: -4 } },
-    { at, kind: 'rest', summary: 'Took a coffee break. +12 HP.', deltas: { xpEarned: 0, gold: 0, hp: 12 } },
-    { at, kind: 'loot', summary: 'Found 8 gold in a desk drawer.', deltas: { xpEarned: 0, gold: 8, hp: 0 } },
-    { at, kind: 'combat', summary: 'Out-argued a [[Stapler Mimic]]. +10 XP, +4 gold.', deltas: { xpEarned: 10, gold: 4, hp: -7 } },
+    { at, kind: 'combat', summary: 'Filed a [[Paper Imp]] under \'defeated\'. +6 XP, +2 gold.', deltas: { xpEarned: 6, gold: 2, hp: -4 } },
+    { at, kind: 'rest', summary: 'A decent cup of coffee. +12 HP.', deltas: { xpEarned: 0, gold: 0, hp: 12 } },
+    { at, kind: 'loot', summary: 'Found 8 gold in an abandoned desk drawer.', deltas: { xpEarned: 0, gold: 8, hp: 0 } },
+    { at, kind: 'combat', summary: 'Beat a [[Stapler Mimic]] in the break room. +10 XP, +4 gold.', deltas: { xpEarned: 10, gold: 4, hp: -7 } },
   ][i % 4]!
 })
 
@@ -91,7 +91,7 @@ export function previewScenarios(artBaseUrl: string | null): PreviewScenarios {
       { at: NOW - 22 * 60_000, kind: 'loot', summary: 'Pulled a [[Rare Keyboard Mace]] out of a cable tray.' },
       { at: NOW - 37 * 60_000, kind: 'rest', summary: 'Cooled off by the air conditioning. +30 HP.', deltas: { xpEarned: 0, gold: 0, hp: 30 } },
       { at: NOW - 52 * 60_000, kind: 'combat', summary: 'Rebooted an [[Overheated Rack]] for good. +11 XP, +4 gold.', deltas: { xpEarned: 11, gold: 4, hp: -9 } },
-      { at: NOW - 67 * 60_000, kind: 'loot', summary: 'Found 22 gold under a raised floor tile.', deltas: { xpEarned: 0, gold: 22, hp: 0 } },
+      { at: NOW - 67 * 60_000, kind: 'loot', summary: 'Found 22 gold taped under a rack.', deltas: { xpEarned: 0, gold: 22, hp: 0 } },
       { at: NOW - 82 * 60_000, kind: 'combat', summary: 'Unplugged a [[Cable Serpent]]. +9 XP, +3 gold.', deltas: { xpEarned: 9, gold: 3, hp: -15 } },
       ...olderLogs,
     ],
@@ -148,7 +148,7 @@ export function previewScenarios(artBaseUrl: string | null): PreviewScenarios {
   ]
 
   const hero = (patch: Partial<NonNullable<PayloadInput['hero']>>) => ({ ...base.hero!, ...patch })
-  const officeLogs: PayloadInput['logs'] = [{ at: NOW - 7 * 60_000, kind: 'combat', summary: 'Filed a [[Paper Imp]] under defeated. +6 XP, +2 gold.', deltas: { xpEarned: 6, gold: 2, hp: -4 } }]
+  const officeLogs: PayloadInput['logs'] = [{ at: NOW - 7 * 60_000, kind: 'combat', summary: 'Filed a [[Paper Imp]] under \'defeated\'. +6 XP, +2 gold.', deltas: { xpEarned: 6, gold: 2, hp: -4 } }]
   const states: Record<string, PayloadInput> = {
     normal: base,
     officeDay: { ...base, hero: hero({ biomeId: 'office_cubicles' }), logs: officeLogs, latestEvent: { kind: 'combat', outcome: { variant: 'combat', monsterId: 'paper_imp', elite: false } } },
@@ -156,7 +156,7 @@ export function previewScenarios(artBaseUrl: string | null): PreviewScenarios {
     // D254: the endless floor's depth rides in the status line and the log; B17 is the widest a hero reaches in the harness.
     subBasement: { ...base, hero: hero({ biomeId: 'sub_basement', level: 44, xp: 1200, hp: 380, gold: 4_200, descent: { depth: 17 } }), logs: [{ at: NOW - 7 * 60_000, kind: 'combat', summary: 'Pressed G and stopped an [[Express Lift]]. +261 XP, +31 gold. Down to B17, the deepest yet.', deltas: { xpEarned: 261, gold: 31, hp: -96 } }, ...base.logs], latestEvent: { kind: 'combat', outcome: { variant: 'combat', monsterId: 'express_lift', elite: false, outcome: 'victory' } } },
     expense: { ...base, logs: [{ at: NOW - 7 * 60_000, kind: 'loot', summary: 'An old expense claim finally paid out: 2 gold.', deltas: { xpEarned: 0, gold: 2, hp: 0 } }, ...base.logs] },
-    elite: { ...base, latestEvent: { kind: 'combat', outcome: { variant: 'combat', monsterId: 'legacy_mainframe', elite: true, outcome: 'victory' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'combat', summary: 'Took down an elite [[Legacy Mainframe]]. The floor heard it. +64 XP, +15 gold.', deltas: { xpEarned: 64, gold: 15, hp: -42 } }, ...base.logs] },
+    elite: { ...base, latestEvent: { kind: 'combat', outcome: { variant: 'combat', monsterId: 'legacy_mainframe', elite: true, outcome: 'victory' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'combat', summary: 'Took down an elite [[Legacy Mainframe]] by the racks. +64 XP, +15 gold.', deltas: { xpEarned: 64, gold: 15, hp: -42 } }, ...base.logs] },
     // P49 (template v68): an achievement earned an hour ago still holds the tag with its badge after later adventures; a monster's badge; a newer level-up replaces it.
     badge: { ...base, unlocks: [{ achievementId: 'elites_2', at: NOW - 60 * 60_000 }] },
     badgeMonster: { ...base, unlocks: [{ achievementId: 'slay_paper_imp_5', at: NOW - 20 * 60_000 }, { achievementId: 'adventures_1', at: NOW - 20 * 60_000 }] },
@@ -196,7 +196,7 @@ export function previewScenarios(artBaseUrl: string | null): PreviewScenarios {
     // D184: a reached goal's reward waits, so the goal row inverts and points to the companion (five-digit gold at its widest).
     goalClaim: { ...base, goal: { title: 'Equip a piece of gear you found', value: 1, target: 1, gold: 12_340, claimable: true } },
     // D123: the widest HUD (a full bag, five-digit gold, the longest name and the Cautious stance) and sleep on a full bag.
-    hudWide: { ...base, bagUsed: 20, hero: hero({ name: 'Sir Staplington', biomeId: 'cafeteria_depths', stance: 'cautious', gold: 99_999 }), latestEvent: { kind: 'loot', outcome: { variant: 'loot', found: 'gear' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'loot', summary: 'Found an [[Epic Ladle of Ruin]] under a stack of unread memos.' }, ...base.logs] },
+    hudWide: { ...base, bagUsed: 20, hero: hero({ name: 'Sir Staplington', biomeId: 'cafeteria_depths', stance: 'cautious', gold: 99_999 }), latestEvent: { kind: 'loot', outcome: { variant: 'loot', found: 'gear' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'loot', summary: 'Found an [[Epic Ladle of Ruin]] behind the walk-in fridge.' }, ...base.logs] },
     // D251/D254: the long game's widest OG full header (v69): five-digit gold, a three-digit HP count, the endless floor's
     // depth tag and the longest stance names: Balanced (the default; "Evenwichtig", "Equilibrado") and Bold ("Draufgängerisch").
     hudLongGame: { ...base, bagUsed: 20, hero: hero({ name: 'Sir Staplington', level: 46, xp: 18_420, hp: 612, gold: 26_480, biomeId: 'sub_basement', descent: { depth: 12 } }), latestEvent: { kind: 'combat', outcome: { variant: 'combat', monsterId: 'fax_banshee', elite: false, outcome: 'victory' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'combat', summary: 'Pushed a [[Fax Banshee]] back down the stairwell. +412 XP, +188 gold.', deltas: { xpEarned: 412, gold: 188, hp: -38 } }, ...base.logs] },
@@ -214,7 +214,7 @@ export function previewScenarios(artBaseUrl: string | null): PreviewScenarios {
     // D163: a dug-in elite with the longest eligible name, fresh (100%) and nearly beaten (1%), and one waiting while the hero rests.
     standoffFresh: { ...base, hero: hero({ biomeId: 'archive', level: 14, lastTick: 120, standoff: { monsterId: 'microfilm_phantom', hp: 1080, maxHp: 1080, untilTick: 144 } }), latestEvent: { kind: 'combat', outcome: { variant: 'combat', monsterId: 'microfilm_phantom', elite: true, outcome: 'retreat' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'combat', summary: 'An elite [[Microfilm Phantom]] has dug in at the end of the rolling shelves. Down to 100%.', deltas: { xpEarned: 0, gold: 0, hp: -64 } }, ...base.logs] },
     standoffLow: { ...base, hero: hero({ biomeId: 'archive', level: 14, lastTick: 120, standoff: { monsterId: 'microfilm_phantom', hp: 6, maxHp: 1080, untilTick: 121 } }), latestEvent: { kind: 'combat', outcome: { variant: 'combat', monsterId: 'microfilm_phantom', elite: true, outcome: 'retreat' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'combat', summary: 'Another round with the elite [[Microfilm Phantom]]. Down to 1%.', deltas: { xpEarned: 0, gold: 0, hp: -88 } }, ...base.logs] },
-    standoffResting: { ...base, hero: hero({ biomeId: 'archive', level: 14, status: 'resting', lastTick: 120, standoff: { monsterId: 'microfilm_phantom', hp: 540, maxHp: 1080, untilTick: 136 } }), latestEvent: { kind: 'rest', outcome: { variant: 'rest' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'rest', summary: 'Rested at a desk. +40 HP. The elite [[Microfilm Phantom]] is waiting.', deltas: { xpEarned: 0, gold: 0, hp: 40 } }, ...base.logs] },
+    standoffResting: { ...base, hero: hero({ biomeId: 'archive', level: 14, status: 'resting', lastTick: 120, standoff: { monsterId: 'microfilm_phantom', hp: 540, maxHp: 1080, untilTick: 136 } }), latestEvent: { kind: 'rest', outcome: { variant: 'rest' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'rest', summary: 'Rested under the one working light. +40 HP. The elite [[Microfilm Phantom]] is waiting.', deltas: { xpEarned: 0, gold: 0, hp: 40 } }, ...base.logs] },
     lostPropertyTold: { ...base, latestEvent: { kind: 'lost_property', outcome: { variant: 'lost_property', rivalClass: 'rogue' } }, logs: [{ at: NOW - 7 * 60_000, kind: 'lost_property', summary: '[[Maximilian_Wolfgangs]] picked up your spare [[Insulated Cardigan]] in the [[Cafeteria Depths]].', deltas: { xpEarned: 0, gold: 0, hp: 0 } }, ...base.logs] },
     // D112: the longest single task line, two tasks ticked off at once, the longest three-task stand-up as the newest
     // line, and a stand-up in an older row, where it says its count. The scene keeps following the tick's story.
@@ -227,20 +227,20 @@ export function previewScenarios(artBaseUrl: string | null): PreviewScenarios {
     // User report: zero-change achievements mixed with multi-line changes in the X vertical half.
     sideAchievementLog: { ...base, hero: hero({ name: 'Rombso', level: 1, xp: 41, hp: 100, gold: 36, biomeId: 'office_cubicles' }), logs: [
       { kind: 'achievement', summary: 'Achievement: [[Coffee Break]]', hp: 0, gold: 0, xp: 0 },
-      { kind: 'rest', summary: 'A decent cup of coffee.', hp: 2, gold: 0, xp: 0 },
-      { kind: 'loot', summary: 'An old expense claim finally paid out.', hp: 0, gold: 2, xp: 0 },
+      { kind: 'rest', summary: 'A decent cup of coffee. +2 HP.', hp: 2, gold: 0, xp: 0 },
+      { kind: 'loot', summary: 'An old expense claim finally paid out: 2 gold.', hp: 0, gold: 2, xp: 0 },
       { kind: 'achievement', summary: 'Achievement: [[First Aid]]', hp: 0, gold: 0, xp: 0 },
       { kind: 'system', summary: 'Drank a healing potion.', hp: 40, gold: 0, xp: 0 },
-      { kind: 'combat', summary: 'Filed a [[Dust Daemon]] under defeated.', hp: -14, gold: 2, xp: 7 },
-      { kind: 'trap', summary: 'Got stuck in the revolving door. Bruised for 4 adventures.', hp: -7, gold: 0, xp: 0 },
-      { kind: 'loot', summary: 'An old expense claim finally paid out.', hp: 0, gold: 3, xp: 0 },
-      { kind: 'combat', summary: 'Cleared a [[Dust Daemon]] from the break room.', hp: -8, gold: 2, xp: 6 },
-      { kind: 'rest', summary: 'Took a coffee break.', hp: 4, gold: 0, xp: 0 },
+      { kind: 'combat', summary: "Filed a [[Dust Daemon]] under 'defeated'. +7 XP, +2 gold.", hp: -14, gold: 2, xp: 7 },
+      { kind: 'trap', summary: 'Got stuck in the revolving door. -7 HP. Bruised for 4 adventures.', hp: -7, gold: 0, xp: 0 },
+      { kind: 'loot', summary: 'An old expense claim finally paid out: 3 gold.', hp: 0, gold: 3, xp: 0 },
+      { kind: 'combat', summary: 'Beat a [[Dust Daemon]] in the break room. +6 XP, +2 gold.', hp: -8, gold: 2, xp: 6 },
+      { kind: 'rest', summary: 'Took a quiet break in the break room. +4 HP.', hp: 4, gold: 0, xp: 0 },
     ].map((entry, index) => ({ at: NOW - (index + 1) * 60_000, kind: entry.kind, summary: entry.summary, deltas: { xpEarned: entry.xp, gold: entry.gold, hp: entry.hp } })) },
     ledgerChanges: { ...base, logs: [base.logs[0]!,
       { at: NOW - 22 * 60_000, kind: 'system', summary: 'Bought a [[Laptop Backpack]]. Bag holds 13.', deltas: { xpEarned: 0, gold: -100, hp: 0, bagSlots: 3 } },
       { at: NOW - 23 * 60_000, kind: 'loot', summary: 'Found a healing potion. Drank a potion.', deltas: { xpEarned: 0, gold: 0, hp: 8, potionsFound: 1, potionHealing: 20 } },
-      { at: NOW - 24 * 60_000, kind: 'raid', summary: 'Raided [[Maximilian_Wolfgangs]] and came back heavy.', deltas: { xpEarned: 2256, gold: -8888, hp: -148 } },
+      { at: NOW - 24 * 60_000, kind: 'raid', summary: 'Raided [[Maximilian_Wolfgangs]]\'s desk while they were at lunch.', deltas: { xpEarned: 2256, gold: -8888, hp: -148 } },
       { at: NOW - 25 * 60_000, kind: 'system', summary: 'Sold 6 items.', deltas: { xpEarned: 0, gold: 40, hp: 0, pouchCap: 6 } },
       ...base.logs.slice(1)] },
     // P35: the longest goal line with its "Next:" clause as the newest story (the compact form in narrow rows), the
@@ -312,11 +312,11 @@ export function previewScenarios(artBaseUrl: string | null): PreviewScenarios {
     denseShort: { ...base, logs: denseLogs('Took a coffee break anyway.') },
     emptyHistory: { ...base, logs: [] },
     missingQr: { ...base, artBaseUrl: null, logs: denseLogs('Took a coffee break anyway.') },
-    denseLong: { ...states.longText!, logs: denseLogs('Sent an elite [[Microwave Wraith]] back to the kitchen. Reached level 12! Found a [[Rare Ladle of Ruin]].') },
-    longHero: { ...base, hero: hero({ name: 'W'.repeat(16) }), logs: denseLogs('Filed a [[Paper Imp]] under defeated.') },
+    denseLong: { ...states.longText!, logs: denseLogs('Sent an elite [[Microwave Wraith]] back to the kitchen. +188 XP, +57 gold. Reached level 12! Found a [[Rare Ladle of Ruin]].') },
+    longHero: { ...base, hero: hero({ name: 'W'.repeat(16) }), logs: denseLogs("Filed a [[Paper Imp]] under 'defeated'. +6 XP, +2 gold.") },
     denseRaid: { ...base, logs: denseLogs("The raid on [[Maximilian_Wolfgangs]]'s desk went badly. Dropped the loot on the way out.").map(log => ({ ...log, kind: 'raid', deltas: { xpEarned: 0, gold: -1240, hp: -54 } })) },
-    noMetadata: { ...base, logs: denseLogs('A quiet moment.').map(({ deltas: _deltas, ...entry }) => entry) },
-    largeRanking: { ...base, logs: denseLogs('Filed a [[Paper Imp]] under defeated.'), ranking: ranked({ rank: 12345, totalPlayers: 999999, top: base.ranking!.top.map(row => ({ ...row, score: 999999 })) }) },
+    noMetadata: { ...base, logs: denseLogs('Took a coffee break anyway.').map(({ deltas: _deltas, ...entry }) => entry) },
+    largeRanking: { ...base, logs: denseLogs("Filed a [[Paper Imp]] under 'defeated'. +6 XP, +2 gold."), ranking: ranked({ rank: 12345, totalPlayers: 999999, top: base.ranking!.top.map(row => ({ ...row, score: 999999 })) }) },
   })
 
   const marketing: Record<string, PayloadInput> = {

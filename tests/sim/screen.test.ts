@@ -393,12 +393,15 @@ describe('X half, side and quarter arrangements (D95)', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(x).toMatch(/data-gear-line="icons"><div[^>]*><img[^>]*src="[^"]+"[^>]*><span class="title--small text--regular"><span class="text--bold inline-block">Uncommon Cable Cutter<\/span>/)
     expect(x).not.toMatch(/data-scene-row="x"><img[^>]*><div/)
-    expect(x.split('data-board-column="x"')[1]!.match(/data-rank-row=/g)).toHaveLength(4)
+    // v71: the board starts at four rows and takes more, up to the ten sent, where the stories leave room.
+    expect(x).toContain('data-board-column="x" data-fill-rows="4"')
+    expect(x.split('data-board-column="x"')[1]!.match(/data-rank-row=/g)).toHaveLength(10)
     expect(x.slice(0, x.indexOf('data-recap-ribbon')).match(/data-recap-items/g)).toBeNull()
     // The narrower portrait column keeps the gear words, the recap over its stories, five rows and its code at the foot.
     expect(portrait).toContain('data-gear-line="true"')
     expect(portrait).not.toContain('data-recap-ribbon')
-    expect(portrait.split('data-board-column="x"')[1]!.match(/data-rank-row=/g)).toHaveLength(5)
+    expect(portrait).toContain('data-board-column="x" data-fill-rows="5"')
+    expect(portrait.split('data-board-column="x"')[1]!.match(/data-rank-row=/g)).toHaveLength(10)
     expect(portrait.lastIndexOf('data-companion-qr')).toBeGreaterThan(portrait.indexOf('data-board-column="x"'))
     // The quarter landscape takes the same ribbon after its stories.
     const quadrant = (await new Liquid({ timezoneOffset: 0 }).parseAndRender(screenMarkup.markup_quadrant, { ...vars, recap })).split('landscape:hidden')[0]!

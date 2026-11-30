@@ -46,6 +46,18 @@ export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
     changes: [
       {
         game: 'desk-crawler',
+        title: 'The TRMNL X side view shows more of the ranking',
+        body: 'When Desk Crawler shares the TRMNL X side by side with another plugin, the space left under the stories now goes to the ranking. It shows more rows around your hero, up to ten, and never at the cost of a story.',
+        fr: { title: 'La vue côte à côte du TRMNL X montre une plus grande part du classement', body: 'Quand Desk Crawler partage le TRMNL X côte à côte avec un autre plugin, la place qui reste sous les récits revient maintenant au classement. Il affiche plus de lignes autour de votre héros, jusqu’à dix, et jamais aux dépens d’un récit.' },
+        de: { title: 'Die Nebeneinander-Ansicht des TRMNL X zeigt mehr von der Rangliste', body: 'Wenn sich Desk Crawler den TRMNL X nebeneinander mit einem anderen Plugin teilt, geht der Platz unter den Geschichten jetzt an die Rangliste. Sie zeigt mehr Zeilen rund um deinen Helden, bis zu zehn, und nie auf Kosten einer Geschichte.' },
+        es: { title: 'La vista lado a lado del TRMNL X muestra más de la clasificación', body: 'Cuando Desk Crawler comparte el TRMNL X lado a lado con otro plugin, el espacio que queda bajo las historias pasa ahora a la clasificación. Muestra más filas alrededor de tu héroe, hasta diez, y nunca a costa de una historia.' },
+        it: { title: 'La vista affiancata del TRMNL X mostra una parte più ampia della classifica', body: 'Quando Desk Crawler divide il TRMNL X fianco a fianco con un altro plugin, lo spazio che resta sotto le storie ora va alla classifica. Mostra più righe intorno al tuo eroe, fino a dieci, e mai a scapito di una storia.' },
+        pt: { title: 'A vista lado a lado do TRMNL X mostra mais do ranking', body: 'Quando o Desk Crawler divide o TRMNL X lado a lado com outro plugin, o espaço que sobra embaixo das histórias agora vai para o ranking. Ele mostra mais linhas em volta do seu herói, até dez, e nunca às custas de uma história.' },
+        pl: { title: 'Widok obok siebie na TRMNL X pokazuje większą część rankingu', body: 'Gdy Desk Crawler dzieli TRMNL X obok siebie z inną wtyczką, miejsce, które zostaje pod historiami, trafia teraz do rankingu. Pokazuje on więcej wierszy wokół twojego bohatera, do dziesięciu, i nigdy kosztem historii.' },
+        nl: { title: 'De naast-elkaar-weergave van de TRMNL X toont meer van de ranglijst', body: 'Als Desk Crawler de TRMNL X naast elkaar deelt met een andere plug-in, gaat de ruimte die onder de verhalen overblijft nu naar de ranglijst. Die toont meer rijen rond je held, tot tien, en nooit ten koste van een verhaal.' },
+      },
+      {
+        game: 'desk-crawler',
         title: 'A knockout now says where your hero went, with a button to go back',
         body: 'A knockout outside the Office sends your hero back to the Office Cubicles, where they stay until you send them back. The Hero page now says which floor they were knocked out on, with a button to go straight back, and every revival line in the story says where they woke up.',
         fr: { title: 'Un K.-O. indique maintenant où est passé votre héros, avec un bouton pour y retourner', body: 'Un K.-O. hors de l’Open space renvoie votre héros dans l’Open space, où il reste jusqu’à ce que vous l’envoyiez ailleurs. La page Héros indique maintenant l’étage du K.-O., avec un bouton pour y retourner directement, et chaque ligne de réanimation du récit dit où il s’est réveillé.' },
