@@ -87,6 +87,10 @@ export async function applyResult(
     targetBiomeId: next.targetBiomeId,
     arriveAtTick: next.arriveAtTick,
     reviveAtTick: next.reviveAtTick,
+    // Backend-only: a revival remembers the floor the hero was knocked out on, until it sets off anywhere or wakes elsewhere.
+    knockedOutFrom: result.event?.detail.outcome.variant === 'revival'
+      ? result.event.detail.outcome.previousBiomeId
+      : next.biomeId === hero.biomeId && next.targetBiomeId === undefined ? hero.knockedOutFrom : undefined,
     pausedFromStatus: next.pausedFromStatus,
     wakeAtTick: next.wakeAtTick,
     bagCapacity: next.bagCapacity,

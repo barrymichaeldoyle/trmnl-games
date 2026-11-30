@@ -74,10 +74,19 @@ export interface PresentationOptions {
 }
 
 /**
+ * One of the three revival lines never said where the hero woke up, and a player read the move to the first floor as
+ * unexplained. It is shown naming the floor; the stored line stays as the simulator wrote it. Every catalog revives in
+ * the Office Cubicles (`safeBiomeId`).
+ */
+const HR_RETURN = /^HR signed off on the return to work\. (\d+) HP\.$/
+const HR_RETURN_NAMED = 'HR signed off on the return to work in the [[Office Cubicles]]. $1 HP.'
+
+/**
  * Shared display copy. Persisted, versioned simulator summaries stay replayable: another language translates the
  * stored English summary as it is shown (D169), and falls back to the English narrative where nothing matches.
  */
-export function logPresentation(entry: { readonly summary: string; readonly kind: string; readonly deltas?: LogDeltas }, options: PresentationOptions = {}) {
+export function logPresentation(stored: { readonly summary: string; readonly kind: string; readonly deltas?: LogDeltas }, options: PresentationOptions = {}) {
+  const entry = stored.kind === 'revive' ? { ...stored, summary: stored.summary.replace(HR_RETURN, HR_RETURN_NAMED) } : stored
   const locale = options.locale ?? 'en'
   const translated = locale === 'en' ? null : contentTranslator(locale).story(entry.summary, options.heroGender === undefined ? {} : { heroGender: options.heroGender })
   const english = englishPresentation(entry, options)

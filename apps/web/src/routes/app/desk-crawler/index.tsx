@@ -118,6 +118,8 @@ type HeroView = {
   gold: number
   biomeId: string
   targetBiomeId: string | null
+  /** The floor a knockout sent the hero back from, while it waits on the safe floor; null otherwise. */
+  knockedOutFrom?: string | null
   simulationState: string
   biomes: Biome[]
   stance: StanceId
@@ -194,6 +196,7 @@ function HeroSheet({ hero }: { hero: HeroView }) {
   // D132: what the stance risks where the hero is now; the safe biome turns a knockout into a rescue.
   const here = hero.biomes.find((biome) => biome.id === hero.biomeId)
   const safeBiome = hero.biomes.find((biome) => biome.safe)
+  const knockedOutFrom = hero.knockedOutFrom ? hero.biomes.find((biome) => biome.id === hero.knockedOutFrom && biome.unlocked) ?? null : null
   const stanceRisk = here === undefined || safeBiome === undefined ? null : here.safe ? t.stanceRiskSafe(here.name) : t.stanceRisk(safeBiome.name)
   // P35: a feature the hero's level has not reached shows as a locked card where its card will be.
   const locked = (feature: UnlockView[number]['feature']) => hero.unlocks?.find((entry) => entry.feature === feature && !entry.unlocked) ?? null
@@ -250,6 +253,17 @@ function HeroSheet({ hero }: { hero: HeroView }) {
         {hero.status === 'sleeping' && hero.wakeAtTick === null && !bagReady ? <AlertNudge /> : null}
         {!healthy ? <p className="text-sm">{t.serviceCheck}<Link to="/support" className="underline underline-offset-4">{t.contactSupport}</Link>{t.ifItLasts}</p> : null}
       </section>
+
+      {/* A knockout sends the hero to the safe floor, where it stays until sent back; one tap starts the trip back. */}
+      {knockedOutFrom && canAct && safeBiome ? (
+        <section aria-labelledby="knocked-out-title" className="flex flex-col gap-3 border-[3px] border-night bg-panel p-4">
+          <SectionTitle id="knocked-out-title" glyph="revive" tone="text-hp-ink" size="text-2xl">{t.knockedOutIn(knockedOutFrom.name)}</SectionTitle>
+          <p>{t.wokeUpIn(hero.name, safeBiome.name)}</p>
+          <Button icon="travel" className="self-start" pending={travel.pending} busyLabel={t.travelling} disabled={!healthy} onClick={() => setAsk({ kind: 'travel', biomeId: knockedOutFrom.id })}>
+            {t.backTo(knockedOutFrom.name)}
+          </Button>
+        </section>
+      ) : null}
 
       {hero.merchantTicksLeft !== null && hero.merchantOffers.length > 0 ? <MerchantCard ticksLeft={hero.merchantTicksLeft} offers={hero.merchantOffers} gold={hero.gold} /> : null}
 

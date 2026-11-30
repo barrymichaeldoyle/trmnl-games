@@ -108,6 +108,8 @@ export const mine = query({
       targetBiomeId: hero.targetBiomeId ?? null,
       arriveAtTick: hero.arriveAtTick ?? null,
       reviveAtTick: hero.reviveAtTick ?? null,
+      // The floor a knockout sent the hero back from, while it is still on the safe floor and has not set off.
+      knockedOutFrom: hero.knockedOutFrom !== undefined && hero.knockedOutFrom !== hero.biomeId && hero.targetBiomeId === undefined ? hero.knockedOutFrom : null,
       wakeAtTick: hero.wakeAtTick ?? null,
       lastTick: hero.lastTick,
       counters: withCounterDefaults(hero.counters),
@@ -243,7 +245,7 @@ export const changeBiome = mutation({
       const world = await readWorld(ctx)
       const arriveAtTick = (world?.currentTick ?? 0) + 1
       // D163: departing leaves a dug-in elite behind.
-      await ctx.db.patch(hero._id, { status: 'travelling', targetBiomeId: biome.id, arriveAtTick, standoff: undefined })
+      await ctx.db.patch(hero._id, { status: 'travelling', targetBiomeId: biome.id, arriveAtTick, standoff: undefined, knockedOutFrom: undefined })
       await commandLog(ctx, hero, 'change_biome', `Set off for the ${biome.name}.`)
       return { changed: true, tick: arriveAtTick }
     }),

@@ -42,6 +42,23 @@ export interface ChangelogEntry {
 export const changeIn = (change: Change, locale: Locale): { title: string; body: string } => (locale === 'en' ? change : change[locale])
 export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
   {
+    date: '2026-11-30',
+    changes: [
+      {
+        game: 'desk-crawler',
+        title: 'A knockout now says where your hero went, with a button to go back',
+        body: 'A knockout outside the Office sends your hero back to the Office Cubicles, where they stay until you send them back. The Hero page now says which floor they were knocked out on, with a button to go straight back, and every revival line in the story says where they woke up.',
+        fr: { title: 'Un K.-O. indique maintenant où est passé votre héros, avec un bouton pour y retourner', body: 'Un K.-O. hors de l’Open space renvoie votre héros dans l’Open space, où il reste jusqu’à ce que vous l’envoyiez ailleurs. La page Héros indique maintenant l’étage du K.-O., avec un bouton pour y retourner directement, et chaque ligne de réanimation du récit dit où il s’est réveillé.' },
+        de: { title: 'Ein K. o. sagt jetzt, wo dein Held gelandet ist, mit einem Knopf für den Rückweg', body: 'Ein K. o. außerhalb des Großraumbüros schickt deinen Helden zurück ins Großraumbüro, wo er bleibt, bis du ihn wieder losschickst. Die Heldenseite nennt jetzt das Stockwerk des K. o. und hat einen Knopf, der direkt dorthin zurückführt, und jede Wiederbelebung in der Geschichte sagt, wo er aufgewacht ist.' },
+        es: { title: 'Un K.O. ahora dice adónde fue tu héroe, con un botón para volver', body: 'Un K.O. fuera de los Cubículos manda a tu héroe de vuelta a los Cubículos, donde se queda hasta que lo envíes de nuevo. La página del héroe dice ahora en qué planta cayó, con un botón para volver directamente, y cada línea de reanimación de la historia dice dónde despertó.' },
+        it: { title: 'Un KO ora dice dove è finito il tuo eroe, con un pulsante per tornare', body: 'Un KO fuori dall’Open space rimanda il tuo eroe nell’Open space, dove resta finché non lo rimandi via. La pagina dell’eroe ora indica il piano del KO, con un pulsante per tornarci subito, e ogni riga di rianimazione nella storia dice dove si è risvegliato.' },
+        pt: { title: 'Um nocaute agora diz para onde foi seu herói, com um botão para voltar', body: 'Um nocaute fora das Baias do escritório manda seu herói de volta para as Baias, onde ele fica até você mandá-lo de novo. A página do herói agora diz em qual andar foi o nocaute, com um botão para voltar direto, e cada linha de reanimação da história diz onde ele acordou.' },
+        pl: { title: 'Nokaut mówi teraz, gdzie trafił bohater, i ma przycisk powrotu', body: 'Nokaut poza Boksami biurowymi odsyła bohatera do Boksów biurowych, gdzie zostaje, dopóki nie wyślesz go z powrotem. Strona bohatera pokazuje teraz piętro, na którym doszło do nokautu, z przyciskiem powrotu, a każdy wpis o ocuceniu w historii mówi, gdzie bohater się ocknął.' },
+        nl: { title: 'Een knock-out zegt nu waar je held heen ging, met een knop om terug te gaan', body: 'Een knock-out buiten de Kantoortuin stuurt je held terug naar de Kantoortuin, waar hij blijft tot je hem terugstuurt. De heldenpagina zegt nu op welke verdieping hij knock-out ging, met een knop om meteen terug te gaan, en elke regel over bijkomen in het verhaal zegt waar hij wakker werd.' },
+      },
+    ],
+  },
+  {
     date: '2026-11-29',
     changes: [
       {

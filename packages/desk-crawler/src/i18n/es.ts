@@ -329,6 +329,7 @@ export const es: EsDictionary = {
     "Revived in the {destination} with {heal} HP.": "Reanimación {en:destination}.",
     "Back on their feet in the {destination}. {heal} HP.": "De nuevo en pie {en:destination}.",
     "HR signed off on the return to work. {heal} HP.": "Recursos Humanos aprobó la vuelta al trabajo.",
+    "HR signed off on the return to work in the {destination}. {heal} HP.": "Recursos Humanos aprobó la vuelta al trabajo {en:destination}.",
     "Arrived in the {destination}.": "Llegó {al:destination}.",
     "Made it to the {destination}.": "Llegó {al:destination}.",
     "Woke up and set off for the {destination}.": "Se despertó y salió hacia {el:destination}.",

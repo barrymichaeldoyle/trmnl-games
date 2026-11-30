@@ -997,6 +997,8 @@ export default defineSchema({
     targetBiomeId: v.optional(v.string()),
     arriveAtTick: v.optional(v.number()),
     reviveAtTick: v.optional(v.number()),
+    /** The floor a knockout sent the hero back from, set on revival and cleared once it leaves the safe floor; the Hero page offers the trip back. Backend-only, never read by the simulator. */
+    knockedOutFrom: v.optional(v.string()),
     pausedFromStatus: v.optional(v.union(v.literal('exploring'), v.literal('resting'))),
     /** D229: set when the daily sweep paused the hero for a quiet owner; absent for the player's own pause. */
     pausedReason: v.optional(v.literal('dormant')),

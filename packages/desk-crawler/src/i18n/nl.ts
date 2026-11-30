@@ -329,6 +329,7 @@ export const nl: NlDictionary = {
     "Revived in the {destination} with {heal} HP.": "Bijgebracht in {de:destination}.",
     "Back on their feet in the {destination}. {heal} HP.": "Weer op de been in {de:destination}.",
     "HR signed off on the return to work. {heal} HP.": "HR keurde de terugkeer naar het werk goed.",
+    "HR signed off on the return to work in the {destination}. {heal} HP.": "HR keurde de terugkeer naar het werk in {de:destination} goed.",
     "Arrived in the {destination}.": "Aangekomen in {de:destination}.",
     "Made it to the {destination}.": "Aangekomen in {de:destination}.",
     "Woke up and set off for the {destination}.": "Wakker geworden en vertrokken naar {de:destination}.",

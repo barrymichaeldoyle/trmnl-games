@@ -329,6 +329,7 @@ export const pl: PlDictionary = {
     "Revived in the {destination} with {heal} HP.": "Ocucenie. Miejsce: {destination}.",
     "Back on their feet in the {destination}. {heal} HP.": "Znów na nogach. Miejsce: {destination}.",
     "HR signed off on the return to work. {heal} HP.": "Dział kadr zatwierdził powrót do pracy.",
+    "HR signed off on the return to work in the {destination}. {heal} HP.": "Dział kadr zatwierdził powrót do pracy. Miejsce: {destination}.",
     "Arrived in the {destination}.": "Przybycie: {destination}.",
     "Made it to the {destination}.": "Przybycie: {destination}.",
     "Woke up and set off for the {destination}.": "Pobudka i wymarsz. Cel: {destination}.",

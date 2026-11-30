@@ -329,6 +329,7 @@ export const pt: PtDictionary = {
     "Revived in the {destination} with {heal} HP.": "Reanimação {no:destination}.",
     "Back on their feet in the {destination}. {heal} HP.": "De pé outra vez {no:destination}.",
     "HR signed off on the return to work. {heal} HP.": "O RH aprovou a volta ao trabalho.",
+    "HR signed off on the return to work in the {destination}. {heal} HP.": "O RH aprovou a volta ao trabalho {no:destination}.",
     "Arrived in the {destination}.": "Chegou {ao:destination}.",
     "Made it to the {destination}.": "Chegou {ao:destination}.",
     "Woke up and set off for the {destination}.": "Acordou e partiu para {o:destination}.",

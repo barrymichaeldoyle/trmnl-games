@@ -97,3 +97,13 @@ describe('to-do lines (D112)', () => {
     expect(present('Stand-up: Dodge 2 traps. Earn 140 gold adventuring.', { xpEarned: 0, gold: 0, hp: 0 }, 'todo')).toEqual({ narrative: 'Stand-up: Dodge 2 traps. Earn 140 gold adventuring.', changes: [] })
   })
 })
+
+describe('revival lines', () => {
+  it('always say where the hero woke up', () => {
+    const revive = { summary: 'HR signed off on the return to work. 40 HP.', kind: 'revive', deltas: { xpEarned: 0, gold: 0, hp: 40 } }
+    expect(logPresentation(revive)).toEqual({ narrative: 'HR signed off on the return to work in the [[Office Cubicles]].', changes: ['+40 HP'] })
+    expect(logPresentation(revive, { locale: 'de' }).narrative).toBe('Die Personalabteilung hat die Rückkehr ins [[Großraumbüro]] abgesegnet.')
+    // The other two lines already name the floor and pass through unchanged.
+    expect(logPresentation({ ...revive, summary: 'Revived in the [[Office Cubicles]] with 40 HP.' }).narrative).toBe('Revived in the [[Office Cubicles]].')
+  })
+})

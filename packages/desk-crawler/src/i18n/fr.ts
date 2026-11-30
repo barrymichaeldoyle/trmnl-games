@@ -330,6 +330,7 @@ export const fr: FrDictionary = {
     "Revived in the {destination} with {heal} HP.": "Réanimation dans {le:destination}.",
     "Back on their feet in the {destination}. {heal} HP.": "De retour sur pied dans {le:destination}.",
     "HR signed off on the return to work. {heal} HP.": "Les RH ont validé la reprise du travail.",
+    "HR signed off on the return to work in the {destination}. {heal} HP.": "Les RH ont validé la reprise du travail dans {le:destination}.",
     "Arrived in the {destination}.": "Arrivée dans {le:destination}.",
     "Made it to the {destination}.": "Arrivée dans {le:destination}.",
     "Woke up and set off for the {destination}.": "Réveil, puis départ pour {le:destination}.",

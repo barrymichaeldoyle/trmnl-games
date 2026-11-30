@@ -330,6 +330,7 @@ export const de: DeDictionary = {
     "Revived in the {destination} with {heal} HP.": "{Im:destination} wiederbelebt.",
     "Back on their feet in the {destination}. {heal} HP.": "{Im:destination} wieder auf den Beinen.",
     "HR signed off on the return to work. {heal} HP.": "Die Personalabteilung hat die Rückkehr an den Arbeitsplatz abgesegnet.",
+    "HR signed off on the return to work in the {destination}. {heal} HP.": "Die Personalabteilung hat die Rückkehr {ins:destination} abgesegnet.",
     "Arrived in the {destination}.": "{Im:destination} angekommen.",
     "Made it to the {destination}.": "Bis {zum:destination} geschafft.",
     "Woke up and set off for the {destination}.": "Aufgewacht und {ins:destination} aufgebrochen.",

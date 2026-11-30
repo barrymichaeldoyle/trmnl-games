@@ -111,6 +111,19 @@ describe('player intents', () => {
     expect(await errorCode(owner.mutation(api.inventory.sell, { operationId: opId(), itemId: kept! }))).toBe('INVALID_STATE')
   })
 
+  it('remembers the floor a knockout sent the hero back from until it sets off again', async () => {
+    const heroId = await seedHero(t, { level: 4, status: 'dead', hp: 0, biomeId: 'server_room', reviveAtTick: 1 }, 'Kay')
+    const owner = as(t, 'Kay')
+    await runTick(t)
+    expect(await t.run(async (ctx) => await ctx.db.get(heroId))).toMatchObject({ status: 'exploring', biomeId: 'office_cubicles', knockedOutFrom: 'server_room' })
+    expect(await owner.query(api.heroes.mine, {})).toMatchObject({ knockedOutFrom: 'server_room' })
+    await runTick(t)
+    expect(await t.run(async (ctx) => await ctx.db.get(heroId))).toMatchObject({ knockedOutFrom: 'server_room' })
+    await owner.mutation(api.heroes.changeBiome, { operationId: opId(), biomeId: 'server_room' })
+    expect((await t.run(async (ctx) => await ctx.db.get(heroId)))?.knockedOutFrom).toBeUndefined()
+    expect(await owner.query(api.heroes.mine, {})).toMatchObject({ knockedOutFrom: null })
+  })
+
   it('drinks a potion on the way without ending the trip', async () => {
     const heroId = await seedHero(t, { level: 4, hp: 60 }, 'Dee')
     const owner = as(t, 'Dee')

@@ -329,6 +329,7 @@ export const it: ItDictionary = {
     "Revived in the {destination} with {heal} HP.": "Rianimazione {nel:destination}.",
     "Back on their feet in the {destination}. {heal} HP.": "Di nuovo in piedi {nel:destination}.",
     "HR signed off on the return to work. {heal} HP.": "Le Risorse Umane hanno approvato il rientro al lavoro.",
+    "HR signed off on the return to work in the {destination}. {heal} HP.": "Le Risorse Umane hanno approvato il rientro al lavoro {nel:destination}.",
     "Arrived in the {destination}.": "Arrivat{o:hero} {nel:destination}.",
     "Made it to the {destination}.": "Arrivat{o:hero} {nel:destination}.",
     "Woke up and set off for the {destination}.": "Sveglia, e poi partenza per {il:destination}.",
