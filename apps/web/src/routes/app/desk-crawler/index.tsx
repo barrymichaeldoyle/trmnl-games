@@ -175,6 +175,7 @@ function HeroSheet({ hero }: { hero: HeroView }) {
   })
   const choose = useIntent(api.heroes.choose, { onFeedback: notify })
   const walkAway = useIntent(api.heroes.walkAway, { onFeedback: notify })
+  const stay = useIntent(api.heroes.stayAfterKnockout, { onFeedback: notify })
   const healthy = hero.simulationState !== 'quarantined'
   const canAct = healthy && (hero.status === 'exploring' || hero.status === 'resting')
   // D118: a travelling hero can drink too, so it arrives ready.
@@ -259,9 +260,14 @@ function HeroSheet({ hero }: { hero: HeroView }) {
         <section aria-labelledby="knocked-out-title" className="flex flex-col gap-3 border-[3px] border-night bg-panel p-4">
           <SectionTitle id="knocked-out-title" glyph="revive" tone="text-hp-ink" size="text-2xl">{t.knockedOutIn(knockedOutFrom.name)}</SectionTitle>
           <p>{t.wokeUpIn(hero.name, safeBiome.name)}</p>
-          <Button icon="travel" className="self-start" pending={travel.pending} busyLabel={t.travelling} disabled={!healthy} onClick={() => setAsk({ kind: 'travel', biomeId: knockedOutFrom.id })}>
-            {t.backTo(knockedOutFrom.name)}
-          </Button>
+          <div className="grid gap-2 sm:flex sm:flex-wrap">
+            <Button icon="travel" pending={travel.pending} busyLabel={t.travelling} disabled={!healthy} onClick={() => setAsk({ kind: 'travel', biomeId: knockedOutFrom.id })}>
+              {t.backTo(knockedOutFrom.name)}
+            </Button>
+            <Button variant="secondary" pending={stay.pending} busyLabel={t.stayingHere} disabled={!healthy} onClick={() => void stay.run({}, t.stayingInOffice(safeBiome.name))}>
+              {t.stayHere}
+            </Button>
+          </div>
         </section>
       ) : null}
 

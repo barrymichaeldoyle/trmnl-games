@@ -124,6 +124,17 @@ describe('player intents', () => {
     expect(await owner.query(api.heroes.mine, {})).toMatchObject({ knockedOutFrom: null })
   })
 
+  it('lets the owner keep a knocked-out hero in the Office and drop the card', async () => {
+    const heroId = await seedHero(t, { level: 4, knockedOutFrom: 'server_room' }, 'Lou')
+    const owner = as(t, 'Lou')
+    expect(await owner.query(api.heroes.mine, {})).toMatchObject({ knockedOutFrom: 'server_room' })
+    expect(await owner.mutation(api.heroes.stayAfterKnockout, { operationId: opId() })).toMatchObject({ changed: true })
+    const kept = await t.run(async (ctx) => await ctx.db.get(heroId))
+    expect(kept?.biomeId).toBe('office_cubicles')
+    expect(kept?.knockedOutFrom).toBeUndefined()
+    expect(await owner.query(api.heroes.mine, {})).toMatchObject({ knockedOutFrom: null })
+  })
+
   it('drinks a potion on the way without ending the trip', async () => {
     const heroId = await seedHero(t, { level: 4, hp: 60 }, 'Dee')
     const owner = as(t, 'Dee')

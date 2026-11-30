@@ -542,6 +542,20 @@ export const walkAway = mutation({
     }),
 })
 
+/** D256: Stay here on the knockout card: the hero stays in the Office and the card goes. */
+export const stayAfterKnockout = mutation({
+  args: { operationId: v.string() },
+  returns: intentResult,
+  handler: async (ctx, args) =>
+    await runIntent(ctx, args.operationId, 'heroes.stayAfterKnockout', {}, async (user) => {
+      const hero = await currentHero(ctx, user)
+      if (hero === null || hero.activationState !== 'active') throw appError('HERO_NOT_FOUND', 'No hero yet.')
+      if (hero.knockedOutFrom === undefined) return { changed: false }
+      await ctx.db.patch(hero._id, { knockedOutFrom: undefined })
+      return { changed: true }
+    }),
+})
+
 /** Voluntary pause: no rewards or catch-up while paused (D13). */
 export const pause = mutation({
   args: { operationId: v.string() },
