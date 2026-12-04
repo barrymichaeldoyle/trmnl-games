@@ -227,6 +227,11 @@ http.route({
       await ctx.runMutation(internal.trmnl.confirmInstance, { tokenHash, uuid, confirmedBy: 'screen_request' })
       result = await ctx.runQuery(internal.trmnlPayload.forInstance, args)
     }
+    if (result?.outcome === 'recoverable') {
+      // D257: still unconfirmed (no install window open). Show the setup screen, not a 404 TRMNL reports as an error.
+      const setup = await ctx.runQuery(internal.trmnlPayload.setupScreenFor, { tokenHash, uuid, now, instanceName: args.instanceName, utcOffset })
+      if (setup !== null) return json(200, { ...screenMarkup, merge_variables: { ...sceneUrlsAt(setup.payload, now, utcOffset), desk_keepsake_code: null, ...keepsakeQrFields(null, process.env.CONVEX_SITE_URL ?? null), utc_offset: utcOffset } })
+    }
     if (result === null || result.outcome !== 'payload') return notFound()
     if (result.recordUserFor !== undefined) await ctx.runMutation(internal.trmnl.recordTrmnlUser, { userId: result.recordUserFor, ...(utcOffset === null ? {} : { utcOffset }), ...(locale === null ? {} : { locale }) })
     // Telemetry only: a failed write never fails a valid screen.

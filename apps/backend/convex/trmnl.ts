@@ -21,6 +21,7 @@ import { intentReturns, narrowChanged, runIntent } from './lib/intent'
 import { MANAGEMENT_PROOF_MS, verifyManagementJwt } from './lib/trmnlManagement'
 import { parseTrmnlLocale } from './lib/trmnlUser'
 import { wakeOwnerOf } from './dormancy'
+import { unconfirmedGrants } from './lib/screenSetup'
 
 /** D115: which game's profile is being deleted, its player character, and its name in messages. */
 const gameDeleting = (slug: GameSlug) => (ctx: Parameters<typeof gameDeletingFor>[0], userId: Id<'users'>) => gameDeletingFor(ctx, slug, userId)
@@ -30,6 +31,10 @@ const deletingError = (slug: GameSlug) => appError('GAME_UNAVAILABLE', `${gameLa
 
 /** Install attempts stay valid for 20 minutes (data-model.md). */
 export const INSTALL_ATTEMPT_MS = 20 * 60 * 1000
+/** D257: a window the owner reopens from the companion stays open a day, so a screen on a slow refresh still reaches it. */
+export const SETUP_REPAIR_MS = 24 * 60 * 60 * 1000
+/** D257: a stuck screen polls on every refresh; its mark is rewritten at most hourly. */
+const UNCONFIRMED_MARK_MS = 60 * 60 * 1000
 const TOKEN_ENDPOINT = 'https://trmnl.com/oauth/token'
 
 const linkResult = v.object({
@@ -180,6 +185,36 @@ export const linkInstall = internalMutation({
   },
 })
 
+/**
+ * D257: Finish setup. A screen whose success callback was lost and whose first poll came after the 20-minute window can
+ * never confirm on its own, so the signed-in owner reopens a window for each of their grants with a stuck screen. The
+ * screen's next poll then confirms through the existing V06 path: a current pending attempt the owner started, for a
+ * grant they already hold. Nothing here creates a grant or an instance, or touches a UUID-bound (D69) grant.
+ */
+export const finishScreenSetup = mutation({
+  args: { gameSlug: v.optional(gameSlugValidator) },
+  returns: v.object({ reopened: v.number(), openUntil: v.union(v.number(), v.null()) }),
+  handler: async (ctx, args) => {
+    const slug = args.gameSlug ?? DESK_CRAWLER
+    const identity = await ctx.auth.getUserIdentity()
+    if (identity === null) throw appError('UNAUTHENTICATED', 'Sign in to finish setting up your screen.')
+    assertNotRevoked(await ctx.db.query('revokedAuthIdentities').withIndex('by_identityHash', (q) => q.eq('identityHash', identityHash(identity.tokenIdentifier))).first())
+    const user = await ctx.db.query('users').withIndex('by_tokenIdentifier', (q) => q.eq('tokenIdentifier', identity.tokenIdentifier)).unique()
+    if (user === null || user.state !== 'active') throw appError('ACCOUNT_UNAVAILABLE', 'This account is not available.')
+    if (await gameDeleting(slug)(ctx, user._id)) throw deletingError(slug)
+    const now = Date.now()
+    const grants = await unconfirmedGrants(ctx, user._id, slug)
+    if (grants.length === 0) return { reopened: 0, openUntil: null }
+    const expiresAt = now + SETUP_REPAIR_MS
+    for (const grant of grants) {
+      const pending = await ctx.db.query('trmnlInstallAttempts').withIndex('by_grantId_and_state', (q) => q.eq('grantId', grant._id).eq('state', 'pending')).take(10)
+      for (const attempt of pending) await ctx.db.patch(attempt._id, { state: 'expired' })
+      await ctx.db.insert('trmnlInstallAttempts', { gameSlug: slug, userId: user._id, grantId: grant._id, state: 'pending', createdAt: now, expiresAt, reopened: true })
+    }
+    return { reopened: grants.length, openUntil: expiresAt }
+  },
+})
+
 /** Pending Warrior + starter kit + welcome log. Initialization, not an earned reward; no rank or simulation until activation. */
 async function prepareHero(ctx: MutationCtx, user: Doc<'users'>, name: string, gender: HeroGender, now: number): Promise<Id<'heroes'>> {
   return await createHero(ctx, user, { name, heroClass: 'warrior', gender, now, active: false })
@@ -236,7 +271,11 @@ export const confirmInstance = internalMutation({
         .withIndex('by_grantId_and_state', (q) => q.eq('grantId', grant._id).eq('state', 'pending'))
         .take(5)
     ).find((candidate) => isGame(candidate, slug) && candidate.expiresAt > now)
-    if (attempt === undefined) return { ok: false, reason: 'no_pending_attempt' as const }
+    if (attempt === undefined) {
+      // D257: only a screen's own poll marks the grant, so the companion can offer Finish setup to its owner.
+      if (args.confirmedBy === 'screen_request' && (grant.unconfirmedScreenAt === undefined || now - grant.unconfirmedScreenAt >= UNCONFIRMED_MARK_MS)) await ctx.db.patch(grant._id, { unconfirmedScreenAt: now })
+      return { ok: false, reason: 'no_pending_attempt' as const }
+    }
 
     await ctx.db.insert('trmnlInstances', {
       gameSlug: slug,
@@ -249,6 +288,7 @@ export const confirmInstance = internalMutation({
       createdAt: now,
     })
     await ctx.db.patch(attempt._id, { state: 'completed', completedUuid: args.uuid })
+    if (grant.unconfirmedScreenAt !== undefined) await ctx.db.patch(grant._id, { unconfirmedScreenAt: undefined })
     if (slug === DESK_CRAWLER) await activateForConfirmedInstallation(ctx, grant.userId, now)
     else await otherGameHooks(slug).activate(ctx, grant.userId, now)
     return { ok: true, reason: 'confirmed' as const }
@@ -315,7 +355,13 @@ export const uninstallInstance = internalMutation({
       .withIndex('by_uuid', (q) => q.eq('uuid', args.uuid))
       .unique()
     const slug = args.gameSlug ?? DESK_CRAWLER
-    if (!instance || !isGame(instance, slug)) return false
+    if (!instance) {
+      // D257: removing a screen that never finished setup drops the companion's Finish setup offer for it.
+      const grant = await ctx.db.query('trmnlGrants').withIndex('by_tokenHash', (q) => q.eq('tokenHash', args.tokenHash)).unique()
+      if (grant && isGame(grant, slug) && grant.unconfirmedScreenAt !== undefined) await ctx.db.patch(grant._id, { unconfirmedScreenAt: undefined })
+      return false
+    }
+    if (!isGame(instance, slug)) return false
     const grant = await ctx.db.get(instance.grantId)
     if (!grant || !isGame(grant, slug) || grant.tokenHash !== args.tokenHash || grant.userId !== instance.userId || (grant.authorizedUuid && grant.authorizedUuid !== args.uuid)) return false
     if (instance.state === 'active') await ctx.db.patch(instance._id, { state: 'uninstalled' })
@@ -455,7 +501,7 @@ export const installSummary = internalQuery({
   handler: async (ctx, { hours }) => {
     const now = Date.now()
     const since = now - (hours ?? 24) * 3_600_000
-    const rows = (await ctx.db.query('trmnlInstallAttempts').withIndex('by_expiresAt', (q) => q.gte('expiresAt', since + INSTALL_ATTEMPT_MS)).take(2_000)).filter((row) => row.createdAt >= since)
+    const rows = (await ctx.db.query('trmnlInstallAttempts').withIndex('by_expiresAt', (q) => q.gte('expiresAt', since + INSTALL_ATTEMPT_MS)).take(2_000)).filter((row) => row.createdAt >= since && row.reopened !== true)
     const games = new Map<string, { connected: number; saved: number; waiting: number; notSaved: number; players: Set<string> }>()
     for (const row of rows) {
       const game = row.gameSlug ?? DESK_CRAWLER

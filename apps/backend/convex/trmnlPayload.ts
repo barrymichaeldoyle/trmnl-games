@@ -93,10 +93,30 @@ function compactLine(log: Doc<'tickLogs'>): { compact?: string } {
 }
 
 /** The canonical device payload for a user's current hero. Shared by the device endpoint and the owner preview. */
-async function payloadFor(ctx: QueryCtx, user: Doc<'users'>, now: number, instanceName: string | null, utcOffset: number | null) {
+/**
+ * D257: the setup screen for a screen whose token is a live Desk Crawler grant but which could not be confirmed (no
+ * install window open). The owner sees "Scan to finish setup" with the companion QR in place of a bare 404, which TRMNL
+ * only shows as a generic plugin error. Same gate as the `recoverable` outcome; nothing about the hero is included.
+ */
+export const setupScreenFor = internalQuery({
+  args: { tokenHash: v.string(), uuid: v.string(), now: v.number(), instanceName: v.union(v.string(), v.null()), utcOffset: v.optional(v.union(v.number(), v.null())) },
+  returns: v.union(v.null(), v.object({ payload: v.any() })),
+  handler: async (ctx, args) => {
+    if (await ctx.db.query('trmnlInstances').withIndex('by_uuid', (q) => q.eq('uuid', args.uuid)).unique()) return null
+    if (await ctx.db.query('revokedTrmnlCredentials').withIndex('by_tokenHash', (q) => q.eq('tokenHash', args.tokenHash)).first()) return null
+    const grant = await ctx.db.query('trmnlGrants').withIndex('by_tokenHash', (q) => q.eq('tokenHash', args.tokenHash)).unique()
+    if (!grant || !isDeskCrawler(grant) || grant.state !== 'active' || grant.authorizedUuid) return null
+    const user = await ctx.db.get(grant.userId)
+    if (user === null || user.state !== 'active' || (await gameProfile(ctx, user._id))?.state === 'deleting') return null
+    return { payload: await payloadFor(ctx, user, args.now, args.instanceName, args.utcOffset ?? null, true) }
+  },
+})
+
+async function payloadFor(ctx: QueryCtx, user: Doc<'users'>, now: number, instanceName: string | null, utcOffset: number | null, unlinked = false) {
   const world = await readWorld(ctx)
   const content = worldContent(world)
-  const heroDoc = await currentHero(ctx, user)
+  // D257: an unconfirmed screen gets the setup screen even when the owner's hero is active on another screen.
+  const heroDoc = unlinked ? null : await currentHero(ctx, user)
   const hero = heroDoc && heroDoc.activationState === 'active' ? heroDoc : null
 
   let weaponName: string | null = null

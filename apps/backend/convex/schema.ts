@@ -1438,6 +1438,9 @@ export default defineSchema({
     state: v.union(v.literal('active'), v.literal('revoked')),
     createdAt: v.number(),
     lastVerifiedAt: v.optional(v.number()),
+    // D257: when a screen last polled with this token but could not be confirmed (no install window open); cleared once
+    // an instance is confirmed or the plugin is uninstalled. The companion offers Finish setup while it is set.
+    unconfirmedScreenAt: v.optional(v.number()),
   })
     .index('by_tokenHash', ['tokenHash'])
     .index('by_userId', ['userId']),
@@ -1467,6 +1470,8 @@ export default defineSchema({
     createdAt: v.number(),
     expiresAt: v.number(),
     completedUuid: v.optional(v.string()),
+    // D257: reopened by the owner's Finish setup, not a new connect; install funnels leave these out.
+    reopened: v.optional(v.literal(true)),
   })
     .index('by_grantId_and_state', ['grantId', 'state'])
     .index('by_userId_and_state', ['userId', 'state'])

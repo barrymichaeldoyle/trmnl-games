@@ -10,6 +10,7 @@ import { NameRepair } from './desk-crawler/-nameRepair'
 import { preload } from '../../lib/preload'
 import { preloadContent } from '../../lib/content'
 import { captureAnalytics } from '../../lib/analytics'
+import { ScreenSetupCard } from './desk-crawler/-screenSetup'
 import { useAnalyticsView } from '../../lib/analyticsProvider'
 import { SwitchAccount } from '../../lib/switchAccount'
 import { InstallLink } from '../../lib/deskCrawlerPitch'
@@ -67,7 +68,8 @@ function SignedInApp() {
   if (me?.gameState === 'deleting') return <main id="main" className="mx-auto w-full max-w-3xl px-4 py-8"><Card title={t.removingTitle}><p>{t.removingBody}</p></Card></main>
   if (!me?.hero) {
     return (
-      <main id="main" className="mx-auto w-full max-w-3xl px-4 py-8">
+      <main id="main" className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
+        <ScreenSetupCard setup={me?.screenSetup} />
         <Card title={me?.hasActiveInstallation ? t.reconnectTitle : t.startTitle}>
           {me?.hasActiveInstallation ? <>
             <p>{t.reconnectBody}</p>
@@ -84,7 +86,8 @@ function SignedInApp() {
   }
   if (me.hero.activationState === 'pending_trmnl' && !settings) {
     return (
-      <main id="main" className="mx-auto w-full max-w-3xl px-4 py-8">
+      <main id="main" className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-8">
+        <ScreenSetupCard setup={me.screenSetup} />
         <Card title={t.saveTitle}>
           <p>
             <strong>{me.hero.name}</strong>{t.readyAfter}<strong>{t.save}</strong>{t.readyEnd}
@@ -135,6 +138,7 @@ function SignedInApp() {
       </nav>
       <main id="main" className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-8 px-3 pt-6 min-[375px]:px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
         {me.user?.nameRepairRequired ? <NameRepair /> : null}
+        <ScreenSetupCard setup={me.screenSetup} />
         <Outlet />
       </main>
     </>

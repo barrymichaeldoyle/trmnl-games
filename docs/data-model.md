@@ -188,7 +188,7 @@ A hero's final This week rank, copied from the week's last publication when the 
 
 ### `trmnlGrants`
 
-Fields: `userId`, `tokenHash` (SHA-256 of high-entropy TRMNL token), `state: active | revoked`, `createdAt`, `lastVerifiedAt?`.
+Fields: `userId`, `tokenHash` (SHA-256 of high-entropy TRMNL token), `state: active | revoked`, `createdAt`, `lastVerifiedAt?`, `unconfirmedScreenAt?` (D257: when a screen last polled with this token but could not be confirmed; rewritten at most hourly, cleared on confirmation or an uninstall for the grant).
 
 Indexes: `by_token_hash[tokenHash]`, `by_user[userId]`.
 
@@ -198,7 +198,7 @@ The grant binds a token to a companion account. Do not infer one grant equals on
 
 Proposed recovery state: `userId`, `grantId`, `flowHash` (hashed browser secret), `targetUuid?` for owned repair, `state: pending | completed | expired`, `createdAt`, `expiresAt`, `completedUuid?`. Indexes: `by_grant_state[grantId,state]`, `by_user_state[userId,state]`, `by_flow_hash[flowHash]`, `by_expires[expiresAt]`.
 
-Create after authenticated exchange and owner-preserving linking; one pending attempt per grant, expiring/superseding older pending attempts transactionally. Propose 20-minute validity and purge within 24 hours. No raw code, JWT or installation token here; the encrypted pending cookie holds the approved callback/code for its browser lifetime.
+Create after authenticated exchange and owner-preserving linking; one pending attempt per grant, expiring/superseding older pending attempts transactionally. Propose 20-minute validity and purge within 24 hours. D257: the owner's Finish setup (`trmnl.finishScreenSetup`) reopens one for each of their grants marked `unconfirmedScreenAt`, valid 24 hours and flagged `reopened: true` so install funnels leave it out. No raw code, JWT or installation token here; the encrypted pending cookie holds the approved callback/code for its browser lifetime.
 
 Confirmation atomically checks grant/owner, pending intent and UUID. New attempts accept only previously unknown UUIDs; repairs accept only their explicit target. Tombstones/revoked grants remain authoritative without current repair authorization. Completion is idempotent for that UUID. Delayed callbacks cannot create fresh intent. Remaining correlation ambiguity is a V06 gate, not proof of a new installation.
 

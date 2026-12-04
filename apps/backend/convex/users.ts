@@ -1,4 +1,5 @@
-import { currentHero, gameProfile } from './lib/gameProfile'
+import { currentHero, gameProfile, DESK_CRAWLER } from './lib/gameProfile'
+import { screenSetupView } from './lib/screenSetup'
 import { heroStatus, locale } from './schema'
 import { v } from 'convex/values'
 import { mutation, query } from './_generated/server'
@@ -26,6 +27,8 @@ export const me = query({
       signedIn: v.literal(true),
       gameState: v.union(v.literal('active'), v.literal('deleting'), v.null()),
       hasActiveInstallation: v.boolean(),
+      // D257: a Desk Crawler screen that polled but never finished setup, for the companion's Finish setup card.
+      screenSetup: v.union(v.null(), v.object({ lastTriedAt: v.number(), openUntil: v.union(v.number(), v.null()) })),
       user: v.union(
         v.null(),
         v.object({ publicAlias: v.string(), timezone: v.string(), state: v.string(), nameRepairRequired: v.boolean(), analyticsConsent: v.boolean(), publicNameChangeAt: v.union(v.number(), v.null()), whatsNewSince: v.string(), language: v.union(locale, v.null()) }),
@@ -49,6 +52,7 @@ export const me = query({
     return {
       signedIn: true as const,
       hasActiveInstallation: installation !== null,
+      screenSetup: user?.state === 'active' ? await screenSetupView(ctx, user._id, DESK_CRAWLER) : null,
       gameState: user ? (await gameProfile(ctx, user._id))?.state ?? (hero ? 'active' as const : null) : null,
       user: user === null ? null : { publicAlias: user.publicAlias, timezone: user.timezone, state: user.state, nameRepairRequired: user.nameRepairRequired ?? false, analyticsConsent: user.analyticsConsent ?? false, publicNameChangeAt: user.publicNameChangedAt === undefined ? null : user.publicNameChangedAt + PUBLIC_NAME_GAP_MS, whatsNewSince: user.whatsNewSeen ?? utcDate(user.createdAt), language: user.language ?? null },
       hero: hero === null ? null : { name: hero.name, activationState: hero.activationState, status: hero.status, waking: hero.status === 'sleeping' && hero.wakeAtTick !== undefined },

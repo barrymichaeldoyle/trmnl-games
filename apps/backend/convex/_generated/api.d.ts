@@ -78,6 +78,7 @@ import type * as lib_presence from "../lib/presence.js";
 import type * as lib_publicPage from "../lib/publicPage.js";
 import type * as lib_raids from "../lib/raids.js";
 import type * as lib_rankingRead from "../lib/rankingRead.js";
+import type * as lib_screenSetup from "../lib/screenSetup.js";
 import type * as lib_svix from "../lib/svix.js";
 import type * as lib_trmnlManagement from "../lib/trmnlManagement.js";
 import type * as lib_trmnlUser from "../lib/trmnlUser.js";
@@ -218,6 +219,7 @@ declare const fullApi: ApiFromModules<{
   "lib/publicPage": typeof lib_publicPage;
   "lib/raids": typeof lib_raids;
   "lib/rankingRead": typeof lib_rankingRead;
+  "lib/screenSetup": typeof lib_screenSetup;
   "lib/svix": typeof lib_svix;
   "lib/trmnlManagement": typeof lib_trmnlManagement;
   "lib/trmnlUser": typeof lib_trmnlUser;
