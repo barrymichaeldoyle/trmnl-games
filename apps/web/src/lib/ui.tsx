@@ -19,8 +19,24 @@ const DISABLED = 'disabled:border-raised disabled:bg-raised disabled:text-faint'
 /** Layout for a Link that wears a button style. */
 export const LINK_BUTTON = 'inline-flex min-h-11 items-center px-4 py-2 no-underline'
 
+/**
+ * The button pressed last. Pages give one pending flag to every button an action locks, so the flag alone cannot say
+ * which button started it; the press does (D258). Cleared when that button's work ends.
+ */
+let lastPressed: object | null = null
+
 export function Button({ variant = 'primary', className = '', pending = false, busyLabel, allowOffline = false, icon, children, disabled, onClick, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; pending?: boolean; busyLabel?: string; allowOffline?: boolean; icon?: GlyphName }) {
   const online = useOnline()
+  // Pages hand one pending flag to every button an action locks. Only the button the player pressed says so (D258).
+  const [token] = useState(() => ({}))
+  const [wasPending, setWasPending] = useState(pending)
+  const [pressed, setPressed] = useState(() => pending && lastPressed === null)
+  if (pending !== wasPending) {
+    setWasPending(pending)
+    setPressed(pending && lastPressed === token)
+  }
+  useEffect(() => { if (!pending && lastPressed === token) lastPressed = null }, [pending, token])
+  const busy = pending && pressed
   const t = useT(commonMessages)
   const styles = {
     primary: BUTTON_PRIMARY,
@@ -29,9 +45,10 @@ export function Button({ variant = 'primary', className = '', pending = false, b
     danger: 'hud uppercase text-hud-sm border-[3px] border-hp text-hp-ink hover:bg-hp hover:text-night active:bg-hp active:text-night',
   }[variant]
   // A busy button stays focusable (aria-disabled, clicks swallowed): disabling it would drop keyboard focus to the page.
+  // The other buttons waiting on the same action are plainly disabled and keep their own label.
   // Both labels share one grid cell, the idle one hidden, so the button keeps the wider label's width and nothing
   // around it moves while it works (D219).
-  return <button type="button" {...props} aria-busy={pending || undefined} aria-disabled={pending || undefined} disabled={!pending && (disabled || (!online && !allowOffline))} onClick={(event) => { if (pending) { event.preventDefault(); return } onClick?.(event) }} className={`min-h-11 px-3 py-2 min-[375px]:px-4 ${icon ? 'inline-flex items-center justify-center gap-2.5' : ''} ${styles} disabled:cursor-not-allowed disabled:shadow-none disabled:no-underline disabled:active:translate-y-0 ${variant === 'quiet' ? 'disabled:text-faint' : DISABLED} aria-busy:cursor-wait aria-busy:active:translate-y-0 ${className}`}>{icon ? <Glyph name={icon} className={pending ? 'invisible' : ''} /> : null}<span className="inline-grid justify-items-center [&>*]:[grid-area:1/1]"><span className={pending ? 'invisible' : ''}>{children}</span><span className={pending ? '' : 'invisible'} aria-hidden={!pending || undefined}>{busyLabel ?? t.working}</span></span></button>
+  return <button type="button" {...props} aria-busy={busy || undefined} aria-disabled={busy || undefined} disabled={!busy && (pending || disabled || (!online && !allowOffline))} onClick={(event) => { if (pending) { event.preventDefault(); return } lastPressed = token; onClick?.(event) }} className={`min-h-11 px-3 py-2 min-[375px]:px-4 ${icon ? 'inline-flex items-center justify-center gap-2.5' : ''} ${styles} disabled:cursor-not-allowed disabled:shadow-none disabled:no-underline disabled:active:translate-y-0 ${variant === 'quiet' ? 'disabled:text-faint' : DISABLED} aria-busy:cursor-wait aria-busy:active:translate-y-0 ${className}`}>{icon ? <Glyph name={icon} className={busy ? 'invisible' : ''} /> : null}<span className="inline-grid justify-items-center [&>*]:[grid-area:1/1]"><span className={busy ? 'invisible' : ''}>{children}</span><span className={busy ? '' : 'invisible'} aria-hidden={!busy || undefined}>{busyLabel ?? t.working}</span></span></button>
 }
 
 /**
