@@ -22,8 +22,8 @@
   },
   "dependencies": {
     "@trmnl-games/engine": "workspace:*",
-    "fflate": "0.8.3",
-    "@trmnl-games/platform": "workspace:*"
+    "@trmnl-games/platform": "workspace:*",
+    "fflate": "0.8.4"
   },
   "devDependencies": {
     "typescript": "~6.0.3"

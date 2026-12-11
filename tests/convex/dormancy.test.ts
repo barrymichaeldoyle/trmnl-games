@@ -5,7 +5,7 @@ import type { Id } from '@trmnl-games/backend/data-model'
 import schema from '../../apps/backend/convex/schema'
 import { sha256Hex } from '../../apps/backend/convex/lib/hash'
 import { BACK_LINE, LIE_DOWN_LINE, LIE_DOWN_UNINSTALLED_LINE, QUIET_MS, quietVerdict, UNINSTALLED_QUIET_MS } from '../../apps/backend/convex/dormancy'
-import { seedHero, seedWorld, type T } from './helpers'
+import { atClock, seedHero, seedWorld, type T } from './helpers'
 import { seedAngler } from './idleAnglerHelpers'
 
 // @vitest-environment edge-runtime
@@ -106,7 +106,7 @@ describe('quiet owners (D229)', () => {
     const woken = await hero(t, heroId)
     expect([woken.status, woken.pausedReason, woken.pausedFromStatus]).toEqual(['exploring', undefined, undefined])
     expect(await lastLine(t, heroId)).toBe(BACK_LINE)
-    expect(await t.run(async (ctx) => (await ctx.db.get(instanceId))!.lastScreenServedAt)).toBe(NOW)
+    expect(await t.run(async (ctx) => (await ctx.db.get(instanceId))!.lastScreenServedAt)).toEqual(atClock(NOW))
     // Quiet again, then the companion opens: the visit wakes it before the recap baseline is set.
     await t.run(async (ctx) => { await ctx.db.patch(instanceId, { lastScreenServedAt: NOW - 20 * DAY }) })
     expect(await sweep(t)).toBe(1)
@@ -143,7 +143,7 @@ describe('quiet owners (D229)', () => {
     // Idle Angler's screen now stamps the same telemetry, and the stamp wakes the angler.
     expect(await screen(t, '/trmnl/idle-angler/v1/screen', 'trmnl-cod-token', 'bbbbbbbb-2222-4aed-8464-bad68368e97c')).toBe(200)
     await t.finishAllScheduledFunctions(vi.runAllTimers)
-    expect(await t.run(async (ctx) => (await ctx.db.get(instanceId))!.lastScreenServedAt)).toBe(NOW)
+    expect(await t.run(async (ctx) => (await ctx.db.get(instanceId))!.lastScreenServedAt)).toEqual(atClock(NOW))
     const up = await anglerOf(quietId)
     expect([up.status, up.pausedReason]).toEqual(['fishing', undefined])
     // A command stamps the angler's own sign of life, so the next sweep leaves it fishing.
@@ -151,7 +151,7 @@ describe('quiet owners (D229)', () => {
     const owner = t.withIdentity({ issuer: 'issuer', subject: 'Cod' })
     await owner.mutation(api.idleAngler.anglers.pause, { operationId: 'ia-pause-0001' })
     await owner.mutation(api.idleAngler.anglers.resume, { operationId: 'ia-resume-0001' })
-    expect((await anglerOf(quietId)).lastCommandAt).toBe(NOW)
+    expect((await anglerOf(quietId)).lastCommandAt).toEqual(atClock(NOW))
     expect(await sweep(t)).toBe(0)
   })
 })

@@ -31,7 +31,7 @@ const cookieOptions = {
 
 /** Capture TRMNL's redirect into the encrypted cookie. Returns whether the inputs were valid. */
 export const captureInstall = createServerFn({ method: 'POST' })
-  .inputValidator((input: { gameSlug: GameSlug; code: string; callback: string }) => input)
+  .validator((input: { gameSlug: GameSlug; code: string; callback: string }) => input)
   .handler(async ({ data }) => {
     if (!isGameSlug(data.gameSlug)) return { ok: false as const }
     const code = validateInstallCode(data.code)
@@ -44,7 +44,7 @@ export const captureInstall = createServerFn({ method: 'POST' })
 
 /** Whether a pending install exists for this browser. Never returns the code. */
 export const getPendingInstall = createServerFn({ method: 'GET' })
-  .inputValidator((input: { gameSlug: GameSlug }) => input)
+  .validator((input: { gameSlug: GameSlug }) => input)
   .handler(async ({ data }) => {
     if (!isGameSlug(data.gameSlug)) return { pending: false, expiresAt: null }
     const pending = await openPendingInstall(getCookie(installCookie(data.gameSlug)), flowSecret(), Date.now(), data.gameSlug)
@@ -55,7 +55,7 @@ export type FinishInstallResult = { ok: true; callbackUrl: string; reconnectionR
 
 /** Exchange and link through the Clerk-authenticated Convex action, then hand back the validated TRMNL callback. */
 export const finishInstall = createServerFn({ method: 'POST' })
-  .inputValidator((input: { gameSlug: GameSlug; publicAlias?: string; heroName?: string; heroGender?: 'male' | 'female'; analyticsConsent?: boolean }) => input)
+  .validator((input: { gameSlug: GameSlug; publicAlias?: string; heroName?: string; heroGender?: 'male' | 'female'; analyticsConsent?: boolean }) => input)
   .handler(async ({ data }): Promise<FinishInstallResult> => {
     const pending = isGameSlug(data.gameSlug) ? await openPendingInstall(getCookie(installCookie(data.gameSlug)), flowSecret(), Date.now(), data.gameSlug) : null
     if (!pending) return { ok: false, code: 'INSTALL_EXPIRED', message: 'This installation expired. Start again from TRMNL.' }

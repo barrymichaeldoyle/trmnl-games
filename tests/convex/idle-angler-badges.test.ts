@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@trmnl-games/backend/api'
 import schema from '../../apps/backend/convex/schema'
 import { BADGES_RELEASED_AT } from '../../apps/backend/convex/idleAngler/badges'
-import type { T } from './helpers'
+import { atClock, type T } from './helpers'
 import { seedAngler } from './idleAnglerHelpers'
 
 const modules = import.meta.glob('../../apps/backend/convex/**/*.ts')
@@ -49,7 +49,7 @@ describe('Idle Angler new badges (P48 B3)', () => {
     expect(await bram.mutation(api.idleAngler.badges.markSeen, { operationId: 'seen-0002', upTo: shown })).toMatchObject({ changed: false })
     // A marker in the future is held to now.
     await bram.mutation(api.idleAngler.badges.markSeen, { operationId: 'seen-0003', upTo: NOW + 864e5 })
-    expect(await t.run(async (ctx) => (await ctx.db.get(anglerId))!.achievementsSeenAt)).toBe(NOW)
+    expect(await t.run(async (ctx) => (await ctx.db.get(anglerId))!.achievementsSeenAt)).toEqual(atClock(NOW))
     expect((await bram.query(api.idleAngler.badges.fresh, {}))!.badges).toEqual([])
   })
 

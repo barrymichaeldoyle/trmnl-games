@@ -4,7 +4,7 @@ import { getFunctionName } from 'convex/server'
 import { installCookie, sealPendingInstall } from '../../apps/web/src/server/installFlow'
 
 const mocks = vi.hoisted(() => ({ cookies: new Map<string, string>(), auth: vi.fn(), action: vi.fn(), query: vi.fn(), setAuth: vi.fn(), deleteCookie: vi.fn() }))
-vi.mock('@tanstack/react-start', () => ({ createServerFn: () => ({ inputValidator: () => ({ handler: (fn: unknown) => fn }) }) }))
+vi.mock('@tanstack/react-start', () => ({ createServerFn: () => ({ validator: () => ({ handler: (fn: unknown) => fn }) }) }))
 vi.mock('@tanstack/react-start/server', () => ({
   getCookie: (name: string) => mocks.cookies.get(name),
   setCookie: (name: string, value: string) => mocks.cookies.set(name, value),

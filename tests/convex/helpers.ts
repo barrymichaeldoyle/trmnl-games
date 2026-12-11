@@ -1,12 +1,19 @@
 import { sha256Hex } from '../../apps/backend/convex/lib/hash'
 import type { convexTest } from 'convex-test'
-import { vi } from 'vitest'
+import { expect, vi } from 'vitest'
 import { internal } from '@trmnl-games/backend/api'
 import type { Id } from '@trmnl-games/backend/data-model'
 import { contentV1 } from '@trmnl-games/desk-crawler/content/v1'
 import { starterHero, starterKit } from '@trmnl-games/desk-crawler/sim/core/starter'
 
 export type T = ReturnType<typeof convexTest>
+
+/**
+ * A time a function stamped while the test clock stood at `ms`. Convex runs each transaction at the clock or just
+ * after the previous commit, so with the clock frozen a later transaction reads a millisecond or two past it
+ * (convex-test 0.0.76 models this); the stamp is still "now", which is what these assertions mean.
+ */
+export const atClock = (ms: number) => expect.closeTo(ms, -2)
 
 let counter = 0
 

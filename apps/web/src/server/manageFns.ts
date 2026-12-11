@@ -23,7 +23,7 @@ const secret = () => {
 }
 
 export const captureManagement = createServerFn({ method: 'POST' })
-  .inputValidator((input: { gameSlug: GameSlug; uuid: string; jwt: string }) => input)
+  .validator((input: { gameSlug: GameSlug; uuid: string; jwt: string }) => input)
   .handler(async ({ data }) => {
     if (!isGameSlug(data.gameSlug)) return { ok: false as const }
     const clientId = process.env[games[data.gameSlug].clientIdEnv]
@@ -60,14 +60,14 @@ export const captureManagement = createServerFn({ method: 'POST' })
 
 /** The verified instance UUID from the handoff, or null when absent/expired. */
 export const getManagedInstance = createServerFn({ method: 'GET' })
-  .inputValidator((input: { gameSlug: GameSlug }) => input)
+  .validator((input: { gameSlug: GameSlug }) => input)
   .handler(async ({ data }) => {
     const value = isGameSlug(data.gameSlug) ? await openManagement(getCookie(manageCookie(data.gameSlug)), secret(), Date.now(), data.gameSlug) : null
     return { uuid: value?.uuid ?? null }
   })
 
 export const endManagement = createServerFn({ method: 'POST' })
-  .inputValidator((input: { gameSlug: GameSlug }) => input)
+  .validator((input: { gameSlug: GameSlug }) => input)
   .handler(async ({ data }) => {
     if (isGameSlug(data.gameSlug)) deleteCookie(manageCookie(data.gameSlug), { path: '/' })
     return { ok: true }

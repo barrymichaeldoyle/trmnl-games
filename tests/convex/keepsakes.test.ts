@@ -150,7 +150,13 @@ describe('weekly TRMNL keepsakes', () => {
   })
 
   it('shows and accepts no weekly code before keepsakes open (D148), then collects from the opening Monday', async () => {
+    // Convex never runs a transaction before its last commit, so this world is set up before the opening rather than
+    // rewinding the clock past the suite's setup.
     vi.setSystemTime(KEEPSAKES_OPEN_AT - 60_000)
+    t = convexTest(schema, modules)
+    await seedWorld(t)
+    heroId = await seedHero(t, {}, 'Ana')
+    await installation(t, heroId)
     expect((await envelope(t)).merge_variables.desk_keepsake_code ?? null).toBeNull()
     const { userId } = await t.run(async (ctx) => (await ctx.db.get(heroId))!)
     const early = keepsakeCode(sha256Hex(TOKEN), userId, keepsakeWeek(KEEPSAKES_OPEN_AT - 60_000))

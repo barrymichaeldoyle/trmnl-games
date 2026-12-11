@@ -5,7 +5,7 @@ import { api } from '@trmnl-games/backend/api'
 import schema from '../../apps/backend/convex/schema'
 import { BADGES_RELEASED_AT } from '../../apps/backend/convex/badges'
 import type { T } from './helpers'
-import { seedHero } from './helpers'
+import { atClock, seedHero } from './helpers'
 
 const modules = import.meta.glob('../../apps/backend/convex/**/*.ts')
 const NOW = BADGES_RELEASED_AT + 3 * 3_600_000
@@ -49,7 +49,7 @@ describe('Desk Crawler new badges (P49 C3)', () => {
     expect(await bram.mutation(api.badges.markSeen, { operationId: 'seen-0002', upTo: shown })).toMatchObject({ changed: false })
     // A marker in the future is held to now.
     await bram.mutation(api.badges.markSeen, { operationId: 'seen-0003', upTo: NOW + 864e5 })
-    expect(await t.run(async (ctx) => (await ctx.db.get(heroId))!.achievementsSeenAt)).toBe(NOW)
+    expect(await t.run(async (ctx) => (await ctx.db.get(heroId))!.achievementsSeenAt)).toEqual(atClock(NOW))
     expect((await bram.query(api.badges.fresh, {}))!.badges).toEqual([])
   })
 

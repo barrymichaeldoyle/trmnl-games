@@ -13,12 +13,11 @@ import { lifeOf, nextPaperLivesTick, runPaperLivesTick, seedLife } from './paper
 
 // The real library needs Node's crypto; what reaches the push service is what these tests check (as alerts.test.ts).
 const sent: Array<{ endpoint: string; payload: string }> = []
+// web-push 4 has named exports only, as here: a default import would find nothing (D268).
 vi.mock('../../apps/backend/node_modules/web-push/src/index.js', () => ({
-  default: {
-    sendNotification: async (subscription: { endpoint: string }, payload: string) => {
-      sent.push({ endpoint: subscription.endpoint, payload })
-      return { statusCode: 201 }
-    },
+  sendNotification: async (subscription: { endpoint: string }, payload: string) => {
+    sent.push({ endpoint: subscription.endpoint, payload })
+    return { statusCode: 201 }
   },
 }))
 

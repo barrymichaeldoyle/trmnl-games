@@ -10,18 +10,17 @@ import type { SimulationResult } from '@trmnl-games/desk-crawler/sim/core/types'
 import { SLOT_MS } from '../../apps/backend/convex/sim/runs/tick'
 import { ALERTS, alertMessage, inQuietHours, localDay, merchantDeal, queueAlerts, quietEndsAt } from '../../apps/backend/convex/lib/alerts'
 import { purgeAlertRows } from '../../apps/backend/convex/alerts'
-import { runTick, seedHero, seedWorld, type T } from './helpers'
+import { atClock, runTick, seedHero, seedWorld, type T } from './helpers'
 
 // The real library needs Node's crypto; the sender's outcome is what these tests check.
 const sent: Array<{ endpoint: string; payload: string }> = []
 let pushStatus: number | null = null
+// web-push 4 has named exports only, as here: a default import would find nothing (D268).
 vi.mock('../../apps/backend/node_modules/web-push/src/index.js', () => ({
-  default: {
-    sendNotification: async (subscription: { endpoint: string }, payload: string) => {
-      if (pushStatus !== null) throw Object.assign(new Error('push failed'), { statusCode: pushStatus })
-      sent.push({ endpoint: subscription.endpoint, payload })
-      return { statusCode: 201 }
-    },
+  sendNotification: async (subscription: { endpoint: string }, payload: string) => {
+    if (pushStatus !== null) throw Object.assign(new Error('push failed'), { statusCode: pushStatus })
+    sent.push({ endpoint: subscription.endpoint, payload })
+    return { statusCode: 201 }
   },
 }))
 
@@ -158,7 +157,7 @@ describe('alerts backend (P33)', () => {
     })
     const rows = await outbox(t)
     expect(rows).toHaveLength(1)
-    expect(rows[0]).toMatchObject({ kind: 'asleep', eventTick: 13, state: 'pending', notBefore: SLOT + ALERTS.asleepDelayMs })
+    expect(rows[0]).toMatchObject({ kind: 'asleep', eventTick: 13, state: 'pending', notBefore: atClock(SLOT + ALERTS.asleepDelayMs) })
   })
 
   it('writes the asleep alert from a real tick and pushes it after the 30-minute wait', { timeout: 30_000 }, async () => {
@@ -282,11 +281,12 @@ describe('alerts backend (P33)', () => {
     const nap = await queued(heroId, 'asleep', 9)
     pushStatus = 500
     await deliver()
-    expect(await row(nap)).toMatchObject({ state: 'pending', attempts: 1, notBefore: SLOT + ALERTS.retryMs })
-    vi.setSystemTime(SLOT + ALERTS.retryMs)
+    expect(await row(nap)).toMatchObject({ state: 'pending', attempts: 1, notBefore: atClock(SLOT + ALERTS.retryMs) })
+    // A second past each retry time: the failure was stamped at the clock or just after it (see atClock).
+    vi.setSystemTime(SLOT + ALERTS.retryMs + 1000)
     await deliver()
-    expect(await row(nap)).toMatchObject({ state: 'pending', attempts: 2, notBefore: SLOT + 3 * ALERTS.retryMs })
-    vi.setSystemTime(SLOT + 3 * ALERTS.retryMs)
+    expect(await row(nap)).toMatchObject({ state: 'pending', attempts: 2, notBefore: atClock(SLOT + ALERTS.retryMs + 1000 + 2 * ALERTS.retryMs) })
+    vi.setSystemTime(SLOT + 3 * ALERTS.retryMs + 2000)
     await deliver()
     expect(await row(nap)).toMatchObject({ state: 'failed', attempts: 3, reason: 'push_failed' })
   })

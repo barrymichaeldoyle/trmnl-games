@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '@trmnl-games/backend/api'
 import type { Id } from '@trmnl-games/backend/data-model'
 import schema from '../../apps/backend/convex/schema'
-import { runTick, seedHero, seedWorld, type T } from './helpers'
+import { atClock, runTick, seedHero, seedWorld, type T } from './helpers'
 
 const modules = import.meta.glob('../../apps/backend/convex/**/*.ts')
 /** 10:00 UTC on 2026-10-13, two seconds into the slot. */
@@ -116,7 +116,7 @@ describe('hero roster (P37)', () => {
     expect((await ana.query(api.heroes.mine, {}))!.name).toBe('Tobias')
     // The undo cannot be undone, and the day's clock still runs from the recruit.
     expect(await errorCode(ana.mutation(api.roster.switchHero, { operationId: opId(), heroId: rogue }))).toBe('RATE_LIMITED')
-    expect((await ana.query(api.roster.mine, { now: Date.now() })).nextAt).toBe(SLOT + DAY)
+    expect((await ana.query(api.roster.mine, { now: Date.now() })).nextAt).toEqual(atClock(SLOT + DAY))
 
     vi.setSystemTime(SLOT + DAY + 1000)
     await ana.mutation(api.roster.switchHero, { operationId: opId(), heroId: rogue })

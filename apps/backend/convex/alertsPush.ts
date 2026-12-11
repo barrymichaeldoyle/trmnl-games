@@ -1,6 +1,7 @@
 'use node'
 
-import webpush from 'web-push'
+// web-push 4 is ESM with named exports only (D268).
+import * as webpush from 'web-push'
 import { v } from 'convex/values'
 import { internal } from './_generated/api'
 import type { Id } from './_generated/dataModel'

@@ -13,8 +13,6 @@
       "entry": ["public/push-sw.js"]
     }
   },
-  // `cloudflare:workers` is a Workers runtime module, not a package.
-  "ignoreDependencies": ["cloudflare"],
   // tools/trmnl/bundle.ts shells out to Ruby for the TRMNL linter.
   "ignoreBinaries": ["ruby"]
 }
