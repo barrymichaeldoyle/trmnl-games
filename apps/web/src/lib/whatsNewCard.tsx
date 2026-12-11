@@ -4,7 +4,8 @@ import { Link } from '@tanstack/react-router'
 import { useMutation } from 'convex/react'
 import { useState } from 'react'
 import { api } from '@trmnl-games/backend/api'
-import { changeKeys, type GameTag } from './changelog'
+import { changeKeysIn, OLDEST_RECENT_KEY, RECENT_CHANGES } from './changelogRecent'
+import type { GameTag } from './gameTags'
 import { Glyph } from './glyphs'
 import { Button } from './ui'
 import { useLocale, useT } from './i18n'
@@ -29,8 +30,16 @@ export function WhatsNewCard({ game }: { game: GameTag }) {
   const t = useT(whatsNewMessages)
   const locale = useLocale()
   const since = me?.user?.whatsNewSince
+  // D264: the recent file covers nearly every mark; the whole log (about 115 KB gzipped) loads only for an older one.
+  const older = !!since && since < OLDEST_RECENT_KEY
+  const { data: allKeys } = useQuery({
+    queryKey: ['changelog', 'keys', locale, game],
+    queryFn: async () => (await import('./changelog')).changeKeys(locale, game),
+    enabled: older,
+    staleTime: Infinity,
+  })
   if (!since) return null
-  const fresh = changeKeys(locale, game).filter((change) => change.key > since && change.key > (seen ?? ''))
+  const fresh = (older && allKeys ? allKeys : changeKeysIn(RECENT_CHANGES, locale, game)).filter((change) => change.key > since && change.key > (seen ?? ''))
   if (fresh.length === 0) return null
   const titles = fresh.map((change) => change.title)
   const newest = fresh[0]!.key

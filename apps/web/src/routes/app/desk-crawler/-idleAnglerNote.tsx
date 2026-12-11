@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useGames } from '../../../lib/gameAccess'
 import { useT } from '../../../lib/i18n'
-import { IDLE_ANGLER_MARKETPLACE_URL, useMyAngler } from '../../../lib/idleAnglerPitch'
+import { IDLE_ANGLER_MARKETPLACE_URL, useMyAngler } from '../../../lib/idleAnglerListing'
 import { NotifyMe } from '../../../lib/launchList'
 import { homeMessages } from '../../../i18n/home'
 

@@ -8,7 +8,7 @@ import { hudMarkUri } from '@trmnl-games/desk-crawler/art/hud'
 /** The ledger's changes as drawn: each mark (named by the HUD mark it uses), its ink classes and its text. */
 const MARK_NAMES: Record<string, string> = { [hudMarkUri('xp', 48, 32)]: 'xp', [hudMarkUri('coin', 24, 24)]: 'gold', [hudMarkUri('heartFull', 36, 32)]: 'hp', [hudMarkUri('potion', 24, 24)]: 'potion', [hudMarkUri('bag', 24, 24)]: 'bag' }
 const drawnChanges = (html: string) =>
-  [...html.matchAll(/data-change="true">(?:<img class="[^"]*" src="([^"]*)" alt="">)?<span class="([^"]*)">([^<]*)<\/span><\/span>/g)].map(([, src, classes, text]) => ({ mark: src === undefined ? '' : MARK_NAMES[src] ?? '?', classes: classes!, text: text! }))
+  [...html.matchAll(/data-change="true">(?:<img class="[^"]*" src="([^"]*)" alt="">)?<span class="([^"]*)"(?: data-frame-ink="([^"]*)")?>([^<]*)<\/span><\/span>/g)].map(([, src, classes, frameInk, text]) => ({ mark: src === undefined ? '' : MARK_NAMES[src] ?? '?', classes: classes!, frameInk: frameInk ?? '', text: text! }))
 /** The markup without the fitter script, whose selectors name the markers some tests expect to be absent. */
 const markupOnly = (html: string) => html.replace(/<script>[\s\S]*?<\/script>/g, '')
 const changeText = (html: string) => drawnChanges(html).map((c) => `${c.mark}:${c.text}`)
@@ -641,7 +641,8 @@ describe('marks under TRMNL themes (D181)', () => {
       const images = [...html.matchAll(/<img class="([^"]*)" src="([^"]*)"/g)].map(([, classes, src]) => ({ adaptive: classes!.split(' ').includes('image--adaptive'), src: src! }))
       // Data URIs are the marks; network art is scenes and codes.
       for (const image of images) {
-        const ink = image.src.includes(encodeURIComponent("fill='#ff0000'"))
+        // Inked marks (the red hearts, the Frame's blue ticks, D262) keep their colour under every theme.
+        const ink = image.src.includes(encodeURIComponent("fill='#"))
         expect(image.adaptive, `${layout} ${image.src.slice(0, 60)}`).toBe(image.src.startsWith('data:') && !ink)
       }
       expect(images.some((image) => image.adaptive), layout).toBe(true)
@@ -695,7 +696,7 @@ describe('HUD hearts and counters (D72)', () => {
   it('draws XP as ten half-step ticks under the hearts, floored like them', async () => {
     const tick = (mark: 'tickFull' | 'tickHalf' | 'tickEmpty') => hudMarkUri(mark, 36, 16)
     const ticks = (html: string) => {
-      const rows = [...html.matchAll(/data-xp-ticks="\d+"><div[^>]*>((?:<img[^>]*>)+)<\/div>/g)].map((m) => m[1]).join('')
+      const rows = [...html.matchAll(/data-xp-ticks="\d+"><div data-frame-hide="true"><div[^>]*>((?:<img[^>]*>)+)<\/div>/g)].map((m) => m[1]).join('')
       return (['tickFull', 'tickHalf', 'tickEmpty'] as const).map((mark) => rows.split(`src="${tick(mark)}"`).length - 1)
     }
     // 32% → 6.4 halves → 6: three full ticks, in both the landscape and portrait arrangements.

@@ -65,14 +65,16 @@
  * the German "Fliege 482 917" at `screen--scale-xxlarge` no longer runs past the portrait half's and quadrant's edge;
  * the title bar drops the word where the framework would otherwise cut the code's last digits.
  */
-import { FRAME_HIDE, frameArt, FRAME_STYLE } from '@trmnl-games/engine/frame'
+import { FRAME_HIDE, frameArt, frameInk, FRAME_STYLE } from '@trmnl-games/engine/frame'
 import { shownArtOnly } from '@trmnl-games/engine/shownArt'
+import { BADGE_SIZE } from '../art/badges'
+import { FISH_LARGE } from '../art/fish'
 import { markUri, STORY_GLYPHS, type IaMark } from '../art/marks'
 import { en } from '../i18n/en'
 import type { DeviceLabel } from '../i18n/types'
 
-/** v31: each device downloads only the art it shows (D261, engine/shownArt.ts). v30: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v29: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). */
-export const TEMPLATE_VERSION = 31
+/** v32: the TRMNL Frame prints the gems, the board row, the attention, goal and badge tags, the newest catch and the badge in colour (D262). v31: each device downloads only the art it shows (D261, engine/shownArt.ts). v30: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v29: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). */
+export const TEMPLATE_VERSION = 32
 
 /** D200: one of the template's own words in the owner's language, read from the payload's `labels` with the English as the default. */
 const L = (key: DeviceLabel) => `{{ labels.${key} | default: "${en.device.labels[key]}" }}`
@@ -89,9 +91,11 @@ const TITLE_ICON = svgDataUri(
 const MARKS: readonly IaMark[] = ['cooler', 'hook', 'coin', 'book', 'pin', 'people', 'trophy', 'star', 'goal', 'day', 'dawn', 'dusk', 'night', 'clear', 'overcast', 'rain', 'wind', 'fog', ...STORY_GLYPHS]
 /** D244: the board's rarity gems at twice their cells, so a rarer gem is wider (6, 10, 14 and 18 by 10 pixels). */
 const GEMS = [['common', 'gemCommon', 3], ['uncommon', 'gemUncommon', 5], ['rare', 'gemRare', 7], ['epic', 'gemEpic', 9]] as const
+/** D262: the gems' inks on the TRMNL Frame, the companion's rarity colours where they print (its gold is too faint at this size, so epic is red). */
+const GEM_INKS = { common: '#000000', uncommon: '#00ff00', rare: '#0000ff', epic: '#ff0000' } as const
 const ASSIGNS =
   MARKS.map((mark) => `{% assign m_${mark} = "${markUri(mark, 32)}" %}`).join('') +
-  GEMS.map(([rarity, mark, cells]) => `{% assign m_gem_${rarity} = "${markUri(mark, cells * 2, 10)}" %}`).join('')
+  GEMS.map(([rarity, mark, cells]) => `{% assign m_gem_${rarity} = "${markUri(mark, cells * 2, 10)}" %}{% assign m_gem_${rarity}_frame = "${markUri(mark, cells * 2, 10, GEM_INKS[rarity])}" %}`).join('')
 
 
 /** 16px on the OG; 20px on the X, where the text beside it is larger. */
@@ -102,7 +106,8 @@ const ADAPTIVE = 'image--adaptive'
  * own row is inverted, and an adaptive mark takes the framework's icon ink, so there the gem sits in an `inverse` span,
  * which hands it the inverted ink under every theme.
  */
-const gem = `{% if row.rarity %}{% if row.own %}<span class="inverse flex">{% endif %}{% case row.rarity %}${GEMS.map(([rarity, , cells]) => `{% when "${rarity}" %}<img class="w--[${cells * 2}px] h--[10px] lg:w--[${cells * 3}px] lg:h--[15px] no-shrink ${ADAPTIVE}" src="{{ m_gem_${rarity} }}" alt="">`).join('')}{% endcase %}{% if row.own %}</span>{% endif %}{% endif %}`
+const gemSize = (cells: number) => `w--[${cells * 2}px] h--[10px] lg:w--[${cells * 3}px] lg:h--[15px] no-shrink`
+const gem = `{% if row.rarity %}{% if row.own %}<span class="inverse flex">{% endif %}{% case row.rarity %}${GEMS.map(([rarity, , cells]) => `{% when "${rarity}" %}<img class="${gemSize(cells)} ${ADAPTIVE}"{% unless row.own %}${FRAME_HIDE}{% endunless %} src="{{ m_gem_${rarity} }}" alt="">{% unless row.own %}${frameArt(`{{ m_gem_${rarity}_frame }}`, gemSize(cells))}{% endunless %}`).join('')}{% endcase %}{% if row.own %}</span>{% endif %}{% endif %}`
 const ICON = `w--[16px] h--[16px] lg:w--[20px] lg:h--[20px] no-shrink ${ADAPTIVE}`
 const LABEL = 'label lg:title--small'
 
@@ -222,7 +227,7 @@ const nameLine = (classes = 'title title--small') =>
 /** The cooler, bait or service line, inverted behind its mark so it reads first. */
 const attention = (clamp = 2) =>
   `{% if attention %}{% case attention_kind %}{% when "cooler" %}{% assign m_attention = m_cooler %}{% when "bait" %}{% assign m_attention = m_bait_out %}{% when "goal" %}{% assign m_attention = m_goal %}{% else %}{% assign m_attention = m_system %}{% endcase %}` +
-  `<div class="flex flex--row flex--left flex--center-y gap--small no-shrink stretch-x" data-attention="{{ attention_kind }}"><img class="${ICON}" src="{{ m_attention }}" alt=""><span class="${LABEL} label--inverted" data-clamp="${clamp}">{{ attention | escape }}</span></div>{% endif %}`
+  `<div class="flex flex--row flex--left flex--center-y gap--small no-shrink stretch-x" data-attention="{{ attention_kind }}"><img class="${ICON}" src="{{ m_attention }}" alt=""><span class="${LABEL} label--inverted"${frameInk('bg-red')} data-clamp="${clamp}">{{ attention | escape }}</span></div>{% endif %}`
 
 /** One story's glyph: its kind's, a star for a milestone, the pennant for a goal (D162, template v15), the trophy for an Open, a fish for a run, a dot for anything else. */
 const storyGlyph = `{% case story.kind %}${STORY_GLYPHS.filter((kind) => kind !== 'system')
@@ -236,7 +241,7 @@ const storyGlyph = `{% case story.kind %}${STORY_GLYPHS.filter((kind) => kind !=
  * too now, where it was the X's alone.
  */
 const goal = () =>
-  `{% if goal_claim %}{% unless attention_kind == "goal" %}<div class="flex flex--row flex--left flex--center-y gap--small no-shrink stretch-x" data-goal-claim="true"><img class="${ICON}" src="{{ m_goal }}" alt=""><span class="${LABEL} label--inverted w--min-0" data-clamp="1">{% if goal_claim.label %}{{ goal_claim.label | escape }}{% else %}{% if goal_claim.count > 1 %}{{ goal_claim.count }} goals{% else %}Goal{% endif %} reached! Claim {{ goal_claim.coins }} coins in the companion.{% endif %}</span></div>{% endunless %}` +
+  `{% if goal_claim %}{% unless attention_kind == "goal" %}<div class="flex flex--row flex--left flex--center-y gap--small no-shrink stretch-x" data-goal-claim="true"><img class="${ICON}" src="{{ m_goal }}" alt=""><span class="${LABEL} label--inverted w--min-0"${frameInk('bg-green')} data-clamp="1">{% if goal_claim.label %}{{ goal_claim.label | escape }}{% else %}{% if goal_claim.count > 1 %}{{ goal_claim.count }} goals{% else %}Goal{% endif %} reached! Claim {{ goal_claim.coins }} coins in the companion.{% endif %}</span></div>{% endunless %}` +
   `{% elsif goal_line %}<div class="no-shrink stretch-x flex flex--col gap--xsmall" data-goal="true"><div class="flex flex--row flex--left flex--center-y gap--small stretch-x"><img class="${ICON}" src="{{ m_goal }}" alt=""><div class="flex flex--row flex--left flex--center-y gap--[4px] grow w--min-0"><span class="${LABEL} text--bold no-shrink">${L('goal')}</span><span class="${LABEL} grow w--min-0" data-clamp="1">{{ goal_line | escape }}</span></div></div><div class="border--h-30 stretch-x"></div></div>{% endif %}`
 
 /**
@@ -347,7 +352,7 @@ const board = (rows: number, wide = false, fish = wide) =>
   `{% if board %}<div class="no-shrink flex flex--col gap--xsmall w--full" data-board="true" data-give-way="-1">` +
   `<div class="flex flex--row flex--center-y gap--[3px] w--full"><img class="${ICON}" src="{{ m_trophy }}" alt=""><span class="${LABEL} grow w--min-0" data-clamp="2">{{ board.label | escape }}</span></div>` +
   `<span class="${LABEL} w--full" data-clamp="1">{{ board.rank_label | escape }}</span>` +
-  `{% for row in board.rows limit:${rows} %}<div class="${LABEL} flex flex--row flex--between flex--center-y gap--small w--full{% if row.own %} label--inverted{% endif %}" data-rank-row="{{ row.rank }}"><span class="grow w--min-0" data-clamp="1">{{ row.rank }}. ${wide ? '{{ row.name | escape }}' : '<span class="lg:hidden">{{ row.name_short | default: row.name | escape }}</span><span class="hidden lg:inline">{{ row.name | escape }}</span>'}</span><span class="no-shrink flex flex--row flex--center-y gap--[3px]">${gem}${fish ? '<span>{{ row.fish | escape }}</span>' : '<span class="hidden lg:inline">{{ row.fish | escape }}</span>'}<span>{{ row.weight_label }}</span></span></div>{% endfor %}</div>{% endif %}`
+  `{% for row in board.rows limit:${rows} %}<div class="${LABEL} flex flex--row flex--between flex--center-y gap--small w--full{% if row.own %} label--inverted{% endif %}"{% if row.own %}${frameInk('bg-blue')}{% endif %} data-rank-row="{{ row.rank }}"><span class="grow w--min-0" data-clamp="1">{{ row.rank }}. ${wide ? '{{ row.name | escape }}' : '<span class="lg:hidden">{{ row.name_short | default: row.name | escape }}</span><span class="hidden lg:inline">{{ row.name | escape }}</span>'}</span><span class="no-shrink flex flex--row flex--center-y gap--[3px]">${gem}${fish ? '<span>{{ row.fish | escape }}</span>' : '<span class="hidden lg:inline">{{ row.fish | escape }}</span>'}<span>{{ row.weight_label }}</span></span></div>{% endfor %}</div>{% endif %}`
 
 /**
  * The twelve-hour recap as Desk Crawler's ribbon: a rule, then its name in bold and each fact behind its mark. Each
@@ -366,7 +371,7 @@ const recap = () =>
  */
 const catchPanel = (og: number, x: number) =>
   `{% if newest_catch %}<div class="flex flex--row flex--left flex--center-y gap--medium stretch-x no-shrink" data-catch="true" data-give-way="-2">` +
-  `{% if newest_catch.fish_base != "" %}<div class="no-shrink"><img class="image lg:hidden" src="{{ newest_catch.fish_base }}/${og}.png" alt=""><img class="image hidden lg:block" src="{{ newest_catch.fish_base }}/${x}.png" alt=""></div>{% endif %}` +
+  `{% if newest_catch.fish_base != "" %}<div class="no-shrink"><img class="image lg:hidden"${FRAME_HIDE} src="{{ newest_catch.fish_base }}/${og}.png" alt="">${frameArt(`{{ newest_catch.fish_base }}/${og * 2}-6a.png`, `image w--[${FISH_LARGE.width * og}px] h--[${FISH_LARGE.height * og}px]`)}<img class="image hidden lg:block" src="{{ newest_catch.fish_base }}/${x}.png" alt=""></div>{% endif %}` +
   `<div class="flex flex--col flex--left gap--xsmall grow w--min-0"><span class="${LABEL}">{% if newest_catch.released %}${L('released')}{% else %}${L('newest_catch')}{% endif %}</span>` +
   `<span class="title title--small">{{ newest_catch.name | escape }}</span>{% if newest_catch.weight_label %}<span class="${LABEL}">{{ newest_catch.weight_label }}</span>{% endif %}</div></div>{% endif %}`
 
@@ -376,11 +381,11 @@ const catchPanel = (og: number, x: number) =>
  */
 const badge = (og: number, x: number, panel: boolean) =>
   `{% if badge %}<div class="flex flex--row flex--left flex--center-y ${panel ? 'gap--medium' : 'gap--small'} stretch-x no-shrink" data-badge="true" data-give-way="${panel ? -0.5 : 2.5}">` +
-  `{% if badge.base != "" %}<div class="no-shrink"><img class="image lg:hidden" src="{{ badge.base }}/${og}.png" alt=""><img class="image hidden lg:block" src="{{ badge.base }}/${x}.png" alt=""></div>{% endif %}` +
+  `{% if badge.base != "" %}<div class="no-shrink"><img class="image lg:hidden"${FRAME_HIDE} src="{{ badge.base }}/${og}.png" alt="">${frameArt(`{{ badge.base }}/${og * 2}-6a.png`, `image w--[${BADGE_SIZE * og}px] h--[${BADGE_SIZE * og}px]`)}<img class="image hidden lg:block" src="{{ badge.base }}/${x}.png" alt=""></div>{% endif %}` +
   (panel
-    ? `<div class="flex flex--col flex--left gap--xsmall grow w--min-0"><div class="flex flex--row"><span class="${LABEL} label--inverted">{{ badge.label | escape }}</span></div>` +
+    ? `<div class="flex flex--col flex--left gap--xsmall grow w--min-0"><div class="flex flex--row"><span class="${LABEL} label--inverted"${frameInk('bg-blue')}>{{ badge.label | escape }}</span></div>` +
       `<span class="title title--small" data-clamp="2">{{ badge.name | escape }}</span>{% if badge.more_label %}<span class="${LABEL}">{{ badge.more_label | escape }}</span>{% endif %}</div></div>{% endif %}`
-    : `<div class="flex flex--row flex--wrap flex--left flex--center-y gap--xsmall grow w--min-0"><span class="${LABEL} label--inverted w--min-0" data-clamp="1">{{ badge.label | escape }}</span><span class="${LABEL} text--bold w--min-0" data-clamp="1">{{ badge.name | escape }}{% if badge.more_label %} {{ badge.more_label | escape }}{% endif %}</span></div></div>{% endif %}`)
+    : `<div class="flex flex--row flex--wrap flex--left flex--center-y gap--xsmall grow w--min-0"><span class="${LABEL} label--inverted w--min-0"${frameInk('bg-blue')} data-clamp="1">{{ badge.label | escape }}</span><span class="${LABEL} text--bold w--min-0" data-clamp="1">{{ badge.name | escape }}{% if badge.more_label %} {{ badge.more_label | escape }}{% endif %}</span></div></div>{% endif %}`)
 
 /**
  * Before activation: what to do next and the code to the companion. Template v15: where there is room the scene of the

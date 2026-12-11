@@ -43,6 +43,17 @@ export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
     date: '2026-12-11',
     changes: [
       {
+        title: 'More of the TRMNL Frame in colour',
+        body: 'On the TRMNL Frame, colour now reaches past the scene. In Desk Crawler the XP bar and XP gains are blue, healing is green and a new badge wears its tier’s colour. In Idle Angler the board’s gems show their rarity, your row is blue, a goal to claim is green, and your newest catch and new badges are painted. Half and quarter views in a mashup are unchanged.',
+        fr: { title: 'Plus de couleur sur le TRMNL Frame', body: 'Sur le TRMNL Frame, la couleur dépasse maintenant la scène. Dans Desk Crawler, la barre d’XP et les gains d’XP sont bleus, les soins verts, et un nouveau badge porte la couleur de son palier. Dans Idle Angler, les gemmes du classement montrent leur rareté, votre ligne est bleue, un objectif à réclamer est vert, et votre dernière prise et vos nouveaux badges sont peints. Les vues moitié et quart d’une mosaïque ne changent pas.' },
+        de: { title: 'Mehr Farbe auf dem TRMNL Frame', body: 'Auf dem TRMNL Frame reicht die Farbe jetzt über die Szene hinaus. In Desk Crawler sind die XP-Leiste und XP-Gewinne blau, Heilung grün, und ein neues Abzeichen trägt die Farbe seiner Stufe. In Idle Angler zeigen die Edelsteine der Rangliste ihre Seltenheit, deine Zeile ist blau, ein abholbares Ziel grün, und dein neuester Fang und neue Abzeichen sind farbig gemalt. Halbe und Viertelansichten in einem Mashup bleiben unverändert.' },
+        es: { title: 'Más color en el TRMNL Frame', body: 'En el TRMNL Frame, el color llega ahora más allá de la escena. En Desk Crawler, la barra de XP y las ganancias de XP son azules, la curación verde y una insignia nueva lleva el color de su nivel. En Idle Angler, las gemas de la clasificación muestran su rareza, tu fila es azul, un objetivo por reclamar es verde, y tu última captura y tus insignias nuevas van pintadas. Las vistas de mitad y cuarto en un mosaico no cambian.' },
+        it: { title: 'Più colore sul TRMNL Frame', body: 'Sul TRMNL Frame il colore ora va oltre la scena. In Desk Crawler la barra degli XP e gli XP guadagnati sono blu, le cure verdi e un nuovo distintivo porta il colore del suo livello. In Idle Angler le gemme della classifica mostrano la rarità, la tua riga è blu, un obiettivo da riscuotere è verde, e la tua ultima cattura e i nuovi distintivi sono dipinti. Le viste a metà e a quarto in un mosaico non cambiano.' },
+        pt: { title: 'Mais cor no TRMNL Frame', body: 'No TRMNL Frame, a cor vai agora além da cena. No Desk Crawler, a barra de XP e os ganhos de XP são azuis, a cura é verde e uma insígnia nova tem a cor do seu nível. No Idle Angler, as gemas da classificação mostram a raridade, a sua linha é azul, um objetivo por reclamar é verde, e a sua captura mais recente e as insígnias novas aparecem pintadas. As vistas de metade e quarto num mosaico não mudam.' },
+        pl: { title: 'Więcej koloru na TRMNL Frame', body: 'Na TRMNL Frame kolor sięga teraz poza scenę. W Desk Crawler pasek XP i zdobyte XP są niebieskie, leczenie zielone, a nowa odznaka ma kolor swojego poziomu. W Idle Angler klejnoty w rankingu pokazują rzadkość, twój wiersz jest niebieski, cel do odebrania zielony, a najnowszy połów i nowe odznaki są pomalowane. Widoki połówkowe i ćwiartkowe w mozaice się nie zmieniają.' },
+        nl: { title: 'Meer kleur op de TRMNL Frame', body: 'Op de TRMNL Frame gaat de kleur nu verder dan de scène. In Desk Crawler zijn de XP-balk en XP-winst blauw, genezing groen en draagt een nieuwe badge de kleur van zijn niveau. In Idle Angler tonen de edelstenen op het klassement hun zeldzaamheid, is jouw rij blauw, een doel om te claimen groen, en zijn je nieuwste vangst en nieuwe badges geschilderd. Halve en kwart weergaven in een mashup blijven gelijk.' },
+      },
+      {
         title: 'The TRMNL Frame shows your scene in colour',
         body: 'On the TRMNL Frame, the scene at the top of the screen is now painted in the Frame’s six inks: the hero’s red cardigan and the green Cable Serpent in Desk Crawler, and in Idle Angler a blue sky by day, a navy one at night, a pink one at dusk and water that changes with it. Other screens keep their black-and-white art.',
         fr: { title: 'Le TRMNL Frame affiche votre scène en couleur', body: 'Sur le TRMNL Frame, la scène en haut de l’écran est désormais peinte avec les six encres du Frame : le gilet rouge du héros et le Serpent de câbles vert dans Desk Crawler, et dans Idle Angler un ciel bleu le jour, bleu nuit la nuit, rose au crépuscule, avec une eau qui change avec lui. Les autres écrans gardent leur dessin en noir et blanc.' },
@@ -134,3 +145,16 @@ export const changeDay = (date: string, year = true, locale: Locale = 'en') => n
 /** The newest `count` changes from the recent file, newest first, each with the day it went live and its key on the What's new page. */
 export const latestChanges = (count: number, locale: Locale = 'en'): Array<{ key: string; date: string; title: string; body: string }> =>
   RECENT_CHANGES.flatMap((entry) => entry.changes.map((change, index) => ({ key: changeKey(entry, index), date: entry.date, ...changeIn(change, locale) }))).slice(0, count)
+
+/** Whether a change concerns a player of `game` (D225): its own game's changes and the ones for everyone. */
+export const changeIsFor = (change: { readonly game?: GameTag }, game: GameTag | undefined): boolean => game === undefined || change.game === undefined || change.game === game
+
+/**
+ * D154: each change in `entries` that concerns `game`, with a key that sorts by when it was added: its day, then its
+ * place in that day counted from the day's first change ("2026-10-14.03").
+ */
+export const changeKeysIn = (entries: ReadonlyArray<ChangelogEntry>, locale: Locale = 'en', game?: GameTag): Array<{ key: string; title: string }> =>
+  entries.flatMap((entry) => entry.changes.flatMap((change, index) => (changeIsFor(change, game) ? [{ key: changeKey(entry, index), title: changeIn(change, locale).title }] : [])))
+
+/** The oldest key in this file: a mark older than it may leave changes from changelogEarlier.ts unseen. */
+export const OLDEST_RECENT_KEY = changeKey(RECENT_CHANGES.at(-1)!, RECENT_CHANGES.at(-1)!.changes.length - 1)

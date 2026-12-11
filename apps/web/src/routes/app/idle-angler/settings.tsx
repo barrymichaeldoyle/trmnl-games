@@ -11,7 +11,7 @@ import { AlertsCard, type AlertKindCopy } from '../desk-crawler/-alerts'
 import { ConfirmSheet, Consequences } from '../desk-crawler/-confirm'
 import { seo } from '../../../lib/seo'
 import { useLocale, useT } from '../../../lib/i18n'
-import { CHANGELOG, changeDay, changeIsFor } from '../../../lib/changelog'
+import { changeDay, changeIsFor, RECENT_CHANGES } from '../../../lib/changelogRecent'
 import { iaMore } from '../../../i18n/iaMore'
 import { iaCommon } from '../../../i18n/ia'
 import { useAngler } from '../../../lib/idleAngler'
@@ -48,8 +48,16 @@ function SettingsPage() {
   const words = useAngler()
   const locale = useLocale()
   // The day of the newest change an angler would see: Idle Angler's own or one for everyone.
-  const latest = CHANGELOG.find((entry) => entry.changes.some((change) => changeIsFor(change, 'idle-angler')))
-  const lastChange = latest ? changeDay(latest.date, false, locale) : ''
+  const recent = RECENT_CHANGES.find((entry) => entry.changes.some((change) => changeIsFor(change, 'idle-angler')))?.date
+  // D264: the whole log loads only when the recent file holds nothing for anglers.
+  const { data: earlier } = useQuery({
+    queryKey: ['changelog', 'latest', 'idle-angler'],
+    queryFn: async () => (await import('../../../lib/changelog')).CHANGELOG.find((entry) => entry.changes.some((change) => changeIsFor(change, 'idle-angler')))?.date ?? null,
+    enabled: recent === undefined,
+    staleTime: Infinity,
+  })
+  const latest = recent ?? earlier
+  const lastChange = latest ? changeDay(latest, false, locale) : ''
   const alertKinds: readonly AlertKindCopy[] = [{ id: 'coolerFull', name: t.alertCooler, blurb: t.alertCoolerBlurb }, { id: 'baitOut', name: t.alertBait, blurb: t.alertBaitBlurb }]
   const angler = dock?.angler
   if (!angler) return null

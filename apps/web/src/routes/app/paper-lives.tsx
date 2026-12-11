@@ -8,7 +8,7 @@ import { Glyph, type GlyphName } from '../../lib/glyphs'
 import { preload } from '../../lib/preload'
 import { seo } from '../../lib/seo'
 import { Card, LoadingState } from '../../lib/ui'
-import { useAlertOpened } from './desk-crawler/-alerts'
+import { useAlertOpened } from '../../lib/alertOpened'
 import type { LifeView } from '../../lib/paperLives'
 import { BabySetup } from './paper-lives/-setup'
 

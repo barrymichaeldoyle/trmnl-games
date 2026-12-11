@@ -1,3 +1,5 @@
+import { recolour } from './paint'
+import { blend, sixInkPng } from './sixInk'
 import { Canvas, type Sprite } from './canvas'
 
 /**
@@ -153,6 +155,23 @@ export const BADGE_TONES = {
   rings: ['#8c86a8', '#c7794a', '#a9b3c6', '#e0a92a', '#5d8fd6', '#a77bff'],
 } as const
 
+/** The TRMNL Frame's six-ink badge (D262): the disc prints as paper and the ink as black, not as dithered tints of them. */
+export const FRAME_BADGE_SWAPS: Readonly<Record<string, string>> = { [BADGE_TONES.ink]: '#000000', [BADGE_TONES.disc]: '#ffffff' }
+
+/**
+ * The rings' blends on the Frame, drawn by hand: the nearest blend made silver green-blue speckle and the locked grey
+ * violet. Locked and silver are greys of black and paper, copper red over yellow, gold yellow, blue blue and violet
+ * blue with red (letters as `blend` takes them).
+ */
+export const FRAME_RING_BLENDS: Readonly<Record<string, string>> = {
+  [BADGE_TONES.locked]: 'WWKK',
+  [BADGE_TONES.rings[1]]: 'RRYY',
+  [BADGE_TONES.rings[2]]: 'WWWK',
+  [BADGE_TONES.rings[3]]: 'YYYY',
+  [BADGE_TONES.rings[4]]: 'BBBB',
+  [BADGE_TONES.rings[5]]: 'BBRR',
+}
+
 /** The layers bottom to top with the tones each is painted in; `art` is the picture's or creature's own tones. */
 export function badgeColourLayers(layers: BadgeLayers, frame: BadgeFrame, art?: BadgeTones): ReadonlyArray<{ readonly sprite: Sprite; readonly tones: BadgeTones }> {
   const picture: BadgeTones = frame === 0 ? { ink: BADGE_TONES.locked, shade: [BADGE_TONES.locked, ''] } : art ?? { ink: BADGE_TONES.ink, paper: BADGE_TONES.disc }
@@ -178,3 +197,9 @@ export function showcase<T extends { readonly family: string; readonly tier: num
     .sort((a, b) => frameOf(b) - frameOf(a) || held(a.id) - held(b.id) || b.tier - a.tier || a.family.localeCompare(b.family))
     .slice(0, SHOWCASE_BADGES)
 }
+
+/** A badge's painted grid as the Frame prints it (D262): its disc and ink swapped for paper and black, its ring in the hand-drawn blend. */
+export function frameBadgePng(grid: ReadonlyArray<ReadonlyArray<string | null>>, scale: number): Uint8Array {
+  return sixInkPng(recolour(grid, FRAME_BADGE_SWAPS), scale, undefined, RING_MIXES)
+}
+const RING_MIXES = Object.fromEntries(Object.entries(FRAME_RING_BLENDS).map(([tone, letters]) => [tone.toLowerCase(), blend(letters)]))

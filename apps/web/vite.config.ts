@@ -5,6 +5,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { gzipSync } from 'node:zlib'
 import { defineConfig, type Plugin } from 'vite'
+import { localeCatalogs } from './vite.localeCatalogs'
 
 /**
  * One id per build: the commit Workers Builds deploys, else the build time. The bundle carries it and `/build.json`
@@ -75,5 +76,5 @@ const entryBudget = (): Plugin => ({
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(BUILD_ID) },
-  plugins: [lazyContentDictionaries(), cloudflare({ viteEnvironment: { name: 'ssr' } }), tailwindcss(), tanstackStart(), viteReact(), buildManifest(), entryBudget(), ...sentrySourceMaps()],
+  plugins: [lazyContentDictionaries(), localeCatalogs(), cloudflare({ viteEnvironment: { name: 'ssr' } }), tailwindcss(), tanstackStart(), viteReact(), buildManifest(), entryBudget(), ...sentrySourceMaps()],
 })

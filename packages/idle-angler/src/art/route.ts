@@ -1,5 +1,9 @@
 import { encodePng1Bit } from '@trmnl-games/engine/art/png'
 import { sixInkPng } from '@trmnl-games/engine/art/sixInk'
+import { paintLayers, recolour } from '@trmnl-games/engine/art/paint'
+import { frameBadgePng } from '@trmnl-games/engine/art/badge'
+import { badgeColourLayers } from './badgeColour'
+import { fishTones, INK } from './tones'
 import { frameBands } from './frameBands'
 import { paintedScene } from './sceneColour'
 import { qrInk } from '@trmnl-games/engine/art/qr'
@@ -96,20 +100,26 @@ export function renderIdleAnglerArt(path: string, origin: string): { png: Uint8A
     const { size, ink } = qrInk(`${origin}${QR_TARGETS[target]}`, scale)
     return { png: encodePng1Bit(size, size, ink), immutable: false }
   }
-  const fish = /^\/art\/ia\/fish\/v(\d+)\/([a-z_]+)\/(\d)\.png$/.exec(path)
+  // D262: a `-6a` suffix on a fish or badge asks for the companion's colours printed in the TRMNL Frame's six inks.
+  const fish = /^\/art\/ia\/fish\/v(\d+)\/([a-z_]+)\/(\d)(-6a)?\.png$/.exec(path)
   if (fish) {
     const scale = Number(fish[3])
     if (Number(fish[1]) !== FISH_VERSION || !(fish[2]! in FISH_TRAITS) || !FISH_SCALES.has(scale)) return null
+    if (fish[4]) {
+      const tones = fishTones(fish[2]!)
+      return { png: sixInkPng(recolour(paintLayers([{ sprite: fishSprite(fish[2]!, FISH_LARGE.width, FISH_LARGE.height), tones: { ...tones, ink: tones.ink ?? INK } }]), { [INK]: '#000000' }), scale), immutable: true }
+    }
     const canvas = new Canvas(FISH_LARGE.width, FISH_LARGE.height)
     canvas.draw(fishSprite(fish[2]!, FISH_LARGE.width, FISH_LARGE.height), 0, 0)
     const { width, height, ink } = canvas.scaled(scale)
     return { png: encodePng1Bit(width, height, ink), immutable: true }
   }
-  const badge = /^\/art\/ia\/badge\/v(\d+)\/([a-z_]+)\/(\d)\/(\d)\.png$/.exec(path)
+  const badge = /^\/art\/ia\/badge\/v(\d+)\/([a-z_]+)\/(\d)\/(\d)(-6a)?\.png$/.exec(path)
   if (badge) {
     const frame = Number(badge[3])
     const scale = Number(badge[4])
     if (Number(badge[1]) !== BADGE_VERSION || !hasBadge(badge[2]!) || frame > 5 || !BADGE_SCALES.has(scale)) return null
+    if (badge[5]) return { png: frameBadgePng(paintLayers(badgeColourLayers(badge[2]!, frame as BadgeFrame)), scale), immutable: true }
     const { width, height, ink } = badgeCanvas(badge[2]!, frame as BadgeFrame).scaled(scale)
     return { png: encodePng1Bit(width, height, ink), immutable: true }
   }

@@ -96,9 +96,9 @@ export const inkAt = (mix: InkMix, x: number, y: number): SixInk => mix[RANK[y &
 /**
  * A painted grid (`#rrggbb` per art cell, null where the caller's `clear` blend shows) as a six-ink PNG at a
  * whole-number scale. Mixes are patterned per output pixel, the finest the panel can print, so a mixed cell reads
- * as one tone rather than a coarse checker of art pixels.
+ * as one tone rather than a coarse checker of art pixels. `chosen` overrides the nearest blend for tones drawn by hand.
  */
-export function sixInkPng(grid: ReadonlyArray<ReadonlyArray<string | null>>, scale: number, clear: (x: number, y: number) => InkMix = () => PAPER): Uint8Array {
+export function sixInkPng(grid: ReadonlyArray<ReadonlyArray<string | null>>, scale: number, clear: (x: number, y: number) => InkMix = () => PAPER, chosen: Readonly<Record<string, InkMix>> = {}): Uint8Array {
   const height = grid.length
   const width = grid[0]?.length ?? 0
   const outWidth = width * scale
@@ -107,7 +107,7 @@ export function sixInkPng(grid: ReadonlyArray<ReadonlyArray<string | null>>, sca
     const row = grid[y]!
     for (let x = 0; x < width; x += 1) {
       const painted = row[x]
-      const mix = painted ? inkMix(painted) : clear(x, y)
+      const mix = painted ? (chosen[painted.toLowerCase()] ?? inkMix(painted)) : clear(x, y)
       for (let dy = 0; dy < scale; dy += 1) {
         const py = y * scale + dy
         for (let dx = 0; dx < scale; dx += 1) {

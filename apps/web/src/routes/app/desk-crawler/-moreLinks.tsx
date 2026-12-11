@@ -5,7 +5,7 @@ import { useNewBadges } from './-newBadges'
 import { Glyph, type GlyphName } from '../../../lib/glyphs'
 import { captureAnalytics } from '../../../lib/analytics'
 import { SPONSOR_URL } from '../../../lib/prose'
-import { CHANGELOG, changeDay } from '../../../lib/changelog'
+import { changeDay, RECENT_CHANGES } from '../../../lib/changelogRecent'
 import { useLocale, useT } from '../../../lib/i18n'
 import { dcMoreMessages } from '../../../i18n/dcMore'
 
@@ -27,7 +27,7 @@ export function MoreLinks() {
   const tAch = useT(dcAchievementsMessages)
   const newBadges = useNewBadges().badges.length > 0
   const locale = useLocale()
-  const day = changeDay(CHANGELOG[0]!.date, false, locale)
+  const day = changeDay(RECENT_CHANGES[0]!.date, false, locale)
   return (
     <Card>
       {/* Two columns on a phone (one below 360px, where a label broke mid-word), three from 640px: nine rows of links took a screen and a half before the settings began. */}

@@ -202,7 +202,9 @@ The TRMNL Frame (D259) is 2560x1440 at pixel ratio 1 and sized `md`, so `lg:` ne
 
 The Frame's scene art (D260): Desk Crawler and Idle Angler scene paths take a `-6a` suffix for a six-ink painting (`@trmnl-games/engine/art/sixInk`). The full view marks it `data-frame-art` and the other scene images `data-frame-hide`; `FRAME_STYLE` swaps them and scales images pixelated. Previews draw the pure inks; the panel prints them muted.
 
-Shown art only (D261): a browser fetches hidden images too, so in Desk Crawler and Idle Angler each image whose own classes pick a device carries `data-src`, and `shownArtOnly` (`@trmnl-games/engine/shownArt`) ends every view with a script that gives `src` back to the displayed ones while the page parses. Put device classes on the image itself, not only on a wrapper, or the image loads on every device; a script that reads `src` must read `data-src` too.
+Shown art only (D261, D262): a browser fetches hidden images too, so in Desk Crawler and Idle Angler every image carries `data-src`, and `shownArtOnly` (`@trmnl-games/engine/shownArt`) ends every view with a script that gives `src` back while the page parses: data URIs at once, network art unless it or a block around it is hidden by a device class (breakpoint, orientation, bit depth, the Frame swap). Hide device-specific blocks with device classes, not plain `hidden`, or their art loads everywhere; a script that reads `src` must read `data-src` too.
+
+Frame colour (D262): `frameInk('text-blue', ...)` (`@trmnl-games/engine/frame`) colours an element on the Frame alone, in the framework's own ink variables; badges and Idle Angler fish take a `-6a` suffix, served at twice the device scale and shown at the usual size.
 
 Two original Warrior sprite states: idle and dead. Use versioned immutable PNG URLs on the app's static assets, high contrast and licensed original art. A static e-ink sprite is not an animated pet. No real-time animation required.
 

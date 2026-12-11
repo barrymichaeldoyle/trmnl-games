@@ -2,7 +2,7 @@ import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { blend, inkAt, inkMix, SIX_INK_PALETTE, SixInk, sixInkPng } from '@trmnl-games/engine/art/sixInk'
 import { FRAME_STYLE } from '@trmnl-games/engine/frame'
-import { parseScenePath, renderScenePng } from '@trmnl-games/desk-crawler/art/route'
+import { parseScenePath, renderBadgePng, renderScenePng } from '@trmnl-games/desk-crawler/art/route'
 import { MEDIUM_SCALE, STAGE_HEIGHT, STAGE_WIDTH } from '@trmnl-games/desk-crawler/art/scene'
 import { scenePath } from '@trmnl-games/desk-crawler/art/sceneKey'
 import { screenMarkup } from '@trmnl-games/desk-crawler/templates/screen'
@@ -90,7 +90,44 @@ describe('six-ink art for the TRMNL Frame (D260)', () => {
     for (const markup of [screenMarkup, iaMarkup]) {
       expect(markup.markup).toContain('data-frame-art="true"')
       expect(markup.markup).toContain('-6a.png')
-      for (const view of [markup.markup_half_horizontal, markup.markup_half_vertical, markup.markup_quadrant]) expect(view).not.toContain('data-frame-art')
+      // Mashup views carry no FRAME_STYLE, so their Frame-only marks stay hidden and their six-ink art is never fetched (D261).
+      for (const view of [markup.markup_half_horizontal, markup.markup_half_vertical, markup.markup_quadrant]) {
+        expect(view).not.toContain('image-rendering:pixelated')
+        for (const tag of view.match(/<img\b[^>]*-6a\.png[^>]*>/g) ?? []) expect(tag).toMatch(/class="[^"]*\bhidden\b[^"]*" data-frame-art="true" data-src=/)
+      }
     }
+  })
+})
+
+describe('the rest of the TRMNL Frame in colour (D262)', () => {
+  const inksIn = (png: Uint8Array | null | undefined) => new Set(decode(png!).pixels)
+
+  it('prints badges with paper discs, black art and hand-drawn rings, at twice the device scale', () => {
+    const gold = renderBadgePng('/art/badge/v1/elites/3/2-6a.png')
+    const { width } = decode(gold!)
+    expect(width).toBe(80)
+    expect(inksIn(gold)).toEqual(new Set([SixInk.White, SixInk.Yellow, SixInk.Black]))
+    const silver = renderIdleAnglerArt('/art/ia/badge/v2/catches/2/2-6a.png', 'https://x.test')!.png
+    expect(inksIn(silver)).toEqual(new Set([SixInk.White, SixInk.Black]))
+    expect(renderBadgePng('/art/badge/v1/elites/3/2-bwry.png')).toBeNull()
+  })
+
+  it('prints a fish in its own colours with a black outline', () => {
+    const fish = renderIdleAnglerArt('/art/ia/fish/v1/perch/6-6a.png', 'https://x.test')!.png
+    const inks = inksIn(fish)
+    expect(inks).toContain(SixInk.Black)
+    expect(inks).toContain(SixInk.Green)
+  })
+
+  it('colours accents on the Frame alone, in the framework’s own ink variables', () => {
+    for (const ink of ['red', 'yellow', 'green', 'blue']) {
+      expect(FRAME_STYLE).toContain(`.trmnl .screen--frame [data-frame-ink~="text-${ink}"]{--tn-text-color:var(--theme-text-${ink}-color, var(--text-${ink}-color))`)
+      expect(FRAME_STYLE).toContain(`.trmnl .screen--frame [data-frame-ink~="bg-${ink}"]`)
+    }
+    expect(screenMarkup.markup).toContain('data-frame-ink="text-blue"')
+    expect(screenMarkup.markup).toContain('data-frame-ink="text-green"')
+    expect(screenMarkup.markup).toContain('/2-6a.png')
+    for (const ink of ['bg-blue', 'bg-red', 'bg-green']) expect(iaMarkup.markup).toContain(`data-frame-ink="${ink}"`)
+    expect(iaMarkup.markup).toContain('m_gem_epic_frame')
   })
 })

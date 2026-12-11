@@ -1,15 +1,11 @@
 import { Show } from '@clerk/tanstack-react-start'
-import { convexQuery } from '@convex-dev/react-query'
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { api } from '@trmnl-games/backend/api'
 import { contentV6 as content } from '@trmnl-games/idle-angler/content'
 import { anglerWords } from '@trmnl-games/idle-angler/i18n'
 import { TITLES } from '@trmnl-games/idle-angler/sim/titles'
 import type { WaterDef } from '@trmnl-games/idle-angler/sim/types'
-import { games } from '@trmnl-games/platform'
-import { useConvexAuth } from 'convex/react'
 import { captureAnalytics } from './analytics'
+import { IDLE_ANGLER_MARKETPLACE_URL, useMyAngler } from './idleAnglerListing'
 import { Glyph, type GlyphName } from './glyphs'
 import { useLocale, useT } from './i18n'
 import { NotifyMe } from './launchList'
@@ -19,9 +15,6 @@ import { iaGamePage } from '../i18n/iaGamePage'
 import { pitchMessages } from '../i18n/pitch'
 import { shellMessages } from '../i18n/shell'
 
-/** Idle Angler's TRMNL listing, or null while TRMNL reviews it (D210): every pitch reads this one value. */
-export const IDLE_ANGLER_MARKETPLACE_URL = games['idle-angler'].marketplaceUrl as string | null
-
 /** The latest catalog's facts for the pitch: its waters in order and how many species each holds. */
 export const IA_PITCH = {
   waters: content.waters,
@@ -29,13 +22,6 @@ export const IA_PITCH = {
   firstTitle: TITLES[0]!.id,
   topTitle: TITLES.at(-1)!.id,
 } as const
-
-/** The signed-in viewer's angler, or null when they have none; undefined while it loads or when signed out. */
-export function useMyAngler(enabled = true): { title: string; activationState: string; status: string } | null | undefined {
-  const { isAuthenticated } = useConvexAuth()
-  const { data } = useQuery({ ...convexQuery(api.idleAngler.anglers.dock, {}), enabled: enabled && isAuthenticated })
-  return (data as { angler?: { title: string; activationState: string; status: string } | null } | undefined)?.angler
-}
 
 /**
  * Idle Angler's call to action, the block each of its pitches ends its first screen with. Listed: the Install button,

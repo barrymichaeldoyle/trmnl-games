@@ -49,14 +49,15 @@
  * User text arrives only through escaped merge_variables; scenes and QR codes
  * use existing integer-scaled artwork. No shared-template registration.
  */
-import { FRAME_HIDE, frameArt, FRAME_STYLE } from '@trmnl-games/engine/frame'
+import { FRAME_HIDE, frameArt, frameInk, FRAME_STYLE } from '@trmnl-games/engine/frame'
 import { shownArtOnly } from '@trmnl-games/engine/shownArt'
+import { BADGE_SIZE } from '../art/badges'
 import { GLYPHS, glyphRows } from '../art/glyphs'
 import { hudMarkUri } from '../art/hud'
 import { DEVICE_WORDS, type DeviceWords } from '../i18n/device'
 
-/** v74: each device downloads only the art it shows (D261, engine/shownArt.ts). v73: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v72: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
-export const TEMPLATE_VERSION = 74
+/** v75: the TRMNL Frame prints XP in blue, healing in green and the new badge in colour (D262). v74: each device downloads only the art it shows (D261, engine/shownArt.ts). v73: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v72: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
+export const TEMPLATE_VERSION = 75
 
 /**
  * D169: one of the template's own words, from the payload's `labels` in the owner's language. The English default keeps
@@ -181,6 +182,7 @@ const HUD_ASSIGNS =
   `{% assign hud_heart_full = "${hudMarkUri('heartFull', 36, 32)}" %}{% assign hud_heart_half = "${hudMarkUri('heartHalf', 36, 32)}" %}{% assign hud_heart_empty = "${hudMarkUri('heartEmpty', 36, 32)}" %}` +
  `{% assign hud_heart_full_ink = "${hudMarkUri('heartFull', 36, 32, '#ff0000')}" %}{% assign hud_heart_half_ink = "${hudMarkUri('heartHalf', 36, 32, '#ff0000')}" %}{% assign hud_heart_empty_ink = "${hudMarkUri('heartEmpty', 36, 32, '#ff0000')}" %}` +
   `{% assign hud_tick_full = "${hudMarkUri('tickFull', 36, 16)}" %}{% assign hud_tick_half = "${hudMarkUri('tickHalf', 36, 16)}" %}{% assign hud_tick_empty = "${hudMarkUri('tickEmpty', 36, 16)}" %}` +
+  `{% assign hud_tick_full_frame = "${hudMarkUri('tickFull', 36, 16, '#0000ff')}" %}{% assign hud_tick_half_frame = "${hudMarkUri('tickHalf', 36, 16, '#0000ff')}" %}{% assign hud_tick_empty_frame = "${hudMarkUri('tickEmpty', 36, 16, '#0000ff')}" %}` +
   `{% assign hud_sword = "${hudMarkUri('sword', 24, 24)}" %}{% assign hud_shield = "${hudMarkUri('shield', 24, 24)}" %}` +
   `{% assign hud_coin = "${hudMarkUri('coin', 24, 24)}" %}{% assign hud_potion = "${hudMarkUri('potion', 24, 24)}" %}{% assign hud_xp = "${hudMarkUri('xp', 48, 32)}" %}{% assign hud_bag = "${hudMarkUri('bag', 24, 24)}" %}` +
   `{% assign hud_stance_cautious = "${hudMarkUri('stanceCautious', 24, 24)}" %}{% assign hud_stance_balanced = "${hudMarkUri('stanceBalanced', 24, 24)}" %}{% assign hud_stance_bold = "${hudMarkUri('stanceBold', 24, 24)}" %}{% assign hud_people = "${hudMarkUri('people', 24, 24)}" %}`
@@ -256,11 +258,17 @@ const heartRow = (suffix: string, visibility: string) =>
  * coin and potion counts after the numbers (`extra`); the 240-pixel portrait columns wrap the numbers under the ticks.
  */
 const TICK_CLASSES = `w--[18px] h--[8px] no-shrink ${ADAPTIVE}`
+/**
+ * One row of the ten XP ticks: black, or blue on the TRMNL Frame (`_frame` marks, D262), where the full view swaps the
+ * rows; like the hearts' rows, each sits in a wrapper so the swap never touches the flex row.
+ */
+const tickRow = (suffix: string, wrapper: string) =>
+  `<div${wrapper}><div class="flex flex--row gap--[2px] no-shrink">{% for i in (1..10) %}{% assign tick_right = i | times: 2 %}{% assign tick_left = tick_right | minus: 1 %}<img class="${suffix ? TICK_CLASSES.replace(` ${ADAPTIVE}`, '') : TICK_CLASSES}" src="{% if xp_halves >= tick_right %}{{ hud_tick_full${suffix} }}{% elsif xp_halves >= tick_left %}{{ hud_tick_half${suffix} }}{% else %}{{ hud_tick_empty${suffix} }}{% endif %}" alt="">{% endfor %}</div></div>`
 const xpCount = '<span class="label lg:title--small no-shrink" data-xp-count="true">{{ xp }}/{{ xp_to_next }} XP</span>'
 /** `extra` counters (the portrait's gold, potions and bag) follow the XP count at the counter gap. */
 const xpTicks = (extra = '') =>
   `{% assign xp_halves = xp_pct | default: 0 | times: 20 | plus: 50 | divided_by: 100 | floor %}` +
-  hudRow(`data-xp-ticks="{{ xp_halves }}"`, `<div class="flex flex--row gap--[2px] no-shrink">{% for i in (1..10) %}{% assign tick_right = i | times: 2 %}{% assign tick_left = tick_right | minus: 1 %}<img class="${TICK_CLASSES}" src="{% if xp_halves >= tick_right %}{{ hud_tick_full }}{% elsif xp_halves >= tick_left %}{{ hud_tick_half }}{% else %}{{ hud_tick_empty }}{% endif %}" alt="">{% endfor %}</div>${extra ? `<div class="flex flex--row flex--wrap flex--left flex--center-y ${COUNTER_GAP} no-shrink" data-xp-counters="true">${xpCount}${extra}</div>` : xpCount}`)
+  hudRow(`data-xp-ticks="{{ xp_halves }}"`, `${tickRow('', FRAME_HIDE)}${tickRow('_frame', ' class="hidden" data-frame-art="true"')}${extra ? `<div class="flex flex--row flex--wrap flex--left flex--center-y ${COUNTER_GAP} no-shrink" data-xp-counters="true">${xpCount}${extra}</div>` : xpCount}`)
 
 /**
  * The wide HUD (full landscape and portrait): hearts and the HP count on one row; XP ticks and count on the next
@@ -337,6 +345,8 @@ const fitClamp = (plain: string, clamp: number, fit: number) =>
 const plainOf = (expr: string) => `${expr} | replace: "[[", "" | replace: "]]", ""`
 
 /** On ink panels a lost HP reads red and found gold sits on yellow (D94); units follow a no-break space. */
+/** D262: on the TRMNL Frame, XP gained prints blue and HP regained green, beside the red and yellow every ink panel shows. */
+const chipFrameInk = (text: string) => `{% if ${text} contains "\u00a0XP" and ${text} contains "+" %}${frameInk('text-blue')}{% elsif ${text} contains "\u00a0HP" and ${text} contains "+" %}${frameInk('text-green')}{% endif %}`
 const chipInk = (text: string) => `{% if ${text} contains "\u00a0HP" and ${text} contains "−" %} ${ink('text', 'red')}{% elsif ${text} contains "\u00a0gold" and ${text} contains "+" %} ${ink('bg', 'yellow', 'white')}{% endif %}`
 /**
  * One change drawn like a recap fact: its HUD mark and the number ("+14" behind the letters XP), so a row reads at a glance
@@ -348,7 +358,7 @@ const chip = (text: string) =>
   `{% if change_parts.size > 1 %}{% case change_unit %}{% when "XP" %}{% assign change_icon = hud_xp %}{% assign change_size = "w--[24px] h--[16px] no-shrink ${ADAPTIVE}" %}{% when "gold" %}{% assign change_icon = hud_coin %}{% when "HP" %}{% assign change_icon = hud_heart_full %}{% assign change_size = "w--[18px] h--[16px] no-shrink ${ADAPTIVE}" %}{% when "bag slot", "bag slots" %}{% assign change_icon = hud_bag %}{% endcase %}` +
   `{% if change_unit contains "potion" %}{% assign change_icon = hud_potion %}{% endif %}` +
   `{% if change_icon != "" %}{% assign change_text = change_parts | first %}{% if change_unit == "HP from potion" %}{% assign change_text = change_text | append: "\u00a0HP" %}{% endif %}{% endif %}{% endif %}` +
-  `<span class="flex flex--row flex--center-y gap--[3px] no-shrink" data-change="true">{% if change_icon != "" %}<img class="{{ change_size }}" src="{{ change_icon }}" alt="">{% endif %}<span class="label lg:title--small${chipInk(text)}">{{ change_text | escape }}</span></span>`
+  `<span class="flex flex--row flex--center-y gap--[3px] no-shrink" data-change="true">{% if change_icon != "" %}<img class="{{ change_size }}" src="{{ change_icon }}" alt="">{% endif %}<span class="label lg:title--small${chipInk(text)}"${chipFrameInk(text)}>{{ change_text | escape }}</span></span>`
 /**
  * A fixed-width cell, its mark at the left, so the same stat sits in the same place on every line. A device text scale
  * grows the numbers but not pixel widths, so the fitter widens a column's cells together past `px` when they overflow.
@@ -434,7 +444,7 @@ const statusLine = (clamp: number, fit: number, company = true) =>
  */
 /** The celebration tag (D44); for an achievement (P49) the badge leads it, the 40-pixel medallion at 1x. */
 const celebrationBadge = (classes: string) => `
-      {% if celebration %}<div class="no-shrink flex flex--row flex--left flex--center-y gap--small" data-celebration="true">{% if celebration_badge != blank %}<img class="image no-shrink" src="{{ celebration_badge }}/1.png" alt="" data-celebration-badge="true">{% endif %}<span class="${classes} label--inverted w--min-0 ${ink('bg', 'red')}" data-clamp="2">{{ celebration | escape }}</span></div>{% endif %}`
+      {% if celebration %}<div class="no-shrink flex flex--row flex--left flex--center-y gap--small" data-celebration="true">{% if celebration_badge != blank %}<img class="image no-shrink"${FRAME_HIDE} src="{{ celebration_badge }}/1.png" alt="" data-celebration-badge="true">${frameArt('{{ celebration_badge }}/2-6a.png', `image no-shrink w--[${BADGE_SIZE}px] h--[${BADGE_SIZE}px]`)}{% endif %}<span class="${classes} label--inverted w--min-0 ${ink('bg', 'red')}" data-clamp="2">{{ celebration | escape }}</span></div>{% endif %}`
 
 /**
  * Whole story/stat pairs; the fitter keeps the longest newest-first prefix that fits. `rowFit` is the plain length the

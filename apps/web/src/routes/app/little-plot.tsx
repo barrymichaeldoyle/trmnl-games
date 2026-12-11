@@ -9,7 +9,7 @@ import { preload } from '../../lib/preload'
 import { seo } from '../../lib/seo'
 import { Card, CountBadge, LoadingState, NotifyDot } from '../../lib/ui'
 import type { PlotView } from '../../lib/littlePlot'
-import { useAlertOpened } from './desk-crawler/-alerts'
+import { useAlertOpened } from '../../lib/alertOpened'
 
 /**
  * Little Plot companion shell (little-plot.md "Companion", D206): the lifecycle gate (not-found for anyone who cannot

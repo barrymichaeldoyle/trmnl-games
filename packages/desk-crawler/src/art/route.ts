@@ -4,7 +4,9 @@ import { encodePng1Bit, encodePngPalette } from './png'
 import { propArt, type PropId } from './props'
 import { composeScene, FULL_SCALE, LARGE_SCALE, MEDIUM_SCALE, SCENE_VERSION, scenePlacements, SMALL_SCALE, STAGE_HEIGHT, STAGE_WIDTH, type BiomeArt, type Subject } from './scene'
 import { Canvas } from './canvas'
-import { BADGE_VERSION, badgeCanvas, hasBadge, type BadgeFrame } from './badges'
+import { BADGE_VERSION, badgeCanvas, badgeColourLayers, hasBadge, type BadgeFrame } from './badges'
+import { paintLayers } from '@trmnl-games/engine/art/paint'
+import { frameBadgePng } from '@trmnl-games/engine/art/badge'
 import { isOccasionArt, type OccasionArt } from './occasions'
 import { BWRY_PALETTE, bwryInk, BwryInk, paintedScene, sceneColours } from './sceneColour'
 import { sixInkPng } from '@trmnl-games/engine/art/sixInk'
@@ -52,16 +54,20 @@ export function parseScenePath(path: string): { biome: BiomeArt; pose: HeroPose;
   return { biome: biome as BiomeArt, pose: pose as HeroPose, subject, scale, time: (timeText ?? 'night') as SceneTime, bwry: inkSuffix === '-bwry', sixInk: inkSuffix === '-6a', ...(occasion === undefined ? {} : { occasion }) }
 }
 
-/** P49: an achievement badge, `/art/badge/v1/<family>/<frame>/<scale>.png`, frame 0 locked to 5; families and scales allowlisted. */
+/**
+ * P49: an achievement badge, `/art/badge/v1/<family>/<frame>/<scale>.png`, frame 0 locked to 5; families and scales
+ * allowlisted. A `-6a` scale suffix asks for the companion's colours printed in the TRMNL Frame's six inks (D262).
+ */
 export const BADGE_SCALES = new Set([1, 2, 3, 4])
 export { badgeBase } from './badges'
 
 export function renderBadgePng(path: string): Uint8Array | null {
-  const badge = /^\/art\/badge\/v(\d+)\/([a-z_]+)\/(\d)\/(\d)\.png$/.exec(path)
+  const badge = /^\/art\/badge\/v(\d+)\/([a-z_]+)\/(\d)\/(\d)(-6a)?\.png$/.exec(path)
   if (!badge) return null
   const frame = Number(badge[3])
   const scale = Number(badge[4])
   if (Number(badge[1]) !== BADGE_VERSION || !hasBadge(badge[2]!) || frame > 5 || !BADGE_SCALES.has(scale)) return null
+  if (badge[5]) return frameBadgePng(paintLayers(badgeColourLayers(badge[2]!, frame as BadgeFrame)), scale)
   const { width, height, ink } = badgeCanvas(badge[2]!, frame as BadgeFrame).scaled(scale)
   return encodePng1Bit(width, height, ink)
 }
