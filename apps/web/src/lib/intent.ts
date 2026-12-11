@@ -2,7 +2,7 @@ import { ConvexError } from 'convex/values'
 import { useMutation } from 'convex/react'
 import type { OptimisticUpdate } from 'convex/browser'
 import type { FunctionReference } from 'convex/server'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ExpiredSubmission, Submission } from './submission'
 import { getFunctionName } from 'convex/server'
 import { captureAnalytics, intentAnalytics } from './analytics'
@@ -35,12 +35,13 @@ function englishErrorMessage(error: unknown): string {
  * so the page changes on the tap; Convex rolls it back if the intent fails.
  * Gains and spends never do: the server decides those.
  */
+/** How long a refusal waits for the reader's content dictionary before showing game names in English. */
+const CONTENT_WAIT_MS = 1500
+
 export function useIntent<Args extends { operationId: string }>(fn: FunctionReference<'mutation', 'public', Args>, options: { onFeedback?: (feedback: { error: string | null; message: string | null }) => void; optimisticUpdate?: OptimisticUpdate<Args> } = {}) {
   const base = useMutation(fn)
   const mutate = options.optimisticUpdate ? base.withOptimisticUpdate(options.optimisticUpdate) : base
   const [pending, setPending] = useState(false)
-  // A server message can name game things ("3 Scrap"); the reader's dictionary loads in the background so they translate.
-  useEffect(() => { void loadContent(documentLocale()).catch(() => {}) }, [])
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [submission] = useState(() => new Submission())
@@ -60,10 +61,15 @@ export function useIntent<Args extends { operationId: string }>(fn: FunctionRefe
     setPending(true)
     setError(null)
     setMessage(null)
+    // A server message can name game things ("3 Scrap"), so the reader's dictionary loads alongside the action, not when
+    // the page mounts (D266: about 55 KB gzipped a page that never acts would fetch). A refusal waits for it briefly.
+    const content = loadContent(documentLocale()).catch(() => {})
+    const contentReady = () => Promise.race([content, new Promise<void>((resolve) => setTimeout(resolve, CONTENT_WAIT_MS))])
     try {
       const done = await submission.run(args, (input) => (mutate as unknown as (input: Args) => Promise<unknown>)(input as Args), (error) => error instanceof ConvexError)
       if (isRefusal(done)) {
         captureAnalytics('intent failed', { intent: getFunctionName(fn), error_code: done.code })
+        await contentReady()
         fail(serverMessage(done.message, documentLocale()))
         return false
       }
@@ -82,6 +88,7 @@ export function useIntent<Args extends { operationId: string }>(fn: FunctionRefe
       const code = caught instanceof ConvexError && caught.data && typeof caught.data === 'object' && 'code' in caught.data ? String(caught.data.code) : caught instanceof ExpiredSubmission ? 'SUBMISSION_EXPIRED' : 'UNKNOWN'
       captureAnalytics('intent failed', { intent: getFunctionName(fn), error_code: code })
       if (!(caught instanceof ConvexError) && !(caught instanceof ExpiredSubmission)) reportError(caught, 'intent')
+      await contentReady()
       fail(errorMessage(caught))
       return false
     } finally {

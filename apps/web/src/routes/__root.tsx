@@ -4,11 +4,14 @@ import { getCookie, getRequestHeader } from '@tanstack/react-start/server'
 import { DEFAULT_LOCALE, LANGUAGES_LIVE, isLocale, localeFromAcceptLanguage, type Locale } from '@trmnl-games/platform'
 import type { ConvexQueryClient } from '@convex-dev/react-query'
 import type { QueryClient } from '@tanstack/react-query'
-import { HeadContent, Link, Outlet, Scripts, createRootRouteWithContext, useRouteContext } from '@tanstack/react-router'
+import { HeadContent, Link, Outlet, Scripts, createRootRouteWithContext, useMatches, useRouteContext, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import type { ConvexReactClient } from 'convex/react'
 import { ConvexProviderWithClerk } from 'convex/react-clerk'
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import { preloadModule } from 'react-dom'
+import { CATALOG_PRELOADS, CONTENT_PRELOADS } from 'virtual:catalog-preloads'
+import { contentNeededAt } from '../lib/content'
 import { SiteShell } from '../lib/prose'
 import { OG_VERSION, SITE_NAME, SITE_ORIGIN, seo } from '../lib/seo'
 import appCss from '../styles.css?url'
@@ -157,8 +160,38 @@ function ReleaseSignedOutQueries({ client }: { client: ConvexReactClient }) {
   return null
 }
 
+/**
+ * D266: each page's copy loads in the reader's language from a chunk of its own (D264), which the page's script asks for
+ * only once it runs. The server knows the language and the page's chunks, so it has the browser fetch those copies
+ * alongside them: React writes a modulepreload link into the head for each. Nothing renders, so hydration is unaffected.
+ * Desk Crawler's game-content dictionary, which the client entry awaits before hydrating, gets the same treatment.
+ */
+function usePreloadPageCopy(locale: Locale) {
+  const router = useRouter()
+  const matches = useMatches()
+  const manifest = import.meta.env.SSR ? router.ssr?.manifest : undefined
+  if (!manifest) return
+  const seen = new Set<string>()
+  // The game-content dictionary the client entry awaits before hydrating (D215), on the pages that need it.
+  const pathname = matches.at(-1)?.pathname ?? '/'
+  if (locale !== 'en' && contentNeededAt(pathname)) {
+    for (const file of [...(CONTENT_PRELOADS.lazy ?? []), ...(CONTENT_PRELOADS[locale] ?? [])]) preloadModule(file, { as: 'script' })
+  }
+  for (const match of matches) {
+    for (const preload of manifest.routes[match.routeId]?.preloads ?? []) {
+      const href = typeof preload === 'string' ? preload : (preload as { href?: string }).href
+      for (const file of (href && CATALOG_PRELOADS[href]?.[locale]) || []) {
+        if (seen.has(file)) continue
+        seen.add(file)
+        preloadModule(file, { as: 'script' })
+      }
+    }
+  }
+}
+
 function RootDocument({ children }: { children: ReactNode }) {
   const { locale } = useRouteContext({ from: Route.id })
+  usePreloadPageCopy(locale)
   return (
     <LocaleProvider locale={locale}>
     {/* translate=no: Chrome's translator wraps text in <font> and the next React commit crashes (D173). */}

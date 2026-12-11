@@ -8,7 +8,7 @@ export const loadContent = (locale: Locale): Promise<void> => (locale === 'en' ?
  * language: the Desk Crawler companion and the public hero pages. Their route loaders await the locale's dictionary,
  * and the client entry awaits it before hydration, so the server render and the first client render agree. English
  * needs no dictionary. Every other page translates game content only in a later message (a server error through
- * `useIntent`), which loads the dictionary in the background instead.
+ * `useIntent`), which loads the dictionary when the action runs instead (D266).
  */
 const CONTENT_PATHS = ['/app/desk-crawler', '/desk-crawler/heroes/', '/profile/']
 
