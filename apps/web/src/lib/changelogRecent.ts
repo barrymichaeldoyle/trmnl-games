@@ -9,10 +9,8 @@ import { INTL_TAG, type Locale } from '@trmnl-games/platform'
  * whole log (changelogEarlier.ts). When this file holds more than ten changes, move the oldest days to the top of
  * changelogEarlier.ts; the test in tests/web/changelog.test.ts keeps the two in order.
  */
-/** The games a change can belong to (D225). A change without a `game` is for every player: the site, the companion shell, both games. */
-export type GameTag = 'desk-crawler' | 'idle-angler'
-export const GAME_TAGS: readonly GameTag[] = ['desk-crawler', 'idle-angler']
-export const GAME_TAG_NAMES: Readonly<Record<GameTag, string>> = { 'desk-crawler': 'Desk Crawler', 'idle-angler': 'Idle Angler' }
+import type { GameTag } from './gameTags'
+export type { GameTag } from './gameTags'
 
 /**
  * One change in English and every other language (D169, D193): an entry without them fails the typecheck. `game` names

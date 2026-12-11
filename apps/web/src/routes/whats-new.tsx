@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { CHANGELOG, changeDay as day, changeIn, changeIsFor, changeKey, GAME_TAG_NAMES, GAME_TAGS, type GameTag } from '../lib/changelog'
+import { CHANGELOG, changeDay as day, changeIn, changeIsFor, changeKey } from '../lib/changelog'
+// The tags come from their own module: validateSearch ships in every page's main script, the changelog must not (D212).
+import { GAME_TAG_NAMES, GAME_TAGS, type GameTag } from '../lib/gameTags'
 import { ProsePage } from '../lib/prose'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, LINK_BUTTON } from '../lib/ui'
 import { seo } from '../lib/seo'

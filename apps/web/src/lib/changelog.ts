@@ -6,7 +6,8 @@ import { changeIn, changeKey, RECENT_CHANGES, type ChangelogEntry, type GameTag 
  * The whole public dev log (D153), newest first: the newest entries (changelogRecent.ts, which the front page reads on
  * its own) ahead of the rest (changelogEarlier.ts). The What's new page and the companion's card read it all from here.
  */
-export { changeDay, changeIn, changeKey, GAME_TAG_NAMES, GAME_TAGS, type ChangelogEntry, type GameTag } from './changelogRecent'
+export { changeDay, changeIn, changeKey, type ChangelogEntry } from './changelogRecent'
+export { GAME_TAGS, type GameTag } from './gameTags'
 
 export const CHANGELOG: ReadonlyArray<ChangelogEntry> = [...RECENT_CHANGES, ...EARLIER_CHANGES]
 /** Whether a change concerns a player of `game` (D225): its own game's changes and the ones for everyone. */

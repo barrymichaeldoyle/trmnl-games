@@ -3,6 +3,7 @@ import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
+import { gzipSync } from 'node:zlib'
 import { defineConfig, type Plugin } from 'vite'
 
 /**
@@ -41,8 +42,38 @@ const lazyContentDictionaries = (): Plugin => ({
   },
 })
 
+/**
+ * Every page loads the client entry and the chunks it imports statically before anything renders, and anything a
+ * route's `head`, `loader`, `validateSearch` or module scope imports lands there (D212). That has regressed silently
+ * twice (the entry closure was ~350 KB gz when /whats-new's validateSearch pulled in the whole dev log, against ~226 KB after the fix), so the build
+ * fails past this budget.
+ */
+const ENTRY_BUDGET_GZ = 260_000
+const entryBudget = (): Plugin => ({
+  name: 'entry-budget',
+  generateBundle(_options, bundle) {
+    if (this.environment.name !== 'client') return
+    const chunks = new Map(Object.values(bundle).flatMap((output) => (output.type === 'chunk' ? [[output.fileName, output] as const] : [])))
+    for (const entry of chunks.values()) {
+      if (!entry.isEntry) continue
+      const loaded = new Set<string>()
+      const visit = (fileName: string) => {
+        if (loaded.has(fileName)) return
+        loaded.add(fileName)
+        for (const imported of chunks.get(fileName)?.imports ?? []) visit(imported)
+      }
+      visit(entry.fileName)
+      const size = [...loaded].reduce((total, fileName) => total + gzipSync(chunks.get(fileName)?.code ?? '').length, 0)
+      if (process.env.ENTRY_BUDGET_REPORT) console.log(`entry-budget: ${entry.fileName} and ${loaded.size - 1} static imports, ${Math.round(size / 1024)} KB gz`)
+      if (size > ENTRY_BUDGET_GZ) {
+        this.error(`${entry.fileName} and its static imports are ${Math.round(size / 1024)} KB gzipped, over the ${Math.round(ENTRY_BUDGET_GZ / 1024)} KB budget: a route's head, loader, validateSearch or module scope probably imports a page's copy or data (D212). Build with --sourcemap and run source-map-explorer on the chunks to find the module.`)
+      }
+    }
+  },
+})
+
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(BUILD_ID) },
-  plugins: [lazyContentDictionaries(), cloudflare({ viteEnvironment: { name: 'ssr' } }), tailwindcss(), tanstackStart(), viteReact(), buildManifest(), ...sentrySourceMaps()],
+  plugins: [lazyContentDictionaries(), cloudflare({ viteEnvironment: { name: 'ssr' } }), tailwindcss(), tanstackStart(), viteReact(), buildManifest(), entryBudget(), ...sentrySourceMaps()],
 })
