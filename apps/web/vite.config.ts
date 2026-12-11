@@ -47,9 +47,11 @@ const lazyContentDictionaries = (): Plugin => ({
  * Every page loads the client entry and the chunks it imports statically before anything renders, and anything a
  * route's `head`, `loader`, `validateSearch` or module scope imports lands there (D212). That has regressed silently
  * twice (the entry closure was ~350 KB gz when /whats-new's validateSearch pulled in the whole dev log, against ~226 KB after the fix), so the build
- * fails past this budget.
+ * fails past this budget. Sentry's plugin, which runs only on Workers Builds, adds a debug-ID snippet with a random ID to every
+ * chunk (about 10 KB gz over the entry's ~60 chunks); the budget leaves it out so a local build measures what the builder does (D268).
  */
 const ENTRY_BUDGET_GZ = 260_000
+const SENTRY_DEBUG_ID = /[(!]function\(\)\{try\{var e=[^;]{0,200}?globalThis[\s\S]{0,400}?sentry-dbid-[\w-]+[`"']\)\}catch(?:\(e\))?\{\}\}\)?\(\);?|\/\/# debugId=[\w-]+/g
 const entryBudget = (): Plugin => ({
   name: 'entry-budget',
   generateBundle(_options, bundle) {
@@ -64,7 +66,7 @@ const entryBudget = (): Plugin => ({
         for (const imported of chunks.get(fileName)?.imports ?? []) visit(imported)
       }
       visit(entry.fileName)
-      const size = [...loaded].reduce((total, fileName) => total + gzipSync(chunks.get(fileName)?.code ?? '').length, 0)
+      const size = [...loaded].reduce((total, fileName) => total + gzipSync((chunks.get(fileName)?.code ?? '').replace(SENTRY_DEBUG_ID, '')).length, 0)
       if (process.env.ENTRY_BUDGET_REPORT) console.log(`entry-budget: ${entry.fileName} and ${loaded.size - 1} static imports, ${Math.round(size / 1024)} KB gz`)
       if (size > ENTRY_BUDGET_GZ) {
         this.error(`${entry.fileName} and its static imports are ${Math.round(size / 1024)} KB gzipped, over the ${Math.round(ENTRY_BUDGET_GZ / 1024)} KB budget: a route's head, loader, validateSearch or module scope probably imports a page's copy or data (D212). Build with --sourcemap and run source-map-explorer on the chunks to find the module.`)
