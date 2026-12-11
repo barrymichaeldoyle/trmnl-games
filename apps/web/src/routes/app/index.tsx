@@ -8,7 +8,7 @@ import { preload } from '../../lib/preload'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, LINK_BUTTON } from '../../lib/ui'
 import { IDLE_ANGLER_MARKETPLACE_URL } from '../../lib/idleAnglerListing'
 import { NotifyMe } from '../../lib/launchList'
-import { homeMessages } from '../../i18n/home'
+import { iaInviteMessages } from '../../i18n/iaInvite'
 import { games } from '@trmnl-games/platform'
 import { gamesQuery, useGames } from '../../lib/gameAccess'
 import { messagesFor, useT } from '../../lib/i18n'
@@ -58,7 +58,7 @@ function UpcomingGames() {
   const data = useGames()
   const t = useT(libraryMessages)
   const shell = useT(shellMessages)
-  const home = useT(homeMessages)
+  const home = useT(iaInviteMessages)
   const game = data?.games.find((g) => g.slug === 'idle-angler')
   const { data: dock, isPending } = useQuery({ ...dockQuery, enabled: game?.canOpen === true })
   if (!game) return null

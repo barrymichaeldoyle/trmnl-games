@@ -9,3 +9,18 @@
 # The push worker (P33) must be fetched fresh so an update reaches every browser.
 /push-sw.js
   Cache-Control: no-cache
+
+# Game art and the site's icons keep their names when redrawn (D267): fresh for an hour, then shown from cache while the
+# browser fetches the new copy, so a page never waits on a revalidation and a redraw shows one visit later at most.
+/games/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/favicon.svg
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/favicon.ico
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/icon-192.png
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/icon-512.png
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800

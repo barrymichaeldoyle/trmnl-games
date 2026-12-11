@@ -17,8 +17,7 @@ import { useT } from '../../lib/i18n'
 import { iaCommon } from '../../i18n/ia'
 import { iaLog } from '../../i18n/iaLog'
 import { useNewBadges } from './idle-angler/-newBadges'
-import { homeMessages } from '../../i18n/home'
-import { pitchMessages } from '../../i18n/pitch'
+import { iaInviteMessages } from '../../i18n/iaInvite'
 
 /**
  * Idle Angler companion shell (idle-angler.md "Companion", D115): the lifecycle gate (not-found for anyone who cannot
@@ -49,8 +48,7 @@ function Shell() {
   const tLog = useT(iaLog)
   // P48: the More tab shows a dot while a badge waits to be celebrated, since achievements live under More.
   const newBadges = useNewBadges().badges.length > 0
-  const home = useT(homeMessages)
-  const pitch = useT(pitchMessages)
+  const invite = useT(iaInviteMessages)
   const listing = useGames()
   const status = listing?.games.find((game) => game.slug === 'idle-angler')?.status
   const settings = useLocation({ select: (location) => location.pathname.replace(/\/$/, '').endsWith('/settings') })
@@ -67,12 +65,12 @@ function Shell() {
           {IDLE_ANGLER_MARKETPLACE_URL ? (
             <>
               <p>{t.startBody}</p>
-              <a href={IDLE_ANGLER_MARKETPLACE_URL} onClick={() => captureAnalytics('install link opened', { place: 'idle angler start card', game: 'idle-angler' })} className={`mt-3 self-start ${LINK_BUTTON} ${BUTTON_PRIMARY}`}>{pitch.installOnTrmnl}</a>
+              <a href={IDLE_ANGLER_MARKETPLACE_URL} onClick={() => captureAnalytics('install link opened', { place: 'idle angler start card', game: 'idle-angler' })} className={`mt-3 self-start ${LINK_BUTTON} ${BUTTON_PRIMARY}`}>{invite.installOnTrmnl}</a>
             </>
           ) : (
             <div className="flex flex-col gap-3">
-              <p className="text-sm font-semibold text-ink">{home.inReview}</p>
-              <p>{home.startInReview}</p>
+              <p className="text-sm font-semibold text-ink">{invite.inReview}</p>
+              <p>{invite.startInReview}</p>
               <NotifyMe gameSlug="idle-angler" />
             </div>
           )}

@@ -4,7 +4,7 @@ import { useGames } from '../../../lib/gameAccess'
 import { useT } from '../../../lib/i18n'
 import { IDLE_ANGLER_MARKETPLACE_URL, useMyAngler } from '../../../lib/idleAnglerListing'
 import { NotifyMe } from '../../../lib/launchList'
-import { homeMessages } from '../../../i18n/home'
+import { iaInviteMessages } from '../../../i18n/iaInvite'
 
 const DISMISSED_KEY = 'idle-angler-note-dismissed'
 
@@ -14,7 +14,7 @@ const DISMISSED_KEY = 'idle-angler-note-dismissed'
  * and for a player who already has an angler.
  */
 export function IdleAnglerNote() {
-  const t = useT(homeMessages)
+  const t = useT(iaInviteMessages)
   const listing = useGames()
   const live = listing?.games.some((game) => game.slug === 'idle-angler' && game.status === 'live') === true
   const angler = useMyAngler(live)
