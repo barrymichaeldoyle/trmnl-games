@@ -23,11 +23,17 @@ export const useLocale = (): Locale => useContext(LocaleContext)
 export type Catalog<T> = Readonly<Record<Locale, T>>
 export const defineMessages = <T,>(catalog: { en: T } & { [L in Exclude<Locale, 'en'>]: NoInfer<T> }): Catalog<T> => catalog
 
+/**
+ * A locale's copy from a catalog. D264: in the browser most catalogs hold only the language `<html lang>` named when
+ * the page loaded; should the two ever disagree, the page shows the language it has rather than failing.
+ */
+const copyIn = <T,>(catalog: Catalog<T>, locale: Locale): T => catalog[locale] ?? catalog.en ?? (Object.values(catalog)[0] as T)
+
 /** The current locale's copy from a catalog. */
-export const useT = <T,>(catalog: Catalog<T>): T => catalog[useContext(LocaleContext)]
+export const useT = <T,>(catalog: Catalog<T>): T => copyIn(catalog, useContext(LocaleContext))
 
 /** Outside React (route heads, analytics labels): the copy for a known locale. */
-export const messagesFor = <T,>(catalog: Catalog<T>, locale: Locale): T => catalog[locale]
+export const messagesFor = <T,>(catalog: Catalog<T>, locale: Locale): T => copyIn(catalog, locale)
 
 /** The locale the browser's page was rendered in, for code that runs outside React on the client. */
 export function documentLocale(): Locale {
