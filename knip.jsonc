@@ -9,8 +9,8 @@
       "ignoreDependencies": ["@tanstack/react-start", "@clerk/tanstack-react-start"]
     },
     "apps/web": {
-      // Registered at runtime by src/lib/push.ts.
-      "entry": ["public/push-sw.js"]
+      // push-sw.js is registered at runtime by src/lib/push.ts; the Cloudflare Vite plugin and cf read cloudflare.config.ts.
+      "entry": ["public/push-sw.js", "cloudflare.config.ts"]
     }
   },
   // tools/trmnl/bundle.ts shells out to Ruby for the TRMNL linter.

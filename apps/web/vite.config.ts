@@ -78,5 +78,5 @@ const entryBudget = (): Plugin => ({
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(BUILD_ID) },
-  plugins: [lazyContentDictionaries(), localeCatalogs(), cloudflare({ viteEnvironment: { name: 'ssr' } }), tailwindcss(), tanstackStart(), viteReact(), buildManifest(), entryBudget(), ...sentrySourceMaps()],
+  plugins: [lazyContentDictionaries(), localeCatalogs(), cloudflare({ viteEnvironment: { name: 'ssr' }, types: { generate: false } }), tailwindcss(), tanstackStart(), viteReact(), buildManifest(), entryBudget(), ...sentrySourceMaps()],
 })

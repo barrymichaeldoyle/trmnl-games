@@ -1,4 +1,4 @@
-/** Cloudflare Workers rate-limiting binding (wrangler.jsonc `ratelimits`). */
+/** Cloudflare Workers rate-limiting binding (`PROFILE_LIMITER` in cloudflare.config.ts). */
 export type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> }
 
 /** Desk Crawler hero pages (D109) and the shared profile (D115). */
@@ -7,7 +7,7 @@ const PROFILE_PATH = /^\/(desk-crawler\/heroes|profile)\/[^/]+\/?$/
 /**
  * Public hero pages (D109) are the one public page keyed by a guessable name, so
  * each visitor IP gets a budget of server-rendered loads (60 a minute, set in
- * wrangler.jsonc). Returns a 429 to send instead, or null to carry on. Without
+ * cloudflare.config.ts). Returns a 429 to send instead, or null to carry on. Without
  * the binding (local dev) or a client IP, the request passes.
  */
 export async function profileRateLimit(request: Request, limiter: RateLimiter | undefined): Promise<Response | null> {

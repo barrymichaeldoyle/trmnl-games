@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "deploy": "node ../../tools/deploy/carry-assets.mjs && wrangler deploy"
+    "deploy": "node ../../tools/deploy/carry-assets.mjs && cf deploy --prebuilt --no-provision --force"
   },
   "dependencies": {
     "@clerk/localizations": "4.29.2",
@@ -35,16 +35,16 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.1",
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@tailwindcss/vite": "^4.3.5",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.1.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.2",
-    "wrangler": "^4.173.0"
+    "typescript": "~7.0.2",
+    "vite": "^8.4.2"
   }
 }

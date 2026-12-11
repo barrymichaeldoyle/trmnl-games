@@ -1,4 +1,4 @@
-// Runs before `wrangler deploy`: copies the hashed /assets files of recent live builds into this build.
+// Runs before `cf deploy --prebuilt`: copies the hashed /assets files of recent live builds into this build.
 //
 // A deploy replaces the whole asset set, so a tab opened before it asks for chunks that no longer exist and the page
 // fails to load (Sentry TRMNL-GAMES-2). Carrying the old files forward lets that tab keep working on its own build
@@ -11,7 +11,7 @@ import { join } from 'node:path'
 // CARRY_ASSETS_FROM points the script at another copy of the site, for testing.
 const SITE = process.env.CARRY_ASSETS_FROM ?? 'https://trmnlgames.com'
 const RETAIN_DAYS = 7
-const CLIENT = new URL('../../apps/web/dist/client/', import.meta.url).pathname
+const CLIENT = new URL('../../apps/web/.cloudflare/output/v1/workers/default/assets/', import.meta.url).pathname
 const ASSETS = join(CLIENT, 'assets')
 // Hashed build output only: never a source map or anything outside /assets.
 const SAFE_NAME = /^[\w.-]+\.(js|css)$/
