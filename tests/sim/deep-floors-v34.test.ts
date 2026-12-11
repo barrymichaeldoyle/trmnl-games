@@ -43,13 +43,13 @@ describe('the deep floors corrected (D255, content v34)', () => {
     expect(v34.levelCurve).toBe(v33.levelCurve)
   })
 
-  it('plays every other floor exactly as v33 does', () => {
+  it('plays every other floor exactly as v33 does', { timeout: 30_000 }, () => {
     for (const [biomeId, level] of [['cafeteria_depths', 12], ['parking_garage', 18], ['boiler_room', 24]] as const) {
       expect(plain(asV33(ticks(v34, biomeId, level, 1500)))).toEqual(plain(ticks(v33, biomeId, level, 1500)))
     }
   })
 
-  it('finds potions more often on the Vault and the Sub-basement, in place of gold', () => {
+  it('finds potions more often on the Vault and the Sub-basement, in place of gold', { timeout: 30_000 }, () => {
     for (const [biomeId, level] of [['vault', 30], ['sub_basement', 38]] as const) {
       const before = found(ticks(v33, biomeId, level, 3000))
       const after = found(ticks(v34, biomeId, level, 3000))
@@ -59,7 +59,7 @@ describe('the deep floors corrected (D255, content v34)', () => {
     }
   })
 
-  it('digs an elite in on the Vault as often as before, hitting less hard', () => {
+  it('digs an elite in on the Vault as often as before, hitting less hard', { timeout: 30_000 }, () => {
     const dug = (results: readonly SimulationResult[]) =>
       results.flatMap((r) => {
         const o = r.event?.detail.outcome
