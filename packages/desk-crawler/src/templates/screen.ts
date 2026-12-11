@@ -50,12 +50,13 @@
  * use existing integer-scaled artwork. No shared-template registration.
  */
 import { FRAME_HIDE, frameArt, FRAME_STYLE } from '@trmnl-games/engine/frame'
+import { shownArtOnly } from '@trmnl-games/engine/shownArt'
 import { GLYPHS, glyphRows } from '../art/glyphs'
 import { hudMarkUri } from '../art/hud'
 import { DEVICE_WORDS, type DeviceWords } from '../i18n/device'
 
-/** v73: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v72: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
-export const TEMPLATE_VERSION = 73
+/** v74: each device downloads only the art it shows (D261, engine/shownArt.ts). v73: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v72: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
+export const TEMPLATE_VERSION = 74
 
 /**
  * D169: one of the template's own words, from the payload's `labels` in the owner's language. The English default keeps
@@ -1437,10 +1438,10 @@ export const markupQuadrant = `${glyphAssigns([16])}${HUD_ASSIGNS}${KEEPSAKE_ASS
 `, quadrantPortrait, titleBar, titleBarNarrow)}${fitStories}`
 
 export const screenMarkup = {
-  markup: FRAME_STYLE + markupFull,
-  markup_half_horizontal: markupHalfHorizontal,
-  markup_half_vertical: markupHalfVertical,
-  markup_quadrant: markupQuadrant,
+  markup: shownArtOnly(FRAME_STYLE + markupFull),
+  markup_half_horizontal: shownArtOnly(markupHalfHorizontal),
+  markup_half_vertical: shownArtOnly(markupHalfVertical),
+  markup_quadrant: shownArtOnly(markupQuadrant),
 } as const
 
 /** Largest real UTC offsets are -12:00 and +14:00. */

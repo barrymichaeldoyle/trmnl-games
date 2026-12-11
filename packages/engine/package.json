@@ -11,6 +11,7 @@
     "./forecast": "./src/forecast.ts",
     "./calendar": "./src/calendar.ts",
     "./frame": "./src/frame.ts",
+    "./shownArt": "./src/shownArt.ts",
     "./art/*": "./src/art/*.ts"
   },
   "scripts": {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Liquid } from 'liquidjs'
 import { contentV1 } from '@trmnl-games/desk-crawler/content/v1'
 import { buildPayload } from '@trmnl-games/desk-crawler/payload'
-import { parseUtcOffset, screenMarkup, glyphUri } from '@trmnl-games/desk-crawler/templates/screen'
+import { parseUtcOffset, screenMarkup as servedMarkup, glyphUri } from '@trmnl-games/desk-crawler/templates/screen'
 import { hudMarkUri } from '@trmnl-games/desk-crawler/art/hud'
 
 /** The ledger's changes as drawn: each mark (named by the HUD mark it uses), its ink classes and its text. */
@@ -40,6 +40,9 @@ const payload = (logs: Parameters<typeof buildPayload>[0]['logs'] = [{ at: NOW -
   }) as unknown as Record<string, unknown>
 
 /** TRMNL renders third-party markup in UTC with merge_variables only: no `trmnl` object. */
+/** The markup as the page holds it once `SHOW_ART` has run (D261): these tests read each image's `src`. */
+const screenMarkup = Object.fromEntries(Object.entries(servedMarkup).map(([layout, markup]) => [layout, markup.replaceAll(' data-src="', ' src="')])) as typeof servedMarkup
+
 const render = (vars: Record<string, unknown>) => new Liquid({ timezoneOffset: 0 }).parseAndRender(screenMarkup.markup, vars)
 
 describe('keepsake footer', () => {

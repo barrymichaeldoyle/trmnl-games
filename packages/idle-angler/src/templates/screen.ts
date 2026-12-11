@@ -66,12 +66,13 @@
  * the title bar drops the word where the framework would otherwise cut the code's last digits.
  */
 import { FRAME_HIDE, frameArt, FRAME_STYLE } from '@trmnl-games/engine/frame'
+import { shownArtOnly } from '@trmnl-games/engine/shownArt'
 import { markUri, STORY_GLYPHS, type IaMark } from '../art/marks'
 import { en } from '../i18n/en'
 import type { DeviceLabel } from '../i18n/types'
 
-/** v30: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v29: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). */
-export const TEMPLATE_VERSION = 30
+/** v31: each device downloads only the art it shows (D261, engine/shownArt.ts). v30: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v29: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). */
+export const TEMPLATE_VERSION = 31
 
 /** D200: one of the template's own words in the owner's language, read from the payload's `labels` with the English as the default. */
 const L = (key: DeviceLabel) => `{{ labels.${key} | default: "${en.device.labels[key]}" }}`
@@ -518,8 +519,8 @@ const quadrant = oriented(
 )
 
 export const screenMarkup = {
-  markup: FRAME_STYLE + full,
-  markup_half_horizontal: halfHorizontal,
-  markup_half_vertical: halfVertical,
-  markup_quadrant: quadrant,
+  markup: shownArtOnly(FRAME_STYLE + full),
+  markup_half_horizontal: shownArtOnly(halfHorizontal),
+  markup_half_vertical: shownArtOnly(halfVertical),
+  markup_quadrant: shownArtOnly(quadrant),
 } as const

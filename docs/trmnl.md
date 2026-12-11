@@ -202,6 +202,8 @@ The TRMNL Frame (D259) is 2560x1440 at pixel ratio 1 and sized `md`, so `lg:` ne
 
 The Frame's scene art (D260): Desk Crawler and Idle Angler scene paths take a `-6a` suffix for a six-ink painting (`@trmnl-games/engine/art/sixInk`). The full view marks it `data-frame-art` and the other scene images `data-frame-hide`; `FRAME_STYLE` swaps them and scales images pixelated. Previews draw the pure inks; the panel prints them muted.
 
+Shown art only (D261): a browser fetches hidden images too, so in Desk Crawler and Idle Angler each image whose own classes pick a device carries `data-src`, and `shownArtOnly` (`@trmnl-games/engine/shownArt`) ends every view with a script that gives `src` back to the displayed ones while the page parses. Put device classes on the image itself, not only on a wrapper, or the image loads on every device; a script that reads `src` must read `data-src` too.
+
 Two original Warrior sprite states: idle and dead. Use versioned immutable PNG URLs on the app's static assets, high contrast and licensed original art. A static e-ink sprite is not an animated pet. No real-time animation required.
 
 ## Publication checklist
