@@ -49,12 +49,13 @@
  * User text arrives only through escaped merge_variables; scenes and QR codes
  * use existing integer-scaled artwork. No shared-template registration.
  */
+import { FRAME_STYLE } from '@trmnl-games/engine/frame'
 import { GLYPHS, glyphRows } from '../art/glyphs'
 import { hudMarkUri } from '../art/hud'
 import { DEVICE_WORDS, type DeviceWords } from '../i18n/device'
 
-/** v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
-export const TEMPLATE_VERSION = 71
+/** v72: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
+export const TEMPLATE_VERSION = 72
 
 /**
  * D169: one of the template's own words, from the payload's `labels` in the owner's language. The English default keeps
@@ -1435,7 +1436,7 @@ export const markupQuadrant = `${glyphAssigns([16])}${HUD_ASSIGNS}${KEEPSAKE_ASS
 `, quadrantPortrait, titleBar, titleBarNarrow)}${fitStories}`
 
 export const screenMarkup = {
-  markup: markupFull,
+  markup: FRAME_STYLE + markupFull,
   markup_half_horizontal: markupHalfHorizontal,
   markup_half_vertical: markupHalfVertical,
   markup_quadrant: markupQuadrant,

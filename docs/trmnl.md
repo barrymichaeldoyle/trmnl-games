@@ -198,6 +198,8 @@ Official progress examples permit a numeric inline width on the standard fill. T
 
 Use responsive framework utilities for the actual renderer's model/font scale/theme/orientation. Do not embed another framework stylesheet/runtime. Local preview versions are pinned; record the actual hosted framework separately. [Responsive](https://trmnl.com/framework/docs/3.4/responsive) [Project-local skill](../.agents/skills/trmnl/SKILL.md)
 
+The TRMNL Frame (D259) is 2560x1440 at pixel ratio 1 and sized `md`, so `lg:` never applies to it. Every game's full view starts with `FRAME_STYLE` from `@trmnl-games/engine/frame`, a `<style>` that lays the Frame's screen out at 1280x720 (720x1280 in portrait) and draws it at 2x: the OG arrangements, at a whole-number scale. This and the alias clamp style are the only `<style>` blocks; both leave framework classes alone. Mashup views stay at 1x, since their screen is shared. Preview with the `frame` device (`pnpm tsx tools/trmnl/preview.ts --inline-art`, then `pnpm sweep:trmnl … --filter frame`).
+
 Two original Warrior sprite states: idle and dead. Use versioned immutable PNG URLs on the app's static assets, high contrast and licensed original art. A static e-ink sprite is not an animated pet. No real-time animation required.
 
 ## Publication checklist

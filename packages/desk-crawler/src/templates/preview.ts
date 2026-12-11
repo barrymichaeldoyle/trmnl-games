@@ -12,6 +12,8 @@ export const PREVIEW_DEVICES = {
   x: { label: 'TRMNL X', width: 1872, height: 1404, classes: 'screen screen--v2 screen--lg screen--4bit screen--landscape' },
   /** The OG-sized four-ink panel; `screen--preview-colors` shows the muted inks the panel actually prints. */
   bwry: { label: 'TRMNL BWRY', width: 800, height: 480, classes: 'screen screen--og screen--md screen--color-4bwry screen--preview-colors screen--landscape' },
+  /** The 31.5-inch six-ink Spectra 6 panel: 2560x1440 CSS pixels at 1x, sized `md` like the OG, so `lg:` never applies. */
+  frame: { label: 'TRMNL Frame', width: 2560, height: 1440, classes: 'screen screen--frame screen--md screen--color-6a screen--preview-colors screen--landscape' },
 } as const
 export type PreviewDevice = keyof typeof PREVIEW_DEVICES
 

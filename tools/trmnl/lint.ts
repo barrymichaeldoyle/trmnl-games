@@ -1,5 +1,5 @@
 /**
- * Run the pinned official TRMNL linter against the authoritative TS templates: Desk Crawler's, Idle Angler's, then Paper Lives'.
+ * Run the pinned official TRMNL linter against the authoritative TS templates: Desk Crawler's, Idle Angler's, Paper Lives', Little Plot's and Pixel Wars'.
  * Then check that every static class in the templates exists in the pinned framework's CSS (or is one its JS
  * reads), since the official rules accept made-up classes like `mt--[1px]` or `-mt--2` that silently do nothing.
  */
@@ -9,6 +9,8 @@ import { join } from 'node:path'
 import { screenMarkup } from '@trmnl-games/desk-crawler/templates/screen'
 import { screenMarkup as idleAnglerMarkup } from '@trmnl-games/idle-angler/templates/screen'
 import { screenMarkup as paperLivesMarkup } from '@trmnl-games/paper-lives/templates/screen'
+import { screenMarkup as littlePlotMarkup } from '@trmnl-games/little-plot/templates/screen'
+import { screenMarkup as pixelWarsMarkup } from '@trmnl-games/pixel-wars/templates/screen'
 import { FRAMEWORK_VERSION } from '@trmnl-games/desk-crawler/templates/preview'
 import { bundle, bundleConfig as config, requireBundle, root } from './bundle'
 
@@ -92,6 +94,8 @@ const games: Array<[Markup, string]> = [
   [screenMarkup, 'Desk Crawler'],
   [idleAnglerMarkup, 'Idle Angler'],
   [paperLivesMarkup, 'Paper Lives'],
+  [littlePlotMarkup, 'Little Plot'],
+  [pixelWarsMarkup, 'Pixel Wars'],
 ]
 let failed = games.map(([markup, label]) => lintGame(markup, label)).some((status) => status !== 0)
 

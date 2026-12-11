@@ -36,6 +36,7 @@ const SIZES = {
   og: { markup: [800, 480], markup_half_horizontal: [800, 240], markup_half_vertical: [400, 480], markup_quadrant: [400, 240] },
   bwry: { markup: [800, 480], markup_half_horizontal: [800, 240], markup_half_vertical: [400, 480], markup_quadrant: [400, 240] },
   x: { markup: [1872, 1404], markup_half_horizontal: [1872, 702], markup_half_vertical: [936, 1404], markup_quadrant: [936, 702] },
+  frame: { markup: [2560, 1440], markup_half_horizontal: [2560, 720], markup_half_vertical: [1280, 1440], markup_quadrant: [1280, 720] },
 }
 
 const server = createServer(async (req, res) => {

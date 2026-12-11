@@ -10,6 +10,7 @@
     "./levels": "./src/levels.ts",
     "./forecast": "./src/forecast.ts",
     "./calendar": "./src/calendar.ts",
+    "./frame": "./src/frame.ts",
     "./art/*": "./src/art/*.ts"
   },
   "scripts": {

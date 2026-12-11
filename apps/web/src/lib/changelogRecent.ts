@@ -42,6 +42,22 @@ export interface ChangelogEntry {
 export const changeIn = (change: Change, locale: Locale): { title: string; body: string } => (locale === 'en' ? change : change[locale])
 export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
   {
+    date: '2026-12-11',
+    changes: [
+      {
+        title: 'Both games fill the TRMNL Frame',
+        body: 'On the 31.5-inch TRMNL Frame, Desk Crawler and Idle Angler were drawn at the small screen’s sizes: tiny text and an empty lower half. They now fill the Frame at twice the size, with the pixel art still sharp, and show more of the log. Half and quarter views in a mashup are unchanged.',
+        fr: { title: 'Les deux jeux remplissent le TRMNL Frame', body: 'Sur le TRMNL Frame de 31,5 pouces, Desk Crawler et Idle Angler s’affichaient aux tailles du petit écran : un texte minuscule et une moitié basse vide. Ils remplissent maintenant le Frame à taille double, avec un pixel art toujours net, et montrent davantage du journal. Les vues moitié et quart d’une mosaïque ne changent pas.' },
+        de: { title: 'Beide Spiele füllen den TRMNL Frame', body: 'Auf dem 31,5-Zoll-TRMNL Frame wurden Desk Crawler und Idle Angler in den Größen des kleinen Bildschirms gezeichnet: winziger Text und eine leere untere Hälfte. Jetzt füllen sie den Frame in doppelter Größe, die Pixelgrafik bleibt scharf, und es passt mehr vom Protokoll darauf. Halbe und Viertelansichten in einem Mashup bleiben unverändert.' },
+        es: { title: 'Los dos juegos llenan el TRMNL Frame', body: 'En el TRMNL Frame de 31,5 pulgadas, Desk Crawler e Idle Angler se dibujaban a los tamaños de la pantalla pequeña: texto diminuto y la mitad inferior vacía. Ahora llenan el Frame al doble de tamaño, con el pixel art igual de nítido, y muestran más del registro. Las vistas de mitad y cuarto en un mosaico no cambian.' },
+        it: { title: 'Entrambi i giochi riempiono il TRMNL Frame', body: 'Sul TRMNL Frame da 31,5 pollici, Desk Crawler e Idle Angler venivano disegnati alle dimensioni dello schermo piccolo: testo minuscolo e la metà inferiore vuota. Ora riempiono il Frame a dimensione doppia, con la pixel art sempre nitida, e mostrano più del diario. Le viste a metà e a quarto in un mosaico non cambiano.' },
+        pt: { title: 'Os dois jogos preenchem o TRMNL Frame', body: 'No TRMNL Frame de 31,5 polegadas, o Desk Crawler e o Idle Angler eram desenhados nos tamanhos do ecrã pequeno: texto minúsculo e a metade de baixo vazia. Agora preenchem o Frame ao dobro do tamanho, com a pixel art nítida, e mostram mais do registo. As vistas de metade e quarto num mosaico não mudam.' },
+        pl: { title: 'Obie gry wypełniają TRMNL Frame', body: 'Na 31,5-calowym TRMNL Frame Desk Crawler i Idle Angler były rysowane w rozmiarach małego ekranu: maleńki tekst i pusta dolna połowa. Teraz wypełniają Frame w podwójnym rozmiarze, pikselowa grafika pozostaje ostra, a dziennik mieści więcej wpisów. Widoki połówkowe i ćwiartkowe w mozaice się nie zmieniają.' },
+        nl: { title: 'Beide spellen vullen de TRMNL Frame', body: 'Op de 31,5-inch TRMNL Frame werden Desk Crawler en Idle Angler getekend op de maten van het kleine scherm: piepkleine tekst en een lege onderste helft. Nu vullen ze de Frame op dubbele grootte, met scherpe pixelart, en tonen ze meer van het logboek. Halve en kwart weergaven in een mashup blijven gelijk.' },
+      },
+    ],
+  },
+  {
     date: '2026-12-04',
     changes: [
       {

@@ -12,9 +12,11 @@
  * The stories are fitted by measurement (`fitStories`, as Idle Angler's template v17), so a device scale never cuts a
  * story in half, and the lesser counters step aside where a large scale leaves no room for one.
  */
+import { FRAME_STYLE } from '@trmnl-games/engine/frame'
 import { markUri, STORY_GLYPHS, type LpMark } from '../art/marks'
 
-export const TEMPLATE_VERSION = 1
+/** v2: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). */
+export const TEMPLATE_VERSION = 2
 
 const svgDataUri = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`
 
@@ -287,7 +289,7 @@ const quadrant = oriented(
 )
 
 export const screenMarkup = {
-  markup: full,
+  markup: FRAME_STYLE + full,
   markup_half_horizontal: halfHorizontal,
   markup_half_vertical: halfVertical,
   markup_quadrant: quadrant,

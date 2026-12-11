@@ -1,3 +1,4 @@
+import { FRAME_STYLE } from '@trmnl-games/engine/frame'
 import { markUri, STORY_GLYPHS, SWATCHES, type PwMark } from '../art/marks'
 import { PATTERNS } from '../art/render'
 
@@ -13,7 +14,8 @@ import { PATTERNS } from '../art/render'
  * inverted behind its mark (a fallen desk, no side yet, the bell, a service note); the map; the map's lines; the
  * desk's own stories fitted by measurement (Idle Angler's template v17 pass); the seven-day Top 5; the companion code.
  */
-export const TEMPLATE_VERSION = 1
+/** v2: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts); the full landscape's Top 5 column gets a width, so its rows are no longer cut where there is room for it. */
+export const TEMPLATE_VERSION = 2
 
 const svgDataUri = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`
 
@@ -121,8 +123,8 @@ const fitStories = `<script>
 })();
 </script>`
 
-const board = (rows: number) =>
-  `{% if board %}<div class="no-shrink flex flex--col gap--xsmall w--full" data-board="true" data-give-way="-1">` +
+const board = (rows: number, width = 'w--full') =>
+  `{% if board %}<div class="no-shrink flex flex--col gap--xsmall ${width}" data-board="true" data-give-way="-1">` +
   `<div class="flex flex--row flex--center-y gap--[3px] w--full"><img class="${ICON}" src="{{ m_trophy }}" alt=""><span class="${LABEL} grow w--min-0" data-clamp="1">{{ board.label | escape }}</span></div>` +
   `<span class="${LABEL} w--full" data-clamp="1">{{ board.own_label | escape }}</span>` +
   `{% for row in board.rows limit:${rows} %}<div class="${LABEL} flex flex--row flex--between flex--center-y gap--small w--full{% if row.own %} label--inverted{% endif %}" data-rank-row="{{ row.rank }}"><span class="grow w--min-0" data-clamp="1">{{ row.rank }}. {{ row.name | escape }}</span><span class="no-shrink">L{{ row.level }}</span></div>{% endfor %}</div>{% endif %}`
@@ -175,7 +177,7 @@ const full = oriented(
     ${mapImage('full')}
     <div class="flex flex--row flex--top gap--medium flex-auto h--min-0 w--full">
       <div class="grow w--min-0 flex flex--col flex--left gap--small h--full">${lines(3)}${stories(12)}</div>
-      <div class="no-shrink flex flex--col flex--left gap--small" style="">${board(5)}</div>
+      <div class="no-shrink flex flex--col flex--left gap--small">${board(5, 'w--48')}</div>
     </div>`, welcome({ arrange: 'row', qrOg: 3, qrX: 4 })),
   ready(`${header(2, 3)}
     ${attention(2)}
@@ -254,7 +256,7 @@ const quadrant = oriented(
 )
 
 export const screenMarkup = {
-  markup: full,
+  markup: FRAME_STYLE + full,
   markup_half_horizontal: halfHorizontal,
   markup_half_vertical: halfVertical,
   markup_quadrant: quadrant,

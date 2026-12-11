@@ -29,9 +29,11 @@
  * ("Age 9 · this year", then "Age 8"), in place of the age before every line, and each line ends with what it changed:
  * a stat's mark with `+` or `-` (doubled for five points or more) and money as an amount (`lines[].marks`, `money`).
  */
+import { FRAME_STYLE } from '@trmnl-games/engine/frame'
 import { markUri, STORY_GLYPHS, type PlMark } from '../art/marks'
 
-export const TEMPLATE_VERSION = 8
+/** v9: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). */
+export const TEMPLATE_VERSION = 9
 
 const svgDataUri = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`
 
@@ -341,7 +343,7 @@ const quadrant = oriented(
 )
 
 export const screenMarkup = {
-  markup: full,
+  markup: FRAME_STYLE + full,
   markup_half_horizontal: halfHorizontal,
   markup_half_vertical: halfVertical,
   markup_quadrant: quadrant,
