@@ -200,6 +200,8 @@ Use responsive framework utilities for the actual renderer's model/font scale/th
 
 The TRMNL Frame (D259) is 2560x1440 at pixel ratio 1 and sized `md`, so `lg:` never applies to it. Every game's full view starts with `FRAME_STYLE` from `@trmnl-games/engine/frame`, a `<style>` that lays the Frame's screen out at 1280x720 (720x1280 in portrait) and draws it at 2x: the OG arrangements, at a whole-number scale. This and the alias clamp style are the only `<style>` blocks; both leave framework classes alone. Mashup views stay at 1x, since their screen is shared. Preview with the `frame` device (`pnpm tsx tools/trmnl/preview.ts --inline-art`, then `pnpm sweep:trmnl … --filter frame`).
 
+The Frame's scene art (D260): Desk Crawler and Idle Angler scene paths take a `-6a` suffix for a six-ink painting (`@trmnl-games/engine/art/sixInk`). The full view marks it `data-frame-art` and the other scene images `data-frame-hide`; `FRAME_STYLE` swaps them and scales images pixelated. Previews draw the pure inks; the panel prints them muted.
+
 Two original Warrior sprite states: idle and dead. Use versioned immutable PNG URLs on the app's static assets, high contrast and licensed original art. A static e-ink sprite is not an animated pet. No real-time animation required.
 
 ## Publication checklist

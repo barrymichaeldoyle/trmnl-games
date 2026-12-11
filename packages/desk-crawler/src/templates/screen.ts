@@ -49,13 +49,13 @@
  * User text arrives only through escaped merge_variables; scenes and QR codes
  * use existing integer-scaled artwork. No shared-template registration.
  */
-import { FRAME_STYLE } from '@trmnl-games/engine/frame'
+import { FRAME_HIDE, frameArt, FRAME_STYLE } from '@trmnl-games/engine/frame'
 import { GLYPHS, glyphRows } from '../art/glyphs'
 import { hudMarkUri } from '../art/hud'
 import { DEVICE_WORDS, type DeviceWords } from '../i18n/device'
 
-/** v72: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
-export const TEMPLATE_VERSION = 72
+/** v73: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v72: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). v70: punctuation after a bold name stays on its line; the X's clamped name rows clamp the name, never the level. */
+export const TEMPLATE_VERSION = 73
 
 /**
  * D169: one of the template's own words, from the payload's `labels` in the owner's language. The English default keeps
@@ -143,17 +143,18 @@ const ink = (property: 'text' | 'bg', colour: 'red' | 'yellow', fallback = 'blac
 /**
  * A scene image below the X's breakpoint: the 1-bit art on every grayscale tier, and on ink panels its four-ink twin
  * (the same path with `-bwry`, D94), where the hero's cardigan and the monsters print in red and yellow and the paper
- * shows through. The wrapper carries the breakpoint so the bit-depth classes never meet `lg:` ones on one element, and
+ * shows through. In the full view, `frame` names the image the TRMNL Frame paints in six inks instead (`-6a`, D260):
+ * the 5x scene in landscape, where the Frame's 1260-wide view has room for it beside the board. The wrapper carries the breakpoint so the bit-depth classes never meet `lg:` ones on one element, and
  * lays the image out as a flex item that may shrink, so a narrow column fits it to its width as before the wrapper.
  */
 const grayOnly = 'hidden 1bit:block 2bit:block 4bit:block'
-const sceneImage = (field: SceneField, classes = 'lg:hidden') =>
-  `<div class="${classes} flex w--min-0"><img class="image ${grayOnly}" src="{{ ${field} }}" alt=""><img class="image ${inkOnly}" src="{{ ${field} | replace: ".png", "-bwry.png" }}" alt=""></div>`
+const sceneImage = (field: SceneField, classes = 'lg:hidden', frame?: SceneField) =>
+  `<div class="${classes} flex w--min-0"><img class="image ${grayOnly}"${frame ? FRAME_HIDE : ''} src="{{ ${field} }}" alt=""><img class="image ${inkOnly}"${frame ? FRAME_HIDE : ''} src="{{ ${field} | replace: ".png", "-bwry.png" }}" alt="">${frame ? frameArt(`{{ ${frame} | replace: ".png", "-6a.png" }}`) : ''}</div>`
 /** Base scene everywhere, swapped for an integer-scaled larger image on screen--lg (TRMNL X). */
-const scene = (field: SceneField, large = field === 'scene_url' ? 'scene_url_large' : 'scene_url_medium', hideXWhenBag = false) => {
+const scene = (field: SceneField, large = field === 'scene_url' ? 'scene_url_large' : 'scene_url_medium', hideXWhenBag = false, frame?: SceneField) => {
   const xArt = hideXWhenBag ? `{% if qr_base == "" %}<img class="image hidden lg:block" src="{{ ${large} }}" alt="">{% endif %}` : `<img class="image hidden lg:block" src="{{ ${large} }}" alt="">`
   return `
-  {% if ${field} != "" %}<div class="flex flex--row flex--center-x stretch-x" data-scene-art="true">${sceneImage(field)}${xArt}</div>{% endif %}`
+  {% if ${field} != "" %}<div class="flex flex--row flex--center-x stretch-x" data-scene-art="true">${sceneImage(field, 'lg:hidden', frame)}${xArt}</div>{% endif %}`
 }
 
 /** The rune rule across the full width of its column. */
@@ -1323,7 +1324,7 @@ const fullPortrait = `
   ${homeQr}
   </div>
   <div class="no-shrink flex flex--col gap--small stretch-x">
-    <div class="relative stretch-x lg:pt--2" data-scene-row="true">${scene('scene_url_medium', 'scene_url', true)}</div>
+    <div class="relative stretch-x lg:pt--2" data-scene-row="true">${scene('scene_url_medium', 'scene_url', true, 'scene_url_medium')}</div>
     ${divider}
   </div>
   {% if qr_base != "" %}${bagFullPanel(true)}
@@ -1367,7 +1368,7 @@ export const markupFull = `${glyphAssigns([16, 24])}{% assign glyph16_todoOpen =
   </div>
   <div class="no-shrink flex flex--col gap--small stretch-x">
     <div class="flex flex--row flex--top lg:flex--center-x gap--medium stretch-x" data-scene-row="true">
-      {% if scene_url != "" %}<div class="no-shrink" data-scene-art="true">${sceneImage('scene_url_medium')}{% if qr_base == "" %}<img class="image hidden lg:block" src="{{ scene_url_large }}" alt="">{% endif %}</div>{% endif %}
+      {% if scene_url != "" %}<div class="no-shrink" data-scene-art="true">${sceneImage('scene_url_medium', 'lg:hidden', 'scene_url')}{% if qr_base == "" %}<img class="image hidden lg:block" src="{{ scene_url_large }}" alt="">{% endif %}</div>{% endif %}
       ${ogBoard}
     </div>
     <div class="grid stretch-x gap--none" data-rune-rule="true">

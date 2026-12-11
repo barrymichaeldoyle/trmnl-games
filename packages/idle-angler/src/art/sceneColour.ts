@@ -240,6 +240,6 @@ export function paintedSceneUri(key: SceneKey, width = STAGE_WIDTH): string {
 export function sceneKeyFromUrl(url: string): SceneKey | null {
   const parsed = parseScenePath(url.replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, ''))
   if (!parsed) return null
-  const { scale: _scale, width: _width, ...key } = parsed
+  const { scale: _scale, width: _width, sixInk: _sixInk, ...key } = parsed
   return key
 }

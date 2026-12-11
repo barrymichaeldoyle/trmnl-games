@@ -65,13 +65,13 @@
  * the German "Fliege 482 917" at `screen--scale-xxlarge` no longer runs past the portrait half's and quadrant's edge;
  * the title bar drops the word where the framework would otherwise cut the code's last digits.
  */
-import { FRAME_STYLE } from '@trmnl-games/engine/frame'
+import { FRAME_HIDE, frameArt, FRAME_STYLE } from '@trmnl-games/engine/frame'
 import { markUri, STORY_GLYPHS, type IaMark } from '../art/marks'
 import { en } from '../i18n/en'
 import type { DeviceLabel } from '../i18n/types'
 
-/** v29: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). */
-export const TEMPLATE_VERSION = 29
+/** v30: the TRMNL Frame shows its scene in six inks (D260): a `-6a` twin painted from the companion's colours, pixelated at 2x. v29: the TRMNL Frame lays the full view out at 1280x720 and draws it at 2x (D259, engine/frame.ts). */
+export const TEMPLATE_VERSION = 30
 
 /** D200: one of the template's own words in the owner's language, read from the payload's `labels` with the English as the default. */
 const L = (key: DeviceLabel) => `{{ labels.${key} | default: "${en.device.labels[key]}" }}`
@@ -178,8 +178,16 @@ const oriented = (classes: string, landscape: string, portrait: string, narrow =
  * the OG's full view is 780 wide inside its padding, its side view 365, its portrait half 440 and its portrait side
  * 205; the X's full view is 1836 and its side 873 (`tools/trmnl` measures these in the framework previews).
  */
-const scene = (og: readonly [width: number, scale: number], x: readonly [width: number, scale: number], classes = 'stretch-x') =>
-  `{% if scene_base != "" %}<div class="${classes} no-shrink flex flex--row flex--center-x" data-give-way="7"><img class="image lg:hidden" src="{{ scene_base }}/${og[0]}/${og[1]}.png" alt=""><img class="image hidden lg:block" src="{{ scene_base }}/${x[0]}/${x[1]}.png" alt=""></div>{% endif %}`
+const scene = (og: readonly [width: number, scale: number], x: readonly [width: number, scale: number], classes = 'stretch-x', frame?: readonly [width: number, scale: number]) =>
+  `{% if scene_base != "" %}<div class="${classes} no-shrink flex flex--row flex--center-x" data-give-way="7"><img class="image lg:hidden"${frame ? FRAME_HIDE : ''} src="{{ scene_base }}/${og[0]}/${og[1]}.png" alt=""><img class="image hidden lg:block" src="{{ scene_base }}/${x[0]}/${x[1]}.png" alt="">${frame ? frameArt(`{{ scene_base }}/${frame[0]}/${frame[1]}-6a.png`) : ''}</div>{% endif %}`
+
+/**
+ * D260: the full view's scenes on the TRMNL Frame, in its six inks, sized like the OG's to the Frame's 2x layout: its
+ * landscape view is 1260 wide and its portrait 700, so the scene beside the board takes the OG's three quarters.
+ */
+const FRAME_BESIDE_BOARD = [186, 5] as const
+const FRAME_WIDE = [252, 5] as const
+const FRAME_PORTRAIT = [140, 5] as const
 
 /**
  * D180: while this week's fly waits and the code is not sending a full cooler to the companion, the standing code opens
@@ -411,21 +419,21 @@ const header = (qrOg: number, qrX: number, beside = false) => `
 const full = oriented(
   'layout layout--col layout--top layout--stretch-x gap--small lg:gap--large',
   ready(`${header(2, 3, true)}
-    <div class="lg:hidden no-shrink stretch-x">{% if board %}<div class="flex flex--row flex--top gap--medium stretch-x">${scene([144, 4], [144, 4], '')}<div class="grow w--min-0">${board(5, true, false)}</div></div>{% else %}${scene([156, 5], [156, 5])}{% endif %}</div>
+    <div class="lg:hidden no-shrink stretch-x">{% if board %}<div class="flex flex--row flex--top gap--medium stretch-x">${scene([144, 4], [144, 4], '', FRAME_BESIDE_BOARD)}<div class="grow w--min-0">${board(5, true, false)}</div></div>{% else %}${scene([156, 5], [156, 5], 'stretch-x', FRAME_WIDE)}{% endif %}</div>
     <div class="lg:hidden flex flex--col flex--left flex--top gap--small flex-auto h--min-0 w--full">${attention(1)}${badge(1, 1, false)}${goal()}${stories(16, 1, 'label lg:title--small')}</div>
     <div class="hidden lg:flex flex--col flex--left flex--top gap--medium flex-auto h--min-0 w--full">${scene([170, 6], [170, 6])}${attention(1)}{% assign board_rows = board.rows | size %}{% if board_rows >= 6 %}${badge(1, 1, false)}{% endif %}
       <div class="flex flex--row flex--stretch gap--large flex-auto h--min-0 w--full"><div class="grow w--min-0 flex flex--col flex--left gap--small">${goal()}${stories(16, 2)}</div><div class="no-shrink flex flex--col flex--left flex--top gap--medium">${board(6)}{% if attention == nil and board_rows < 6 %}{% if badge %}${badge(2, 2, true)}{% else %}${catchPanel(4, 5)}{% endif %}{% endif %}</div></div>
     </div>
-    ${recap()}`, welcome({ art: scene([156, 5], [170, 6]), arrange: 'row', qrOg: 3, qrX: 4 })),
+    ${recap()}`, welcome({ art: scene([156, 5], [170, 6], 'stretch-x', FRAME_WIDE), arrange: 'row', qrOg: 3, qrX: 4 })),
   ready(`${header(2, 3)}
-    ${scene([153, 3], [152, 5])}
+    ${scene([153, 3], [152, 5], 'stretch-x', FRAME_PORTRAIT)}
     ${attention(3)}
     ${badge(2, 3, true)}
     ${goal()}
     ${stories(16, 2, 'label')}
     ${catchPanel(3, 8)}
     ${board(6, true)}
-    ${recap()}`, welcome({ art: scene([153, 3], [152, 5]), arrange: 'col', qrOg: 3, qrX: 5 })),
+    ${recap()}`, welcome({ art: scene([153, 3], [152, 5], 'stretch-x', FRAME_PORTRAIT), arrange: 'col', qrOg: 3, qrX: 5 })),
 )
 
 /**

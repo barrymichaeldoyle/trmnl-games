@@ -1,4 +1,7 @@
 import { encodePng1Bit } from '@trmnl-games/engine/art/png'
+import { sixInkPng } from '@trmnl-games/engine/art/sixInk'
+import { frameBands } from './frameBands'
+import { paintedScene } from './sceneColour'
 import { qrInk } from '@trmnl-games/engine/art/qr'
 import type { Season, TimeBand, WaterId, Weather } from '../sim/types'
 import { anglerPoses, type AnglerPose } from './angler'
@@ -59,8 +62,9 @@ export const badgeBase = (family: string, frame: BadgeFrame) => `/art/ia/badge/v
 /** The scene image path for a key: `sceneBase(key)` then the stage width and the whole-number scale. */
 export const scenePath = (key: SceneKey, width: number, scale: number) => `${sceneBase(key)}/${width}/${scale}.png`
 
-export function parseScenePath(path: string): (SceneKey & { width: number; scale: number }) | null {
-  const v4 = /^\/art\/ia\/scene\/v4\/([a-z_]+)\/([a-z]+)\/([a-z]+)\/([a-z]+)\/([a-z]+)\/([a-z_]+)\/([a-z_]+)\/(\d{3})\/(\d+)\.png$/.exec(path)
+/** A scene path; v4 may end `-6a` for the TRMNL Frame's six-ink painting (D260). */
+export function parseScenePath(path: string): (SceneKey & { width: number; scale: number; sixInk: boolean }) | null {
+  const v4 = /^\/art\/ia\/scene\/v4\/([a-z_]+)\/([a-z]+)\/([a-z]+)\/([a-z]+)\/([a-z]+)\/([a-z_]+)\/([a-z_]+)\/(\d{3})\/(\d+)(-6a)?\.png$/.exec(path)
   const v3 = v4 ? null : /^\/art\/ia\/scene\/v3\/([a-z_]+)\/([a-z]+)\/([a-z]+)\/([a-z]+)\/([a-z_]+)\/([a-z_]+)\/(\d{3})\/(\d+)\.png$/.exec(path)
   if (!v4 && !v3) return null
   const [, water, band, weather, seasonText, pose, fish, fly, widthText, scaleText] = v4 ?? [v3![0], v3![1], v3![2], v3![3], 'noseason', v3![4], v3![5], v3![6], v3![7], v3![8]]
@@ -73,7 +77,7 @@ export function parseScenePath(path: string): (SceneKey & { width: number; scale
   if (!WATERS.has(water as WaterId) || !BANDS.has(band as TimeBand) || !WEATHERS.has(weather as Weather) || !(pose! in anglerPoses) || !SCENE_SCALES.has(scale)) return null
   if (fish !== 'none' && !(fish! in FISH_TRAITS)) return null
   if ((pose === 'holding') !== (fish !== 'none') && fish !== 'none') return null
-  return { water: water as WaterId, band: band as TimeBand, weather: weather as Weather, season, pose: pose as AnglerPose, fish: fish === 'none' ? null : fish!, fly: fly === 'nofly' ? null : fly!, width, scale }
+  return { water: water as WaterId, band: band as TimeBand, weather: weather as Weather, season, pose: pose as AnglerPose, fish: fish === 'none' ? null : fish!, fly: fly === 'nofly' ? null : fly!, width, scale, sixInk: v4?.[10] !== undefined }
 }
 
 export function renderIdleAnglerArt(path: string, origin: string): { png: Uint8Array; immutable: boolean } | null {
@@ -111,6 +115,11 @@ export function renderIdleAnglerArt(path: string, origin: string): { png: Uint8A
   }
   const parsed = parseScenePath(path)
   if (!parsed) return null
+  if (parsed.sixInk) {
+    // D260: the Frame prints the companion's painted scene in its six inks, over its own drawn sky and water.
+    const bands = frameBands(parsed)
+    return { png: sixInkPng(paintedScene(parsed, parsed.width), parsed.scale, (_x, y) => bands[y]!), immutable: true }
+  }
   const { width, height, ink } = composeScene(parsed, new Canvas(parsed.width, STAGE_HEIGHT)).scaled(parsed.scale)
   return { png: encodePng1Bit(width, height, ink), immutable: true }
 }

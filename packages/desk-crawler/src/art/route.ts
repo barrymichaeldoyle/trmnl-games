@@ -6,7 +6,8 @@ import { composeScene, FULL_SCALE, LARGE_SCALE, MEDIUM_SCALE, SCENE_VERSION, sce
 import { Canvas } from './canvas'
 import { BADGE_VERSION, badgeCanvas, hasBadge, type BadgeFrame } from './badges'
 import { isOccasionArt, type OccasionArt } from './occasions'
-import { BWRY_PALETTE, bwryInk, BwryInk, sceneColours } from './sceneColour'
+import { BWRY_PALETTE, bwryInk, BwryInk, paintedScene, sceneColours } from './sceneColour'
+import { sixInkPng } from '@trmnl-games/engine/art/sixInk'
 import type { SceneTime } from './sceneTime'
 
 const BIOMES = new Set<BiomeArt>(['office_cubicles', 'server_room', 'cafeteria_depths', 'archive', 'parking_garage', 'boiler_room', 'vault', 'sub_basement'])
@@ -14,16 +15,17 @@ const SCALES = new Set([FULL_SCALE, SMALL_SCALE, LARGE_SCALE, MEDIUM_SCALE])
 
 /**
  * Strict v5 paths with an occasion segment (D139), frozen v4 day/night paths and frozen v3 night paths, for cached
- * screens and rolling releases. A `-bwry` scale suffix (v4 on) asks for the four-ink image (D94).
+ * screens and rolling releases. A `-bwry` scale suffix (v4 on) asks for the four-ink image (D94), `-6a` (v5) for the
+ * TRMNL Frame's six-ink painting (D260).
  */
-export function parseScenePath(path: string): { biome: BiomeArt; pose: HeroPose; subject: Subject; scale: number; time: SceneTime; bwry: boolean; occasion?: OccasionArt } | null {
-  const match = /^\/art\/scene\/v(\d+)\/([a-z_]+)\/(?:(day|night)\/)?(?:([a-z0-9_]+)\/(?=[a-z_]+\/[a-z_-]+\/\d))?([a-z_]+)\/([a-z_-]+)\/(\d)(-bwry)?\.png$/.exec(path)
+export function parseScenePath(path: string): { biome: BiomeArt; pose: HeroPose; subject: Subject; scale: number; time: SceneTime; bwry: boolean; sixInk: boolean; occasion?: OccasionArt } | null {
+  const match = /^\/art\/scene\/v(\d+)\/([a-z_]+)\/(?:(day|night)\/)?(?:([a-z0-9_]+)\/(?=[a-z_]+\/[a-z_-]+\/\d))?([a-z_]+)\/([a-z_-]+)\/(\d)(-bwry|-6a)?\.png$/.exec(path)
   if (!match) return null
-  const [, versionText, biome, timeText, occasionText, pose, segment, scaleText, bwrySuffix] = match
+  const [, versionText, biome, timeText, occasionText, pose, segment, scaleText, inkSuffix] = match
   if (!biome || !pose || !segment || !scaleText) return null
   const version = Number(versionText)
-  const valid = (version === SCENE_VERSION && timeText && occasionText) || (version === 4 && timeText && !occasionText) || (version === 3 && !timeText && !occasionText && !bwrySuffix)
-  if (!valid) return null
+  const valid = (version === SCENE_VERSION && timeText && occasionText) || (version === 4 && timeText && !occasionText) || (version === 3 && !timeText && !occasionText && !inkSuffix)
+  if (!valid || (inkSuffix === '-6a' && version !== SCENE_VERSION)) return null
   if (occasionText !== undefined && occasionText !== 'plain' && !isOccasionArt(occasionText)) return null
   const scale = Number(scaleText)
   if (!BIOMES.has(biome as BiomeArt) || !(pose in heroPoses) || !SCALES.has(scale)) return null
@@ -47,7 +49,7 @@ export function parseScenePath(path: string): { biome: BiomeArt; pose: HeroPose;
     subject = { kind: 'prop', id: id as PropId }
   } else return null
   const occasion = occasionText !== undefined && occasionText !== 'plain' ? (occasionText as OccasionArt) : undefined
-  return { biome: biome as BiomeArt, pose: pose as HeroPose, subject, scale, time: (timeText ?? 'night') as SceneTime, bwry: bwrySuffix !== undefined, ...(occasion === undefined ? {} : { occasion }) }
+  return { biome: biome as BiomeArt, pose: pose as HeroPose, subject, scale, time: (timeText ?? 'night') as SceneTime, bwry: inkSuffix === '-bwry', sixInk: inkSuffix === '-6a', ...(occasion === undefined ? {} : { occasion }) }
 }
 
 /** P49: an achievement badge, `/art/badge/v1/<family>/<frame>/<scale>.png`, frame 0 locked to 5; families and scales allowlisted. */
@@ -67,6 +69,8 @@ export function renderBadgePng(path: string): Uint8Array | null {
 export function renderScenePng(path: string): Uint8Array | null {
   const parsed = parseScenePath(path)
   if (!parsed) return null
+  // D260: the Frame prints the companion's painted scene (D96) in its six inks, on paper where the stage is clear.
+  if (parsed.sixInk) return sixInkPng(paintedScene(parsed.biome, parsed.pose, parsed.subject, parsed.time, parsed.occasion), parsed.scale)
   const { width, height, ink } = composeScene(parsed.biome, parsed.pose, parsed.subject, parsed.time, new Canvas(STAGE_WIDTH, STAGE_HEIGHT), parsed.occasion).scaled(parsed.scale)
   if (!parsed.bwry) return encodePng1Bit(width, height, ink)
   // Ink stays ink; paper inside a sprite takes the companion's fill reduced to the panel's inks, and the rest is clear.
