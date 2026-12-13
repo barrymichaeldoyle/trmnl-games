@@ -147,6 +147,14 @@ describe('Idle Angler, the full game (D162, F2)', () => {
     expect(await t.run(async (ctx) => await ctx.db.get(roach!))).toBeNull()
   })
 
+  it('offers Use as bait only while the deadbait bucket has room for the fish', async () => {
+    const id = await seedAngler(t, { logbook: logbookOf(TEN), bait: { deadbait: 21 } }, 'Pat')
+    const [roach] = await addFish(id, [['roach', 120, 10]])
+    expect((await as('Pat').query(api.idleAngler.anglers.dock, {})).full.catchActions[roach!].bait).toBe(true)
+    await t.run(async (ctx) => await ctx.db.patch(id, { bait: { deadbait: 22 } }))
+    expect((await as('Pat').query(api.idleAngler.anglers.dock, {})).full.catchActions[roach!].bait).toBe(false)
+  })
+
   it('mounts a big fish on a peg, shows it on the wall, and takes it down', async () => {
     const id = await seedAngler(t, { logbook: logbookOf(MILLPOND_EIGHT), gold: 500 }, 'Pat')
     const [tench, small] = await addFish(id, [['tench', 2000, 58], ['tench', 600, 40]])

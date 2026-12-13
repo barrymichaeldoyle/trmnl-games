@@ -40,6 +40,23 @@ export interface ChangelogEntry {
 export const changeIn = (change: Change, locale: Locale): { title: string; body: string } => (locale === 'en' ? change : change[locale])
 export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
   {
+    date: '2026-12-13',
+    changes: [
+      {
+        game: 'idle-angler',
+        title: 'No Use as bait with a full deadbait box',
+        body: 'The cooler only offers Use as bait while your deadbait box has room for the fish. Fish a few casts with deadbait and the button comes back.',
+        fr: { title: 'Plus de « Utiliser comme appât » avec une boîte pleine', body: 'La glacière ne propose « Utiliser comme appât » que si votre boîte à poisson mort a de la place pour le poisson. Pêchez quelques lancers au poisson mort et le bouton revient.' },
+        de: { title: 'Kein „Als Köder nutzen“ bei voller Köderfischbox', body: 'Die Kühlbox bietet „Als Köder nutzen“ nur an, solange deine Köderfischbox Platz für den Fisch hat. Fisch ein paar Würfe mit Köderfisch, und der Knopf ist wieder da.' },
+        es: { title: 'Sin «Usar como cebo» con la caja llena', body: 'La nevera solo ofrece «Usar como cebo» mientras tu caja de pez muerto tenga sitio para el pez. Pesca unos lances con pez muerto y el botón vuelve.' },
+        it: { title: 'Niente «Usa come esca» con la scatola piena', body: 'La ghiacciaia offre «Usa come esca» solo finché la scatola del pesce morto ha posto per il pesce. Fai qualche lancio col pesce morto e il pulsante torna.' },
+        pt: { title: 'Sem «Usar como isca» com a caixa cheia', body: 'A geleira só oferece «Usar como isca» enquanto a sua caixa de peixe morto tiver espaço para o peixe. Faça alguns lançamentos com peixe morto e o botão volta.' },
+        pl: { title: 'Bez „Użyj jako przynęty” przy pełnym pudełku', body: 'Lodówka proponuje „Użyj jako przynęty” tylko wtedy, gdy w pudełku na martwe rybki jest miejsce na rybę. Zarzuć kilka razy na martwą rybkę, a przycisk wróci.' },
+        nl: { title: 'Geen „Als aas gebruiken” met een volle aasvisbak', body: 'De koelbox biedt „Als aas gebruiken” alleen aan zolang je aasvisbak ruimte heeft voor de vis. Vis een paar worpen met aasvis en de knop komt terug.' },
+      },
+    ],
+  },
+  {
     date: '2026-12-11',
     changes: [
       {

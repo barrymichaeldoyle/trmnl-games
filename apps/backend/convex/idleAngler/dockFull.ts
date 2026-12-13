@@ -1,5 +1,5 @@
 import { catchMatches, currentGoal, describeOrder, goalLine, goalProgress, orderDay, orderReward, runsAt, SEASON_NAME, seasonAt, seasonEndsAt, speciesLogged, teachingHint, unlocked, type CatchRecord, type IdleAnglerCatalog, type Order } from '@trmnl-games/idle-angler/sim'
-import { canFish, mountCost, nextPegs, pegsOf } from '@trmnl-games/idle-angler/sim/shop'
+import { baitCapOf, canFish, mountCost, nextPegs, pegsOf } from '@trmnl-games/idle-angler/sim/shop'
 import type { Doc } from '../_generated/dataModel'
 import { toAnglerState } from './adapter'
 
@@ -38,6 +38,7 @@ export function fullDock(content: IdleAnglerCatalog, angler: Doc<'anglers'>, cat
       .sort((a, b) => a.value - b.value)
       .slice(0, order.count)
   const features = Object.fromEntries((Object.keys(FEATURE_NAMES) as Array<keyof typeof FEATURE_NAMES>).map((f) => [f, unlocked(content, state, f)]))
+  const baitRoom = features.deadbait === true && content.deadbait !== undefined && (angler.bait.deadbait ?? 0) + content.deadbait.unitsPerFish <= baitCapOf(content, 'deadbait')
   // D245: the heaviest mounted fish of each species, so the cooler says whether a trophy-sized fish beats the wall's.
   const wallBest = new Map<string, number>()
   for (const t of mounted) if (t.speciesId !== undefined && t.grams !== undefined) wallBest.set(t.speciesId, Math.max(t.grams, wallBest.get(t.speciesId) ?? 0))
@@ -93,10 +94,11 @@ export function fullDock(content: IdleAnglerCatalog, angler: Doc<'anglers'>, cat
     trophies: content.trophies ? { minPercent: content.trophies.minPercent, fee: content.trophies.fee } : null,
     deadbait: angler.bait.deadbait ?? 0,
     catchActions: Object.fromEntries(
+      // Use as bait shows only while a fish's units still fit in the deadbait bucket; the sim refuses a full one anyway.
       catches.map((c) => {
         const species = content.species.find((s) => s.id === c.speciesId)
         const mountCost = forWall.get(c._id) ?? null
-        return [c._id, { bait: features.deadbait === true && species?.baitFish === true && !c.held, mountCost, replaces: mountCost === null ? null : (wallBest.get(c.speciesId) ?? null), outweighed: outweighed.get(c._id) ?? null }]
+        return [c._id, { bait: baitRoom && species?.baitFish === true && !c.held, mountCost, replaces: mountCost === null ? null : (wallBest.get(c.speciesId) ?? null), outweighed: outweighed.get(c._id) ?? null }]
       }),
     ),
   }
