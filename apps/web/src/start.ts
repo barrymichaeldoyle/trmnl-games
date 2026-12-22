@@ -4,6 +4,7 @@ import { createMiddleware, createStart } from '@tanstack/react-start'
 import { privateFlowResponse } from './server/privateFlowResponse'
 import { permanentSlashRedirect } from './server/slashRedirect'
 import { profileRateLimit, type RateLimiter } from './server/profileLimit'
+import { unknownServerFnResponse } from './server/unknownServerFn'
 
 /** Permanent trailing-slash redirects, and private headers on credential handoffs. */
 const shapeResponse = createMiddleware().server(async ({ request, next }) => {
@@ -25,8 +26,10 @@ function reportAndRethrow(error: unknown, type: string): never {
   captureException(error, { mechanism: { type, handled: false } })
   throw error
 }
-const reportRequestErrors = createMiddleware().server(async ({ next }) => {
-  try { return await next() } catch (error) { reportAndRethrow(error, 'auto.middleware.tanstackstart.request') }
+const reportRequestErrors = createMiddleware().server(async ({ request, next }) => {
+  try { return await next() } catch (error) {
+    return unknownServerFnResponse(request, error) ?? reportAndRethrow(error, 'auto.middleware.tanstackstart.request')
+  }
 })
 const reportFunctionErrors = createMiddleware({ type: 'function' }).server(async ({ next }) => {
   try { return await next() } catch (error) { reportAndRethrow(error, 'auto.middleware.tanstackstart.server_function') }
