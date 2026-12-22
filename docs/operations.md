@@ -87,7 +87,7 @@ Never “fix” an incident by resetting all player state, dropping active rank 
 - TRMNL bearer + UUID authority for screen/lifecycle requests; tokens are stored hashed and grant display access only.
 - Known token cannot be attached to another Clerk owner. Plugin instances and grants use logical uniqueness checks in transactions.
 - JWT verification is cryptographic and claim-checked; a supplied UUID/query string is not authority.
-- Callback/return URL allowlists prevent open redirects. Pending-flow cookies and state-changing server functions use origin/CSRF protections.
+- Callback/return URL allowlists prevent open redirects. Pending-flow cookies are SameSite=Lax. Every server function call passes TanStack Start's CSRF middleware (`apps/web/src/start.ts`), which answers 403 when the browser names another origin (a call naming none passes, for older Safari on no-referrer pages); Start does not add it for an app with its own `startInstance`. Pages send `frame-ancestors 'self'`, so other sites cannot frame them.
 - User strings are data, escaped in Liquid/HTML; no user string becomes template code or arbitrary asset URL.
 - Private SSR responses/payloads are not shared-cacheable. No raw authorization headers, install codes/JWTs or emails in operational logs.
 - Display endpoint bodies/metadata and detail logs have bounds; unknown keys may be ignored without expanding stored state.
