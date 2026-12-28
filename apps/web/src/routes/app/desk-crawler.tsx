@@ -54,9 +54,11 @@ function SignedInApp() {
   const { data: me, isPending } = useQuery(convexQuery(api.users.me, {}))
   // One small query feeds both tab marks from any tab, in place of the whole hero and bag views the shell once watched.
   const { data: badges } = useQuery(convexQuery(api.inventory.badges, {}))
-  // The Bag tab counts the slots in use whenever the bag holds anything (D221, Barry: the count went missing on a bag
-  // that was not empty); a find waiting for a slot shows as one until it is placed.
-  const bagMark = badges ? (badges.held ? { count: 1, text: t.findWaiting } : badges.used > 0 ? { count: badges.used, text: t.slotsUsed(badges.used) } : null) : null
+  // The Bag tab counts the slots in use whenever the bag holds anything (D221). A find waiting for a slot leaves that
+  // count alone, so a full bag never drops back to 1 (D271); it shows as one only when the bag itself is empty.
+  const bagMark = badges && (badges.used > 0 || badges.held)
+    ? { count: Math.max(badges.used, 1), text: `${badges.used > 0 ? t.slotsUsed(badges.used) : ''}${badges.held ? t.findWaiting : ''}` }
+    : null
   // The Hero tab shows a dot while a goal reward waits for its Claim button, so it is seen from any tab.
   const rewardWaiting = badges?.rewardWaiting === true
   const setupState = !me?.hero ? (me?.hasActiveInstallation ? 'installation_without_hero' : 'not_enrolled') : me.hero.activationState === 'pending_trmnl' ? 'waiting_for_save' : 'active'

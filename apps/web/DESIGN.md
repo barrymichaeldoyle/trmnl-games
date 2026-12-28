@@ -248,7 +248,7 @@ Windows use the shared lighter plum fill and hard night border; they are contain
 
 ### Navigation and filters
 
-The shared shell provides game-aware navigation with glyphs, readable labels and a gold current-page mark. Desk Crawler's Bag tab counts occupied slots whenever nonempty (D221). Segmented controls use pressed raised-plum cells with gold labels. Text and badge filters follow their existing route variants. Do not copy a fixed four-tab inventory into every game.
+The shared shell provides game-aware navigation with glyphs, readable labels and a gold current-page mark. Desk Crawler's Bag tab counts occupied slots whenever nonempty (D221), including while a find waits for a slot (D271). Segmented controls use pressed raised-plum cells with gold labels. Text and badge filters follow their existing route variants. Do not copy a fixed four-tab inventory into every game.
 
 ### Game scenes and device previews
 

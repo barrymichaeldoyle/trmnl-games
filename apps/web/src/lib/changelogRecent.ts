@@ -40,6 +40,23 @@ export interface ChangelogEntry {
 export const changeIn = (change: Change, locale: Locale): { title: string; body: string } => (locale === 'en' ? change : change[locale])
 export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
   {
+    date: '2026-12-28',
+    changes: [
+      {
+        game: 'desk-crawler',
+        title: 'The Bag tab keeps count when your bag is full',
+        body: 'The number on the Bag tab dropped to 1 when a find was waiting for a slot. It now keeps showing how many slots are in use.',
+        fr: { title: 'L’onglet Sac garde le compte quand le sac est plein', body: 'Le nombre sur l’onglet Sac retombait à 1 quand une trouvaille attendait une place. Il indique désormais toujours le nombre de places utilisées.' },
+        de: { title: 'Der Taschen-Tab zählt auch bei voller Tasche richtig', body: 'Die Zahl am Taschen-Tab fiel auf 1, wenn ein Fund auf einen Platz wartete. Jetzt zeigt sie weiterhin, wie viele Plätze belegt sind.' },
+        es: { title: 'La pestaña Bolsa mantiene la cuenta con la bolsa llena', body: 'El número de la pestaña Bolsa bajaba a 1 cuando un hallazgo esperaba un hueco. Ahora sigue mostrando cuántos huecos están ocupados.' },
+        it: { title: 'La scheda Borsa tiene il conto anche a borsa piena', body: 'Il numero sulla scheda Borsa scendeva a 1 quando un ritrovamento aspettava un posto. Ora continua a mostrare quanti posti sono occupati.' },
+        pt: { title: 'A aba Bolsa mantém a conta com a bolsa cheia', body: 'O número na aba Bolsa caía para 1 quando um achado esperava por um espaço. Agora ele continua mostrando quantos espaços estão ocupados.' },
+        pl: { title: 'Zakładka Torba dobrze liczy także przy pełnej torbie', body: 'Liczba na zakładce Torba spadała do 1, gdy znalezisko czekało na miejsce. Teraz nadal pokazuje, ile miejsc jest zajętych.' },
+        nl: { title: 'Het tabblad Tas blijft tellen als je tas vol is', body: 'Het getal op het tabblad Tas viel terug naar 1 als een vondst op een plek wachtte. Nu blijft het tonen hoeveel plekken bezet zijn.' },
+      },
+    ],
+  },
+  {
     date: '2026-12-13',
     changes: [
       {
