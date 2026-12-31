@@ -1,4 +1,4 @@
-import { currentHero, gameProfile } from './lib/gameProfile'
+import { currentHeroCard, gameProfile } from './lib/gameProfile'
 import { v } from 'convex/values'
 import { isGame } from './lib/gameHooks'
 import { gameSlug } from './schema'
@@ -19,7 +19,7 @@ async function gameDeleting(ctx: QueryCtx, userId: Id<'users'>, slug: GameSlug):
 /** The name the management page shows: the hero, or the angler's public name. */
 async function characterName(ctx: QueryCtx, user: Doc<'users'>, slug: GameSlug): Promise<string | null> {
   if (slug === 'idle-angler') return (await currentAngler(ctx, user)) ? user.publicAlias : null
-  return (await currentHero(ctx, user))?.name ?? null
+  return (await currentHeroCard(ctx, user))?.name ?? null
 }
 
 const instanceView = v.object({

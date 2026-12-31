@@ -149,10 +149,7 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
     if (findPlan !== undefined) sparePick = await pickSpare(ctx, hero, owner._id, findPlan)
   }
   let result
-  const recentLogs = (await ctx.db.query('tickLogs').withIndex('by_heroId_and_at_and_sequence', (q) => q.eq('heroId', hero._id)).order('desc').take(4))
-    // Achievements, P31 to-do lines and P35 career lines are not stories, so they never steer the next variant.
-    .filter((log) => log.kind !== 'achievement' && log.kind !== 'todo' && log.kind !== 'career' && log.kind !== 'occasion')
-    .slice(0, 2)
+  const recentLogs = await recentStories(ctx, hero._id)
   try {
     result = simulateHero({
       hero: toHeroState(hero),
@@ -240,8 +237,8 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
   // D274: a checkpoint from before the small one still holds every counter; it shrinks with this write.
   const visit = hero.companionVisitBaseline
   if (visit !== undefined && 'ticksExplored' in visit.counters) markers.companionVisitBaseline = { ...visit, counters: visitCountersOf(visit.counters) }
-  await ctx.db.patch(hero._id, markers)
-  // The hero as those two writes left it; nothing else in the step touches the document, so it is not read back.
+  // D275: the outcome and the markers in one write. Nothing before this in the step reads the hero back.
+  await ctx.db.patch(hero._id, { ...applied, ...markers })
   const latest: Doc<'heroes'> = { ...hero, ...applied, ...markers }
   // D65: diff lifetime state for new achievements; a hero behind the catalog gets one full pass.
   if (result.event !== undefined || result.extraEvents !== undefined || needsFullPass(hero.achievementsVersion)) {
@@ -257,6 +254,19 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
   counts.deaths += result.metrics.deaths
   counts.levelUps += result.metrics.levelUps
   counts.heldFinds += result.metrics.heldFinds
+}
+
+/**
+ * The last two stories among a hero's newest four log lines. Achievements, P31 to-do lines, P35 career lines and
+ * occasions are not stories, so they never steer the next variant. The newest two are usually both stories, so the
+ * other two are read only when they are not (D275).
+ */
+async function recentStories(ctx: MutationCtx, heroId: Doc<'heroes'>['_id']): Promise<Array<Doc<'tickLogs'>>> {
+  const newest = async (count: number) =>
+    (await ctx.db.query('tickLogs').withIndex('by_heroId_and_at_and_sequence', (q) => q.eq('heroId', heroId)).order('desc').take(count))
+      .filter((log) => log.kind !== 'achievement' && log.kind !== 'todo' && log.kind !== 'career' && log.kind !== 'occasion')
+  const two = await newest(2)
+  return two.length === 2 ? two : (await newest(4)).slice(0, 2)
 }
 
 /**

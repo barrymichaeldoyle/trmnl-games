@@ -64,7 +64,8 @@ export function toInventory(items: readonly Doc<'items'>[]): ItemSnapshot[] {
 /**
  * Apply only simulator-owned hero fields and item directives. Names, ownership,
  * activation, equipment references and quarantine markers are never written
- * from a core result. Optional fields the core cleared are removed. Returns what it wrote to the hero.
+ * from a core result. Optional fields the core cleared are set to undefined, which removes them. The items are written
+ * here; the hero fields are returned for the tick to write once with its own markers (D275).
  */
 export async function applyResult(
   ctx: MutationCtx,
@@ -128,7 +129,6 @@ export async function applyResult(
       if (change.destination === 'held') patch.heldItemId = id
     }
   }
-  await ctx.db.patch(hero._id, patch)
   return patch
 }
 

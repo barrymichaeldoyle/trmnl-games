@@ -243,11 +243,14 @@ export default defineSchema({
     upgraded: v.optional(v.number()),
     raids: v.optional(v.number()),
     tasks: v.optional(v.number()),
+    /** D275: heroes on each floor, so the world map's counts do not read every floor's member list. */
+    floors: v.optional(v.record(v.string(), v.number())),
   }).index('by_key', ['key']),
 
   /**
    * Who is on each Desk Crawler floor (D216): one row per floor with anyone on it, replaced at the end of each tick's
-   * hero walk. `members` holds the first `PRESENCE_MEMBERS_MAX` by level; `count` is everyone.
+   * hero walk. `members` holds the first `PRESENCE_MEMBERS_MAX` by level; `count` is everyone. A walk that finds the same people leaves the row, so
+   * `asOfTick` is the tick it last changed (D275).
    */
   floorPresence: defineTable({
     biomeId: v.string(),

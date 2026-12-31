@@ -153,15 +153,18 @@ export async function runBatch<Content>(
     await ctx.db.patch(runId, { ...progress, nextScheduledFunctionId: scheduled })
     return null
   }
-  await ctx.db.patch(runId, progress)
-  const walked = (await ctx.db.get(runId))!
+  // The run as its last page leaves it. Its presence list is published here and nothing reads it later, so it is not
+  // written to the run again, nor kept on it (D275).
+  const walked = { ...run, ...progress }
   if (runtime.onCohortWalked) await runtime.onCohortWalked(ctx, walked)
+  const walkedProgress = { ...progress, censusPresence: undefined }
   if (run.publishes) {
+    await ctx.db.patch(runId, walkedProgress)
     // Publication run: the hero walk is frozen; build and atomically publish all three boards.
     await beginEngineBuild(ctx, runtime, walked, world, now)
     return null
   }
-  await ctx.db.patch(runId, { state: 'completed', finishedAt: now, nextScheduledFunctionId: undefined })
+  await ctx.db.patch(runId, { ...walkedProgress, state: 'completed', finishedAt: now, nextScheduledFunctionId: undefined })
   await ctx.db.patch(world._id, { activeRunId: undefined, lastCompletedTick: run.tick, lastCompletedAt: now })
   await recoverIncidents(ctx, runId, now)
   return null

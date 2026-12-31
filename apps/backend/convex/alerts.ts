@@ -1,7 +1,7 @@
 import { v } from 'convex/values'
 import type { Doc, Id } from './_generated/dataModel'
 import { internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
-import { currentHero } from './lib/gameProfile'
+import { currentHero, currentHeroCard } from './lib/gameProfile'
 import { appError } from './lib/errors'
 import { sha256Hex } from './lib/hash'
 import { currentUser, intentReturns, narrowChanged, runIntent } from './lib/intent'
@@ -31,7 +31,7 @@ const defaults = (prefs: Doc<'users'>['alerts']) => ({
 
 /** Alerts need a player character in some game: a hero or an angler (D115). */
 async function playsAGame(ctx: QueryCtx, user: Doc<'users'>): Promise<boolean> {
-  return (await currentHero(ctx, user)) !== null || (await currentAngler(ctx, user)) !== null
+  return (await currentHeroCard(ctx, user)) !== null || (await currentAngler(ctx, user)) !== null
 }
 
 /** A short, stable fingerprint of an endpoint, so the companion can tell which listed device it is without the endpoint itself. */

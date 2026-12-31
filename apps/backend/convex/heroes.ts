@@ -1,5 +1,5 @@
 import { floorCounts } from './lib/presence'
-import { currentHero, gameProfile, syncHeroCard, visitCountersOf } from './lib/gameProfile'
+import { currentHero, currentHeroCard, gameProfile, syncHeroCard, visitCountersOf } from './lib/gameProfile'
 import { paginationOptsValidator } from 'convex/server'
 import { v } from 'convex/values'
 import { mutation, query, type QueryCtx } from './_generated/server'
@@ -199,7 +199,7 @@ export const recentLog = query({
   returns: v.any(),
   handler: async (ctx, { heroId, paginationOpts }) => {
     const user = await currentUser(ctx)
-    const logHeroId = heroId ?? (await currentHero(ctx, user))?._id
+    const logHeroId = heroId ?? (await currentHeroCard(ctx, user))?._id
     if (logHeroId === undefined) return { page: [], isDone: true, continueCursor: '' }
     const result = await ctx.db
       .query('tickLogs')
@@ -216,7 +216,8 @@ export const latestLog = query({
   args: {},
   returns: v.any(),
   handler: async (ctx) => {
-    const hero = await currentHero(ctx, await currentUser(ctx))
+    // Only the hero's id is needed, so the query does not read the hero or run again when it changes (D275).
+    const hero = await currentHeroCard(ctx, await currentUser(ctx))
     if (hero === null) return null
     const log = await ctx.db
       .query('tickLogs')

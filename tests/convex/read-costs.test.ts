@@ -215,3 +215,51 @@ describe('smaller hero documents (D274)', () => {
     vi.useRealTimers()
   })
 })
+
+describe('lighter ticks (D275)', () => {
+  let t: T
+  beforeEach(async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(SLOT)
+    t = convexTest(schema, modules)
+    await seedWorld(t, { lastPublishedAt: SLOT - 1000 })
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('publishes who is where, counts the floors, and keeps no list on the finished run', async () => {
+    await seedHero(t, {}, 'Ana')
+    await seedHero(t, {}, 'Bo')
+    await runTick(t)
+    const stored = await t.run(async (ctx) => ({ run: (await ctx.db.query('simulationRuns').first())!, floors: await ctx.db.query('floorPresence').collect(), tally: (await ctx.db.query('officeCensus').first())! }))
+    expect(stored.run.state).toBe('completed')
+    expect(stored.run.censusPresence).toBeUndefined()
+    expect(stored.floors.length).toBeGreaterThan(0)
+    expect(stored.tally.floors).toEqual(Object.fromEntries(stored.floors.map((row) => [row.biomeId, row.count])))
+    // The hero's own floor does not count the hero.
+    const hero = await as(t, 'Ana').query(api.heroes.mine, {})
+    const here = await as(t, 'Ana').query(api.presence.here, {})
+    expect(hero.biomes.find((biome: { id: string }) => biome.id === hero.biomeId).others).toBe(here!.others)
+  })
+
+  it('leaves a water row alone while the same anglers fish there', async () => {
+    await seedAngler(t, {}, 'Fin')
+    await seedAngler(t, {}, 'Gil')
+    const row = () => t.run(async (ctx) => (await ctx.db.query('waterPresence').first())!)
+    vi.setSystemTime(SLOT + 5 * 60_000)
+    await runIdleAnglerTick(t)
+    const first = await row()
+    expect(first.count).toBe(2)
+    vi.setSystemTime(SLOT + 20 * 60_000)
+    await runIdleAnglerTick(t)
+    const second = await row()
+    const same = JSON.stringify(first.members) === JSON.stringify(second.members)
+    expect(second.asOfTick).toBe(same ? first.asOfTick : first.asOfTick + 1)
+  })
+
+  it('finds the newest log line without the hero document', async () => {
+    const heroId = await seedHero(t, {}, 'Ana')
+    await runTick(t)
+    const newest = await t.run(async (ctx) => (await ctx.db.query('tickLogs').withIndex('by_heroId_and_at_and_sequence', (q) => q.eq('heroId', heroId)).order('desc').first())!)
+    expect((await as(t, 'Ana').query(api.heroes.latestLog, {})).id).toBe(newest._id)
+  })
+})

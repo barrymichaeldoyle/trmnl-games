@@ -1,7 +1,7 @@
 import { v } from 'convex/values'
 import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
 import type { Doc } from './_generated/dataModel'
-import { currentHero } from './lib/gameProfile'
+import { currentHero, currentHeroCard } from './lib/gameProfile'
 import { appError } from './lib/errors'
 import { currentUser, intentReturns, runIntent } from './lib/intent'
 import { ALIAS_RULE, normalizeAlias } from './lib/names'
@@ -135,7 +135,7 @@ export const status = query({
   returns: v.union(v.null(), v.object({ followId: v.union(v.null(), v.id('follows')), full: v.boolean() })),
   handler: async (ctx, { alias }) => {
     const user = await currentUser(ctx)
-    if (user === null || user.state !== 'active' || (await currentHero(ctx, user)) === null) return null
+    if (user === null || user.state !== 'active' || (await currentHeroCard(ctx, user)) === null) return null
     const target = await followable(ctx, alias)
     if (target === null || target._id === user._id) return null
     const row = await findFollow(ctx, user, target._id)

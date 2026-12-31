@@ -38,6 +38,7 @@ export async function publishOfficeCensus(ctx: MutationCtx, run: Doc<'simulation
     upgraded: run.censusUpgraded ?? 0,
     raids: run.censusRaids ?? 0,
     tasks: run.censusTasks ?? 0,
+    floors: Object.fromEntries(Object.entries(run.censusPresence ?? {}).map(([biomeId, floor]) => [biomeId, floor.count])),
   }
   const existing = await ctx.db.query('officeCensus').withIndex('by_key', (q) => q.eq('key', 'current')).unique()
   if (existing) await ctx.db.patch(existing._id, next)

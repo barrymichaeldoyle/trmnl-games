@@ -1,5 +1,6 @@
 import type { Doc, Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { PresenceTally } from './engine/runner'
 import { currentHeroCard } from './gameProfile'
 
 /**
@@ -18,15 +19,26 @@ export async function publishFloorPresence(ctx: MutationCtx, run: Doc<'simulatio
   for (const [biomeId, floor] of Object.entries(walked)) {
     const next = { biomeId, count: floor.count, members: floor.members, asOfTick: run.tick }
     const existing = rows.find((row) => row.biomeId === biomeId)
+    if (existing && samePresence(existing, floor)) continue
     if (existing) await ctx.db.patch(existing._id, next)
     else await ctx.db.insert('floorPresence', next)
   }
 }
 
-/** Every floor's head count, the hero's own floor without the hero. */
+/** Whether a stored row already says who the walk found, so it is not written and its readers do not run again (D275). */
+export function samePresence(row: PresenceTally, walked: PresenceTally): boolean {
+  return (
+    row.count === walked.count &&
+    row.members.length === walked.members.length &&
+    row.members.every((member, i) => member.heroId === walked.members[i]!.heroId && member.userId === walked.members[i]!.userId && member.level === walked.members[i]!.level)
+  )
+}
+
+/** Every floor's head count, the hero's own floor without the hero: the tally's counts and that one floor's list (D275). */
 export async function floorCounts(ctx: QueryCtx, hero: Doc<'heroes'>): Promise<Record<string, number>> {
-  const rows = await ctx.db.query('floorPresence').take(FLOORS_READ)
-  return Object.fromEntries(rows.map((row) => [row.biomeId, othersOn(row, hero._id)]))
+  const tally = await ctx.db.query('officeCensus').withIndex('by_key', (q) => q.eq('key', 'current')).unique()
+  const own = await ctx.db.query('floorPresence').withIndex('by_biomeId', (q) => q.eq('biomeId', hero.biomeId)).unique()
+  return { ...tally?.floors, ...(own === null ? {} : { [own.biomeId]: othersOn(own, hero._id) }) }
 }
 
 const othersOn = (row: Doc<'floorPresence'>, heroId: Id<'heroes'>) => Math.max(0, row.count - (row.members.some((member) => member.heroId === heroId) ? 1 : 0))

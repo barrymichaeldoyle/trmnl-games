@@ -4,7 +4,8 @@ import { titleFor, waterRankAt } from '@trmnl-games/idle-angler/sim'
 import type { Doc, Id } from '../_generated/dataModel'
 import { query, type MutationCtx, type QueryCtx } from '../_generated/server'
 import { currentUser } from '../lib/intent'
-import { PRESENCE_MEMBERS_MAX } from '../lib/engine/runner'
+import { PRESENCE_MEMBERS_MAX, type PresenceTally } from '../lib/engine/runner'
+import { samePresence } from '../lib/presence'
 import { worldContentOf } from './anglers'
 import { currentAngler, currentAnglerCard } from './profile'
 
@@ -26,6 +27,7 @@ export async function publishWaterPresence(ctx: MutationCtx, run: Doc<'simulatio
   for (const [waterId, water] of Object.entries(walked)) {
     const next = { waterId, count: water.count, members: water.members, asOfTick: run.tick }
     const existing = rows.find((row) => row.waterId === waterId)
+    if (existing && samePresence(existing as unknown as PresenceTally, water as unknown as PresenceTally)) continue
     if (existing) await ctx.db.patch(existing._id, next)
     else await ctx.db.insert('waterPresence', next)
   }
