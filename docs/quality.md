@@ -131,7 +131,7 @@ First-release acceptance also requires redacted V10 findings for the selected Th
 
 ## Ranking, inventory, deletion and moderation proofs
 
-- Wall-slot XP credited to the correct hour accumulator once; hourly-bucket 24-hour/seven-day exclusive-start/inclusive-end expiry, <=168 retained buckets, fold at publication and after a missed publication, sleep/pause/quarantine expiry, no duplicate recovery credit (D31).
+- Wall-slot XP credited to the correct hour accumulator once; today and this week from their UTC midnights, <=7 retained day buckets, hourly rows from before D276 adding up the same, fold at publication and after a missed publication, sleep/pause/quarantine expiry, no duplicate recovery credit (D31).
 - Publication only on the last slot of each UTC hour plus one catch-up after >60 minutes without publication; non-publication runs write no rank inputs and complete without a ranking phase.
 - Dormant heroes (D32): skipped without writes between publications, left out of recent boards/populations only when window XP is zero, kept on lifetime, return with null delta; `rank_status` and stale logic correct for them.
 - Current-level groups/new zero scores/promotion carry and null delta; published own cohort cannot come from newer live stats; selected group count and global count stay distinct.

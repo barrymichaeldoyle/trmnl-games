@@ -103,10 +103,14 @@ describe('hourly score projection (D31)', () => {
     // Just after midnight, Wednesday's day starts empty; the week runs on.
     const wednesday = projectAtPublication(buckets, { scoreHour: at('2026-10-21T00:00:00Z'), scoreHourXp: 5 }, at('2026-10-21T00:45:00Z'))
     expect([wednesday.xp24h, wednesday.xp7d]).toEqual([5, 115])
-    // The next Monday starts both boards again, though the buckets are kept for seven days.
+    // D276: hours are stored as days, which the next fold reads the same way.
+    expect(wednesday.buckets).toEqual([{ hourStart: at('2026-10-19T00:00:00Z'), xp: 10 }, { hourStart: at('2026-10-20T00:00:00Z'), xp: 100 }, { hourStart: at('2026-10-21T00:00:00Z'), xp: 5 }])
+    const later = projectAtPublication(wednesday.buckets, { scoreHour: at('2026-10-21T01:00:00Z'), scoreHourXp: 7 }, at('2026-10-21T01:45:00Z'))
+    expect([later.xp24h, later.xp7d, later.buckets.length]).toEqual([12, 122, 3])
+    // The next Monday starts both boards again and drops last week.
     const monday = projectAtPublication(buckets, { scoreHour: at('2026-10-26T00:00:00Z'), scoreHourXp: 3 }, at('2026-10-26T00:45:00Z'))
     expect([monday.xp24h, monday.xp7d]).toEqual([3, 3])
-    expect(monday.buckets.map((b) => b.xp)).toEqual([100, 3])
+    expect(monday.buckets.map((b) => b.xp)).toEqual([3])
   })
 
   it('folds a stale accumulator after a missed publication', () => {

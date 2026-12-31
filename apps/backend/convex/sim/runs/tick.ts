@@ -23,7 +23,7 @@ import { queueAlerts } from '../../lib/alerts'
 import { DESK_CRAWLER_RUNTIME } from '../../lib/engine/deskCrawler'
 import { runBatch, startRun, watchdogStep, type PresenceTally, type SubjectStep } from '../../lib/engine/runner'
 import { noteQuarantine } from '../../incidents'
-import { accumulatorOf, addBucket, creditTick, foldScore } from '../../lib/engine/scores'
+import { accumulatorOf, addBucket, creditTick, FOLDED, foldScore } from '../../lib/engine/scores'
 import { shouldPublish as engineShouldPublish } from '@trmnl-games/engine/schedule'
 import { INVENTORY_READ } from '@trmnl-games/desk-crawler/sim/core/limits'
 import { isBagFull } from '@trmnl-games/desk-crawler/sim/core/bag'
@@ -103,7 +103,7 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
   }
   if (hero.simulationState === 'quarantined') {
     counts.quarantined += 1
-    await ctx.db.patch(hero._id, { lastTick: run.tick })
+    await ctx.db.patch(hero._id, { lastTick: run.tick, ...(run.publishes ? FOLDED : {}) })
     if (run.publishes) {
       const scores = await foldScore(ctx, DESK_CRAWLER_RUNTIME, hero._id, run, accumulatorOf(hero))
       await writeRankInput(ctx, run, hero, owner, scores)
@@ -173,7 +173,7 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
     // Only recognized pure-core failures are isolated; anything else rolls back the page.
     if (!(error instanceof SimulationInvariantError)) throw error
     counts.quarantined += 1
-    await ctx.db.patch(hero._id, { simulationState: 'quarantined', quarantineReasonCode: error.code, lastTick: run.tick })
+    await ctx.db.patch(hero._id, { simulationState: 'quarantined', quarantineReasonCode: error.code, lastTick: run.tick, ...(run.publishes ? FOLDED : {}) })
     if (run.publishes) {
       const scores = await foldScore(ctx, DESK_CRAWLER_RUNTIME, hero._id, run, accumulatorOf(hero))
       await writeRankInput(ctx, run, hero, owner, scores)
@@ -232,8 +232,10 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
   // Credit this tick's granted XP to the current-hour accumulator (D31).
   const credited = creditTick(accumulatorOf(hero), run.scoreAt, result.event?.deltas.xpEarned ?? 0)
   if (credited.fold) await addBucket(ctx, DESK_CRAWLER_RUNTIME, hero._id, credited.fold)
-  markers.scoreHourXp = credited.accumulator.scoreHourXp
-  markers.scoreHour = credited.accumulator.scoreHour
+  // A publication folds the accumulator below, so it is stored empty.
+  const { scoreHourXp, scoreHour } = run.publishes ? FOLDED : { scoreHour: undefined, ...credited.accumulator }
+  markers.scoreHourXp = scoreHourXp
+  markers.scoreHour = scoreHour
   // D274: a checkpoint from before the small one still holds every counter; it shrinks with this write.
   const visit = hero.companionVisitBaseline
   if (visit !== undefined && 'ticksExplored' in visit.counters) markers.companionVisitBaseline = { ...visit, counters: visitCountersOf(visit.counters) }

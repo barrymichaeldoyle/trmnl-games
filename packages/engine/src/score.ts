@@ -1,5 +1,5 @@
 /**
- * Pure recent-XP score projection with hourly buckets (ranking.md, D31).
+ * Pure recent-XP score projection: XP is credited by the hour (ranking.md, D31) and stored by the day (D276).
  * Times are UTC epoch milliseconds supplied by the caller; nothing reads a clock.
  *
  * D202: the two recent boards are calendar periods in UTC, Today (from 00:00) and This week (from Monday 00:00), as
@@ -8,9 +8,8 @@
  */
 export const HOUR_MS = 3_600_000
 const DAY_MS = 24 * HOUR_MS
-/** Buckets are kept for seven days, long enough to hold every hour of the current week. */
-const KEEP_HOURS = 168
 
+/** XP earned from `hourStart` on: one hour when a tick folds it, a whole UTC day once a publication has stored it. */
 export interface ScoreBucket {
   readonly hourStart: number
   readonly xp: number
@@ -61,8 +60,9 @@ export interface PublicationScore {
 }
 
 /**
- * At a publication run: fold the accumulator, expire buckets at/before the
- * seven-day start, and sum today's and this week's buckets up to scoreHour (D202).
+ * At a publication run: fold the accumulator, add this week's buckets up by UTC day, and total today and the week up to
+ * scoreHour (D202). Both boards start at a midnight, so days hold all they need: at most seven buckets instead of 168
+ * hourly ones (D276). Hourly buckets stored before that add up the same way.
  */
 export function projectAtPublication(
   buckets: readonly ScoreBucket[],
@@ -70,12 +70,10 @@ export function projectAtPublication(
   scoreAt: number,
 ): PublicationScore {
   const scoreHour = hourStart(scoreAt)
-  let merged = [...buckets]
-  if (accumulator.scoreHour !== undefined && accumulator.scoreHourXp > 0) {
-    merged = addToBuckets(merged, accumulator.scoreHour, accumulator.scoreHourXp)
-  }
-  const keepAfter = scoreHour - KEEP_HOURS * HOUR_MS
-  const retained = merged.filter((bucket) => bucket.hourStart > keepAfter && bucket.hourStart <= scoreHour)
-  const sum = (from: number) => retained.filter((bucket) => bucket.hourStart >= from).reduce((total, bucket) => total + bucket.xp, 0)
-  return { buckets: retained, xp24h: sum(dayStart(scoreHour)), xp7d: sum(weekStart(scoreHour)), accumulator: { scoreHourXp: 0 } }
+  const folded = accumulator.scoreHour === undefined ? [...buckets] : [...buckets, { hourStart: accumulator.scoreHour, xp: accumulator.scoreHourXp }]
+  const days = folded
+    .filter((bucket) => bucket.hourStart >= weekStart(scoreHour) && bucket.hourStart <= scoreHour)
+    .reduce<ScoreBucket[]>((sums, bucket) => addToBuckets(sums, dayStart(bucket.hourStart), bucket.xp), [])
+  const today = days.find((bucket) => bucket.hourStart === dayStart(scoreHour))
+  return { buckets: days, xp24h: today?.xp ?? 0, xp7d: days.reduce((total, bucket) => total + bucket.xp, 0), accumulator: { scoreHourXp: 0 } }
 }

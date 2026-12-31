@@ -144,9 +144,9 @@ An `achievement` log (D65, source `lifecycle`) carries `detail { v: 1, achieveme
 
 ### `heroScoreWindows`
 
-Fields: `heroId`, `buckets` (max 168 `{hourStart,xp}` positive hourly buckets, ascending), `cutoffHour`, `xp24h`, `xp7d`, `lastFoldedRunId?`, `scoreVersion`. Index: `by_hero[heroId]`.
+Fields: `heroId`, `buckets` (this week's positive buckets, one per UTC day since D276, ascending; `hourStart` is the day's 00:00 UTC, or an hour folded after a missed publication), `cutoffHour`, `xp24h`, `xp7d`, `lastFoldedRunId?`, `scoreVersion`. Index: `by_hero[heroId]`.
 
-Per tick, credit granted XP to the hero's `scoreHour`/`scoreHourXp` accumulator (folding an older-hour accumulator first). On publication runs only, fold the accumulator into its hour bucket (adding to an existing bucket), expire buckets at/before each window start, and compute both totals (today from 00:00 UTC, this week from Monday 00:00 UTC, D202) in the same hero transaction. Hourly keys bound seven-day history to 168 buckets; empty hours imply zero. Sleep/pause/quarantine still expire history at publication. Pure projection receives pinned time. Read one bounded document per publication; measure row bytes/CPU. Pending heroes have no earned score history.
+Per tick, credit granted XP to the hero's `scoreHour`/`scoreHourXp` accumulator (folding an older-hour accumulator first). On publication runs only, fold the accumulator into its day's bucket, expire buckets from before Monday, and compute both totals (today from 00:00 UTC, this week from Monday 00:00 UTC, D202) in the same hero transaction. A week is at most seven buckets; empty days imply zero. Sleep/pause/quarantine still expire history at publication. Pure projection receives pinned time. Read one bounded document per publication; measure row bytes/CPU. Pending heroes have no earned score history.
 
 ### `rankInputs`
 
@@ -309,7 +309,7 @@ Fields: `incidentKey` (run + stall kind), `runId`, `state: open | recovered`, `o
 | Runs | 30 days | Completed/old only; never delete active/blocked run |
 | Failure replay inputs | 7 days | Redacted input domain only |
 | Publication/generation/rank rows | Current + previous + building sets | Protect publication pointer and all associated rows |
-| Recent-XP history | Seven days, <=168 hourly buckets/hero plus one accumulator | Expire at publication; purge on deletion |
+| Recent-XP history | This week, <=7 daily buckets/hero plus one accumulator (D276) | Expire at publication; purge on deletion |
 | Deletion jobs | Until verified complete; 30-day scrubbed diagnostics | Never drop active/blocked checkpoint |
 | Admin audits | Proposed 30 days | Scrub deleted-player references; indexed batches |
 | Operational incidents | Proposed 30 days after recovery/delivery resolution | Protect open incidents and pending/failed delivery requiring triage |

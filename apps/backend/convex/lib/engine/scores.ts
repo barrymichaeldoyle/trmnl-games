@@ -26,7 +26,10 @@ export async function addBucket(ctx: MutationCtx, runtime: EngineRuntime<unknown
   else await ctx.db.insert(table, { heroId, buckets: merged, xp24h: 0, xp7d: 0, scoreVersion: 1 })
 }
 
-/** Publication run: fold the accumulator, expire, and materialize both window totals (D31). */
+/** The hero's or angler's accumulator once `foldScore` has taken it; the caller writes it with its other fields (D276). */
+export const FOLDED = { scoreHourXp: 0, scoreHour: undefined } as const
+
+/** Publication run: fold the accumulator, expire, and materialize both window totals (D31). The caller writes `FOLDED`. */
 export async function foldScore(ctx: MutationCtx, runtime: EngineRuntime<unknown>, heroId: Id<'heroes'>, run: Doc<'simulationRuns'>, accumulator: ScoreAccumulator): Promise<{ xp24h: number; xp7d: number }> {
   const tables = typedTables(runtime)
   const existing = await ctx.db.query(tables.scoreWindows).withIndex('by_heroId', (q) => q.eq('heroId', heroId)).unique()
@@ -34,7 +37,6 @@ export async function foldScore(ctx: MutationCtx, runtime: EngineRuntime<unknown
   const doc = { buckets: projected.buckets, xp24h: projected.xp24h, xp7d: projected.xp7d, lastFoldedRunId: run._id, scoreVersion: 1 }
   if (existing) await ctx.db.patch(existing._id, doc)
   else await ctx.db.insert(tables.scoreWindows, { heroId, ...doc })
-  await ctx.db.patch(heroId, { scoreHourXp: 0, scoreHour: undefined })
   return { xp24h: projected.xp24h, xp7d: projected.xp7d }
 }
 
