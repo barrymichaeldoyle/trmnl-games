@@ -4,6 +4,7 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx } from '../../_generated/server'
 import { recoverIncidents } from '../../incidents'
 import { typedTables, type EngineRuntime } from './runtime'
+import { syncWorldPins } from './world'
 
 /**
  * Immutable hourly leaderboard publications, shared by every game
@@ -196,6 +197,7 @@ async function publish(ctx: MutationCtx, runtime: EngineRuntime<unknown>, public
     lastCompletedTick: run.tick,
     lastCompletedAt: now,
   })
+  await syncWorldPins(ctx, runtime, { ...world, publishedPublicationId: publication._id })
   await runtime.onPublished?.(ctx, publication)
   // Keep current + previous; everything older becomes obsolete and is cleaned in bounded batches.
   const obsolete = await ctx.db

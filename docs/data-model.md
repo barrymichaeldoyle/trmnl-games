@@ -66,6 +66,10 @@ An authenticated creation transaction validates the owned TRMNL install attempt 
 
 `createdAt` is assigned by the server. A run uses the stable creation index and cutoff; it does not iterate an index whose sort key it changes while simulating.
 
+### `worldPins` (D278)
+
+Fields: `game`, `activeContentVersion`, `worldSeed` (server-only), `publishedPublicationId?`. Index: `by_game[game]`. One row per game, copied from its world row in the transactions that switch the catalog or publish, and checked when each tick starts, which also fills a missing row. Live queries that do not show the tick itself read it through `readPins` or `readWorldPins` (falling back to the world row), because the world row is written twice a tick. Anything that needs the tick, the pause switches or the active run reads the world.
+
 ### `raidPool` (D110)
 
 Fields: `heroId`, `shard` (a random uint32), `raidedAtTick?`. Indexes: `by_shard[shard]`, `by_heroId[heroId]`. One row per hero, created at the hero's first evaluation under a catalog with raid rules (the hero stores `raidPoolId?`), so switching content needs no backfill. A raider takes the first row at or after its plan's shard, wrapping once, and checks that one hero live (active, activated, healthy, exploring or resting, owner active and still pointing at it, not picked in the cooldown). A raid moves the picked row to the plan's second shard and sets `raidedAtTick`. A row whose hero is gone or retired is removed when picked. Deletion removes the row.

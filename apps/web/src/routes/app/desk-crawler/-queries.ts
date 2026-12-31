@@ -8,6 +8,9 @@ import { api } from '@trmnl-games/backend/api'
  */
 export const latestLogQuery = () => convexQuery(api.heroes.latestLog, {})
 
-/** The log's first page, as the Log tab's loader fetches it: the live pagination takes over from it after hydration. */
+/**
+ * The log's first page, as the Log tab's loader fetches it: the live pagination takes over from it after hydration. A
+ * cached Convex query stays live until it is collected, so this one goes after seconds instead of minutes (D278).
+ */
 export const LOG_PAGE = 40
-export const firstLogPage = (heroId: string) => convexQuery(api.heroes.recentLog, { heroId: heroId as never, paginationOpts: { numItems: LOG_PAGE, cursor: null } })
+export const firstLogPage = (heroId: string) => ({ ...convexQuery(api.heroes.recentLog, { heroId: heroId as never, paginationOpts: { numItems: LOG_PAGE, cursor: null } }), gcTime: 10_000 })

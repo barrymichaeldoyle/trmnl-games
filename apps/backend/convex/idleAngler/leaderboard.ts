@@ -4,7 +4,7 @@ import { internalMutation, query, type QueryCtx } from '../_generated/server'
 import { buildStep, cleanupStep } from '../lib/engine/publication'
 import { currentUser } from '../lib/intent'
 import { currentAngler } from './profile'
-import { worldContentOf } from './anglers'
+import { pinnedContentOf } from './anglers'
 import { IDLE_ANGLER_RUNTIME } from './runtime'
 import { openTarget, openWindow, type IdleAnglerCatalog } from '@trmnl-games/idle-angler/sim'
 import { anglerOpen, BOARD_DEPTH, periodKey, readBoard, weekEndsAt, weekKey, type BoardRow } from './records'
@@ -42,7 +42,7 @@ export const view = query({
     const period = args.period ?? 'week'
     const now = Date.now()
     if (period === 'open') {
-      const { content } = await worldContentOf(ctx)
+      const { content } = await pinnedContentOf(ctx)
       const target = openTarget(content, water, now)
       const window = openWindow(now)
       const board = target ? await readBoard(ctx, water, window.period, angler?._id ?? null, BOARD_DEPTH) : { entries: [], own: null, full: false }

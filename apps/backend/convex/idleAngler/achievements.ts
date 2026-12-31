@@ -6,7 +6,7 @@ import { contentV1 } from '@trmnl-games/idle-angler/content'
 import type { Doc, Id } from '../_generated/dataModel'
 import { query, type MutationCtx, type QueryCtx } from '../_generated/server'
 import { currentUser } from '../lib/intent'
-import { readEngineWorld } from '../lib/engine/world'
+import { readWorldPins } from '../lib/engine/world'
 import { currentAngler } from './profile'
 import { IDLE_ANGLER_RUNTIME } from './runtime'
 
@@ -82,7 +82,7 @@ export const mine = query({
     const user = await currentUser(ctx)
     const angler = await currentAngler(ctx, user)
     if (user === null || angler === null || angler.activationState !== 'active') return null
-    const world = await readEngineWorld(ctx, IDLE_ANGLER_RUNTIME)
+    const world = await readWorldPins(ctx, IDLE_ANGLER_RUNTIME)
     const content = (world && IDLE_ANGLER_RUNTIME.content(world.activeContentVersion)) ?? contentV1
     const rows = await ctx.db.query('iaAchievements').withIndex('by_userId_and_achievementId', (q) => q.eq('userId', user._id)).take(MAX_SW_UNLOCKS)
     const unlocked = new Map(rows.map((row) => [row.achievementId, row.unlockedAt]))

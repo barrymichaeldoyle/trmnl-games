@@ -6,7 +6,7 @@ import { mutation, query } from './_generated/server'
 import { appError } from './lib/errors'
 import { currentHero } from './lib/gameProfile'
 import { currentUser, intentReturns, runIntent } from './lib/intent'
-import { readWorld, worldContent } from './world'
+import { readPins, worldContent } from './world'
 
 /**
  * P49 (desk-crawler-badges.md "Celebrating in the companion"): Desk Crawler's badges earned since the owner last
@@ -33,7 +33,7 @@ export const fresh = query({
     const seen = hero.achievementsSeenAt ?? BADGES_RELEASED_AT
     const rows = await ctx.db.query('heroAchievements').withIndex('by_userId_and_unlockedAt', (q) => q.eq('userId', user._id).gt('unlockedAt', seen)).order('desc').take(MAX_NEW_BADGES)
     if (rows.length === 0) return { badges: [], newest: seen }
-    const world = await readWorld(ctx)
+    const world = await readPins(ctx)
     const publication = world?.publishedPublicationId ? await ctx.db.get(world.publishedPublicationId) : null
     const stats = publication && publication.state === 'published' ? await ctx.db.query('achievementStats').withIndex('by_publicationId', (q) => q.eq('publicationId', publication._id)).unique() : null
     const share = (id: string) => (stats && stats.totalPlayers > 0 && (stats.counts[id] ?? 0) > 0 ? (stats.counts[id] ?? 0) / stats.totalPlayers : null)

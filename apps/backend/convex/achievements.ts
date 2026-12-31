@@ -11,7 +11,7 @@ import { ACHIEVEMENTS_VERSION } from '@trmnl-games/desk-crawler/content/achievem
 import { familyProgress, withinReach, withinReachBy, type WithinReach } from '@trmnl-games/desk-crawler/sim/core/achievements'
 import { achievementGoal } from '@trmnl-games/desk-crawler/content/achievementGoals'
 import type { ContentCatalog } from '@trmnl-games/desk-crawler/sim/core/types'
-import { readWorld, worldContent } from './world'
+import { readPins, worldContent } from './world'
 
 /**
  * The owner's achievements (achievements.md, D65): unlock rows, per-family
@@ -25,7 +25,7 @@ export const mine = query({
     const user = await currentUser(ctx)
     const hero = await currentHero(ctx, user)
     if (user === null || hero === null || hero.activationState !== 'active') return null
-    const world = await readWorld(ctx)
+    const world = await readPins(ctx)
     const content = worldContent(world)
     const rows = await ctx.db.query('heroAchievements').withIndex('by_userId_and_achievementId', (q) => q.eq('userId', user._id)).take(MAX_UNLOCK_ROWS)
     const unlocked = new Map(rows.map((row) => [row.achievementId, row.unlockedAt]))
@@ -67,7 +67,7 @@ export const near = query({
     const user = await currentUser(ctx)
     const hero = await currentHero(ctx, user)
     if (user === null || hero === null || hero.activationState !== 'active') return null
-    const content = worldContent(await readWorld(ctx))
+    const content = worldContent(await readPins(ctx))
     const isUnlocked = async (id: string) => (await ctx.db.query('heroAchievements').withIndex('by_userId_and_achievementId', (q) => q.eq('userId', user._id).eq('achievementId', id)).unique()) !== null
     return (await withinReachBy(achievementState(hero, await keepsakeTotal(ctx, user._id)), content, isUnlocked)).map((item) => reachView(item, content))
   },

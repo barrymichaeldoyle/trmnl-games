@@ -10,6 +10,24 @@ export async function readEngineWorld(ctx: QueryCtx, runtime: EngineRuntime<unkn
     .unique()
 }
 
+/** What a live query needs of the world when it does not show the tick itself (D278). */
+export type WorldPins = Pick<Doc<'worldState'>, 'activeContentVersion' | 'worldSeed' | 'publishedPublicationId'>
+
+const pinsRow = async (ctx: QueryCtx, runtime: EngineRuntime<unknown>) => await ctx.db.query('worldPins').withIndex('by_game', (q) => q.eq('game', runtime.slug)).unique()
+
+/** The world's pins, from the world itself until the first tick has copied them. */
+export async function readWorldPins(ctx: QueryCtx, runtime: EngineRuntime<unknown>): Promise<WorldPins | null> {
+  return ((await pinsRow(ctx, runtime)) as WorldPins | null) ?? (await readEngineWorld(ctx, runtime))
+}
+
+/** Copy the world's pins, writing only a difference. Call with the world as the transaction leaves it. */
+export async function syncWorldPins(ctx: MutationCtx, runtime: EngineRuntime<unknown>, world: WorldPins): Promise<void> {
+  const { activeContentVersion, worldSeed, publishedPublicationId } = world
+  const row = await pinsRow(ctx, runtime)
+  if (row === null) await ctx.db.insert('worldPins', { game: runtime.slug, activeContentVersion, worldSeed, ...(publishedPublicationId === undefined ? {} : { publishedPublicationId }) })
+  else if (row.activeContentVersion !== activeContentVersion || row.worldSeed !== worldSeed || row.publishedPublicationId !== publishedPublicationId) await ctx.db.patch(row._id, { activeContentVersion, worldSeed, publishedPublicationId })
+}
+
 /** Idempotently create the world singleton. The seed is server-only and never returned by public functions. */
 export async function getOrCreateEngineWorld(ctx: MutationCtx, runtime: EngineRuntime<unknown>): Promise<Doc<'worldState'>> {
   const existing = await readEngineWorld(ctx, runtime)
@@ -35,5 +53,6 @@ export async function setEngineContentVersion(ctx: MutationCtx, runtime: EngineR
   const world = await getOrCreateEngineWorld(ctx, runtime)
   if (world.activeRunId !== undefined) throw new Error('a run is active; retry after it completes')
   await ctx.db.patch(world._id, { activeContentVersion: contentVersion })
+  await syncWorldPins(ctx, runtime, { ...world, activeContentVersion: contentVersion })
   return { from: world.activeContentVersion, to: contentVersion }
 }

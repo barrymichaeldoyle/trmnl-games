@@ -259,6 +259,18 @@ export default defineSchema({
     asOfTick: v.number(),
   }).index('by_biomeId', ['biomeId']),
 
+  /**
+   * D278: the parts of a game's world that change at most hourly, one row per game. A tick writes the world row when it
+   * starts and when it ends, so a live query that read it for its catalog or publication ran again both times. Copied
+   * from the world in the transactions that change it, and checked at every tick's start. The seed is server-only.
+   */
+  worldPins: defineTable({
+    game: v.string(),
+    activeContentVersion: v.string(),
+    worldSeed: v.string(),
+    publishedPublicationId: v.optional(v.union(v.id('leaderboardPublications'), v.id('iaLeaderboardPublications'))),
+  }).index('by_game', ['game']),
+
   /** Server-controlled game lifecycle (idle-angler.md "Architecture"): one row per game once an admin sets its status. */
   platformGames: defineTable({
     slug: gameSlug,

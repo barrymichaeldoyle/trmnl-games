@@ -5,7 +5,7 @@ import type { Id } from '../_generated/dataModel'
 import { mutation, query } from '../_generated/server'
 import { appError } from '../lib/errors'
 import { currentUser, runIntent } from '../lib/intent'
-import { readEngineWorld } from '../lib/engine/world'
+import { readWorldPins } from '../lib/engine/world'
 import { intentResult, strip } from './anglers'
 import { currentAngler } from './profile'
 import { IDLE_ANGLER_RUNTIME } from './runtime'
@@ -35,7 +35,7 @@ export const fresh = query({
     const seen = angler.achievementsSeenAt ?? BADGES_RELEASED_AT
     const rows = await ctx.db.query('iaAchievements').withIndex('by_userId_and_unlockedAt', (q) => q.eq('userId', user._id).gt('unlockedAt', seen)).order('desc').take(MAX_NEW_BADGES)
     if (rows.length === 0) return { badges: [], newest: seen }
-    const world = await readEngineWorld(ctx, IDLE_ANGLER_RUNTIME)
+    const world = await readWorldPins(ctx, IDLE_ANGLER_RUNTIME)
     const publicationId = world?.publishedPublicationId as unknown as Id<'iaLeaderboardPublications'> | undefined
     const stats = publicationId ? await ctx.db.query('iaAchievementStats').withIndex('by_publicationId', (q) => q.eq('publicationId', publicationId)).unique() : null
     const percent = (id: string) => {

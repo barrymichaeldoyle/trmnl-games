@@ -10,7 +10,7 @@ import { readEngineWorld } from '../lib/engine/world'
 import { fromAnglerState, toAnglerState } from './adapter'
 import { awardAfterAnglerIntent } from './achievements'
 import { asCatch, speciesName } from './dockFull'
-import { HELD_REFUSAL, REFUSAL, commandLog, intentResult, playableAngler, shopIntent, strip, worldContentOf } from './anglers'
+import { HELD_REFUSAL, REFUSAL, commandLog, intentResult, pinnedContentOf, playableAngler, shopIntent, strip, worldContentOf } from './anglers'
 import { currentAngler } from './profile'
 import { BOARD_DEPTH, OPEN_AWARD_DEPTH, byWallOrder, readBoard, topRows } from './records'
 import { IDLE_ANGLER_RUNTIME } from './runtime'
@@ -224,7 +224,7 @@ export const trophies = query({
     const user = await currentUser(ctx)
     const angler = await currentAngler(ctx, user)
     if (angler === null) return null
-    const { content } = await worldContentOf(ctx)
+    const { content } = await pinnedContentOf(ctx)
     const wall = await ctx.db.query('iaTrophies').withIndex('by_anglerId_and_kind', (q) => q.eq('anglerId', angler._id).eq('kind', 'fish')).take(MOUNTED_MAX)
     const medals = await ctx.db.query('iaTrophies').withIndex('by_anglerId_and_kind', (q) => q.eq('anglerId', angler._id).eq('kind', 'medal')).order('desc').take(SHELF_PAGE)
     const describe = (t: Doc<'iaTrophies'>) => ({ id: t._id, speciesId: t.speciesId ?? null, name: t.speciesId ? speciesName(content, t.speciesId) : null, grams: t.grams ?? null, water: waterOf(content, t.water).name, at: t.at, peg: t.peg ?? null, place: t.place ?? null, period: t.periodKey ?? null })
@@ -259,7 +259,7 @@ export const opens = query({
   handler: async (ctx) => {
     const user = await currentUser(ctx)
     const angler = await currentAngler(ctx, user)
-    const { content } = await worldContentOf(ctx)
+    const { content } = await pinnedContentOf(ctx)
     if (!content.opens) return null
     const now = Date.now()
     const period = openPeriod(now)
@@ -313,7 +313,7 @@ export const openResult = query({
     const user = await currentUser(ctx)
     const angler = await currentAngler(ctx, user)
     if (angler === null || angler.activationState !== 'active') return null
-    const { content } = await worldContentOf(ctx)
+    const { content } = await pinnedContentOf(ctx)
     if (!content.opens || !unlocked(content, toAnglerState(angler), 'opens')) return null
     const now = Date.now()
     if (openWindow(now).on) return null

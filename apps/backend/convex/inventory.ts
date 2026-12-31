@@ -13,7 +13,7 @@ import { starterKit } from '@trmnl-games/desk-crawler/sim/core/starter'
 import { affixById } from '@trmnl-games/desk-crawler/sim/core/modifiers'
 import { ACTIVE_CONTENT, catalogs } from '@trmnl-games/desk-crawler/content'
 import type { ContentCatalog, HeroState } from '@trmnl-games/desk-crawler/sim/core/types'
-import { readWorld, worldContent } from './world'
+import { readPins, readWorld, worldContent } from './world'
 import { awardAfterIntent } from './lib/achievements'
 import { spareOwners } from './lib/lostProperty'
 import { withCounterDefaults } from '@trmnl-games/desk-crawler/sim/core/starter'
@@ -50,7 +50,7 @@ async function heroItems(ctx: QueryCtx, heroId: Id<'heroes'>): Promise<Doc<'item
     .take(INVENTORY_READ)
 }
 
-const contentOf = async (ctx: QueryCtx): Promise<ContentCatalog> => worldContent(await readWorld(ctx))
+const contentOf = async (ctx: QueryCtx): Promise<ContentCatalog> => worldContent(await readPins(ctx))
 const asBagHero = (hero: Doc<'heroes'>): Pick<HeroState, 'heldItemId' | 'weaponId' | 'armorId' | 'bagCapacity' | 'level' | 'counters'> => ({
   level: hero.level,
   counters: withCounterDefaults(hero.counters),
@@ -307,7 +307,7 @@ export const mine = query({
       workbenchUnlockLevel: content.workbench !== undefined && !workbenchOpen ? (unlockLevel(content, 'workbench') ?? null) : null,
       ladder: bagLadderView(content, hero),
       pouch: pouchView(content, hero),
-      merchant: merchantView(hero, await currentTick(ctx)),
+      merchant: merchantView(hero, hero.merchant === undefined ? 0 : await currentTick(ctx)),
       // D142: the client compares `inStockAt` with its own clock; null means one is in stock now.
       makeover: { price: MAKEOVER_PRICE, gender: hero.gender ?? 'male' },
       nameTag: { price: NAME_TAG_PRICE, inStockAt: ((last) => (last === undefined ? null : last + NAME_TAG_GAP_MS))((await gameProfile(ctx, user._id))?.lastNameTagAt) },

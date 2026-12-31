@@ -263,3 +263,45 @@ describe('lighter ticks (D275)', () => {
     expect((await as(t, 'Ana').query(api.heroes.latestLog, {})).id).toBe(newest._id)
   })
 })
+
+describe('the world row live queries read (D278)', () => {
+  let t: T
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(PUBLISH_SLOT)
+    t = convexTest(schema, modules)
+  })
+  afterEach(() => vi.useRealTimers())
+  const pins = () => t.run(async (ctx) => await ctx.db.query('worldPins').collect())
+  const world = () => t.run(async (ctx) => (await ctx.db.query('worldState').first())!)
+
+  it('is filled by the first tick, follows a publication, and stays put on an ordinary tick', async () => {
+    await seedWorld(t, { lastPublishedAt: PUBLISH_SLOT - HOUR - 1000 })
+    await seedHero(t, {}, 'Ana')
+    expect((await as(t, 'Ana').query(api.leaderboard.view, {})).published).toBe(false)
+    await runTick(t)
+    const first = await pins()
+    expect(first).toHaveLength(1)
+    expect(first[0]).toMatchObject({ game: 'desk-crawler', publishedPublicationId: (await world()).publishedPublicationId })
+    expect(await as(t, 'Ana').query(api.leaderboard.view, {})).toMatchObject({ published: true, own: { rank: 1 } })
+    vi.setSystemTime(PUBLISH_SLOT + 15 * 60_000)
+    await runTick(t)
+    expect(await pins()).toEqual(first)
+    vi.setSystemTime(PUBLISH_SLOT + HOUR)
+    await runTick(t)
+    expect((await pins())[0]!.publishedPublicationId).toBe((await world()).publishedPublicationId)
+    expect((await pins())[0]!.publishedPublicationId).not.toBe(first[0]!.publishedPublicationId)
+  })
+
+  it('switches catalogs with the world, and a tick corrects a row that disagrees', async () => {
+    await seedWorld(t, { lastPublishedAt: PUBLISH_SLOT })
+    await seedHero(t, {}, 'Ana')
+    await runTick(t)
+    await t.mutation(internal.world.setActiveContentVersion, { contentVersion: 'v2' })
+    expect((await pins())[0]!.activeContentVersion).toBe('v2')
+    await t.run(async (ctx) => await ctx.db.patch((await ctx.db.query('worldPins').first())!._id, { activeContentVersion: 'v1' }))
+    vi.setSystemTime(PUBLISH_SLOT + 15 * 60_000)
+    await runTick(t)
+    expect((await pins())[0]!.activeContentVersion).toBe('v2')
+  })
+})

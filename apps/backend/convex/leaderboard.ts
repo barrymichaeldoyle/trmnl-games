@@ -1,10 +1,10 @@
-import { currentHero } from './lib/gameProfile'
+import { currentHeroCard } from './lib/gameProfile'
 import { v } from 'convex/values'
 import type { Doc } from './_generated/dataModel'
 import { internalMutation, query, type MutationCtx } from './_generated/server'
 import { currentUser } from './lib/intent'
 import { maskedEntries } from './lib/rankingRead'
-import { readWorld } from './world'
+import { readPins } from './world'
 import { levelGroup } from '@trmnl-games/desk-crawler/sim/core/stats'
 import { DESK_CRAWLER_RUNTIME } from './lib/engine/deskCrawler'
 import { beginEngineBuild, buildStep, cleanupStep, TOP_ENTRIES } from './lib/engine/publication'
@@ -60,17 +60,19 @@ export const view = query({
   returns: v.any(),
   handler: async (ctx, args) => {
     const board = args.board ?? 'recent_7d'
-    const world = await readWorld(ctx)
+    const world = await readPins(ctx)
     const publication = world?.publishedPublicationId ? await ctx.db.get(world.publishedPublicationId) : null
     if (publication === null || publication.state !== 'published') return { board, published: false as const }
     const user = await currentUser(ctx)
-    const hero = await currentHero(ctx, user)
-    const own = hero
+    // The card names the hero; its document is read only for the level of one that has no rank yet (D278).
+    const current = await currentHeroCard(ctx, user)
+    const own = current
       ? await ctx.db
           .query('heroRanks')
-          .withIndex('by_publicationId_and_board_and_heroId', (q) => q.eq('publicationId', publication._id).eq('board', board).eq('heroId', hero._id))
+          .withIndex('by_publicationId_and_board_and_heroId', (q) => q.eq('publicationId', publication._id).eq('board', board).eq('heroId', current._id))
           .unique()
       : null
+    const hero = current !== null && own === null ? await ctx.db.get(current._id) : null
     const cohortKey = board === 'overall' ? 'all' : (args.cohortKey ?? own?.cohortKey ?? (hero ? levelGroup(hero.level).key : '1-3'))
     const generation = await ctx.db
       .query('leaderboardGenerations')

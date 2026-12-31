@@ -7,10 +7,15 @@ import type { Doc } from './_generated/dataModel'
 import { internalMutation, type MutationCtx, type QueryCtx } from './_generated/server'
 import { DESK_CRAWLER_RUNTIME } from './lib/engine/deskCrawler'
 import { toHeroState } from './sim/runs/adapter'
-import { getOrCreateEngineWorld, readEngineWorld, setEngineContentVersion } from './lib/engine/world'
+import { getOrCreateEngineWorld, readEngineWorld, readWorldPins, setEngineContentVersion, type WorldPins } from './lib/engine/world'
 
 export async function readWorld(ctx: QueryCtx): Promise<Doc<'worldState'> | null> {
   return await readEngineWorld(ctx, DESK_CRAWLER_RUNTIME)
+}
+
+/** Desk Crawler's catalog version and current publication, for queries that do not show the tick (D278). */
+export async function readPins(ctx: QueryCtx): Promise<WorldPins | null> {
+  return await readWorldPins(ctx, DESK_CRAWLER_RUNTIME)
 }
 
 /**

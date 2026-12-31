@@ -7,7 +7,7 @@ import { openIncident, recoverIncidents } from '../../incidents'
 import { mergeCounts } from '../achievements'
 import { beginEngineBuild, carriesRarity } from './publication'
 import { typedTables, type EngineRuntime } from './runtime'
-import { getOrCreateEngineWorld } from './world'
+import { getOrCreateEngineWorld, syncWorldPins } from './world'
 
 /**
  * Tick orchestration shared by every game (simulation.md). One logical tick per
@@ -93,6 +93,7 @@ export async function startRun(ctx: MutationCtx, runtime: EngineRuntime<unknown>
     ...(zeroCounts(runtime) as { processed: number; eligible: number; skippedDormant: number; quarantined: number; deaths: number; levelUps: number; heldFinds: number }),
     recoveryAttempts: 0,
   })
+  await syncWorldPins(ctx, runtime, world)
   await ctx.db.patch(world._id, { currentTick: tick, lastStartedWallSlot: wallSlot, activeRunId: runId })
   const scheduled = await ctx.scheduler.runAfter(0, runtime.refs.simulateBatch, { runId, expectedSequence: 0 })
   await ctx.db.patch(runId, { nextScheduledFunctionId: scheduled })

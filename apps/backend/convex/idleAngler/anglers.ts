@@ -10,7 +10,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from '../_generated/
 import { appError } from '../lib/errors'
 import { pagePublic } from '../lib/publicPage'
 import { currentUser, intentReturns, isIntentRefusal, runIntent, type IntentRefusal, type IntentResult } from '../lib/intent'
-import { readEngineWorld } from '../lib/engine/world'
+import { readEngineWorld, readWorldPins, type WorldPins } from '../lib/engine/world'
 import { fromAnglerState, toAnglerState } from './adapter'
 import { waterCounts } from './presence'
 import { currentAngler, idleAnglerProfile, syncAnglerPublic } from './profile'
@@ -33,6 +33,12 @@ export const HELD_REFUSAL = 'That fish is set aside. Let it go first.'
 
 export async function worldContentOf(ctx: QueryCtx): Promise<{ world: Doc<'worldState'> | null; content: IdleAnglerCatalog }> {
   const world = await readEngineWorld(ctx, IDLE_ANGLER_RUNTIME)
+  return { world, content: (world && IDLE_ANGLER_RUNTIME.content(world.activeContentVersion)) ?? contentV1 }
+}
+
+/** The catalog and seed for queries that do not show the tick itself, so they run once per tick, not three times (D278). */
+export async function pinnedContentOf(ctx: QueryCtx): Promise<{ world: WorldPins | null; content: IdleAnglerCatalog }> {
+  const world = await readWorldPins(ctx, IDLE_ANGLER_RUNTIME)
   return { world, content: (world && IDLE_ANGLER_RUNTIME.content(world.activeContentVersion)) ?? contentV1 }
 }
 
@@ -226,7 +232,7 @@ export const dock = query({
     const profile = user ? await idleAnglerProfile(ctx, user._id) : null
     const angler = await currentAngler(ctx, user)
     if (user === null || angler === null) return { gameState: profile?.state ?? null, angler: null }
-    const { world, content } = await worldContentOf(ctx)
+    const { world, content } = await pinnedContentOf(ctx)
     const now = Date.now()
     const state = toAnglerState(angler)
     const logged = speciesLogged(content, angler.logbook)
@@ -318,7 +324,7 @@ export const dock = query({
         awayGrams: away.flatMap((l) => (l.detail.grams === undefined ? [] : [l.detail.grams])),
       },
       nextTickAt: IDLE_ANGLER_SCHEDULE.nextSlotAfter(now),
-      worldTick: world?.currentTick ?? 0,
+      worldTick: angler.lastTick,
       // D162: content v2's goal, slate, season and wall; absent under v1.
       full: fullDock(content, angler, catches, mounted, now, user.trmnlUtcOffset) ?? null,
       // D240: this weekend's Open at the angler's water, named from Monday so there is time to set up for it.
@@ -342,7 +348,7 @@ export const logbook = query({
     const user = await currentUser(ctx)
     const angler = await currentAngler(ctx, user)
     if (angler === null) return null
-    const { content } = await worldContentOf(ctx)
+    const { content } = await pinnedContentOf(ctx)
     // Issue #6: once the wall is open, each logged species shows the weight a fish needs to be mounted.
     const trophyRule = content.trophies && unlocked(content, toAnglerState(angler), 'trophies') ? content.trophies : null
     return content.waters.map((w) => ({

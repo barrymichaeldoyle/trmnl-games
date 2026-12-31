@@ -6,7 +6,7 @@ import { appError } from './lib/errors'
 import { currentUser, intentReturns, runIntent } from './lib/intent'
 import { ALIAS_RULE, normalizeAlias } from './lib/names'
 import { pagePublic } from './lib/publicPage'
-import { readWorld, worldContent } from './world'
+import { readPins, worldContent } from './world'
 
 /**
  * Following (D143, friends.md). One-way, silent follows of public hero pages, per account. A follow is never shown
@@ -99,7 +99,7 @@ export const list = query({
     const user = await currentUser(ctx)
     const own = await currentHero(ctx, user)
     if (user === null || own === null) return null
-    const world = await readWorld(ctx)
+    const world = await readPins(ctx)
     const content = worldContent(world)
     const publication = world?.publishedPublicationId ? await ctx.db.get(world.publishedPublicationId) : null
     const published = publication !== null && publication.state === 'published' ? publication : null

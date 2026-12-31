@@ -6,7 +6,7 @@ import { query, type MutationCtx, type QueryCtx } from '../_generated/server'
 import { currentUser } from '../lib/intent'
 import { PRESENCE_MEMBERS_MAX, type PresenceTally } from '../lib/engine/runner'
 import { samePresence } from '../lib/presence'
-import { worldContentOf } from './anglers'
+import { pinnedContentOf } from './anglers'
 import { currentAngler, currentAnglerCard } from './profile'
 
 /**
@@ -90,7 +90,7 @@ export const here = query({
   handler: async (ctx) => {
     const angler = await currentAngler(ctx, await currentUser(ctx))
     if (angler === null || angler.activationState !== 'active' || angler.status !== 'fishing' || angler.travelTo !== undefined) return null
-    const { content } = await worldContentOf(ctx)
+    const { content } = await pinnedContentOf(ctx)
     const company = await waterCompany(ctx, angler, angler.waterId, PRESENCE_MEMBERS_MAX, content)
     return { waterId: angler.waterId, others: company.others, named: [...company.named] }
   },
