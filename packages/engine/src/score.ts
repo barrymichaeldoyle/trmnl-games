@@ -3,7 +3,7 @@
  * Times are UTC epoch milliseconds supplied by the caller; nothing reads a clock.
  *
  * D202: the two recent boards are calendar periods in UTC, Today (from 00:00) and This week (from Monday 00:00), as
- * Idle Angler's and Paper Lives' weekly boards and the keepsakes are. The stored names `xp24h`/`xp7d` (and the board
+ * Idle Angler's weekly boards and the keepsakes are. The stored names `xp24h`/`xp7d` (and the board
  * keys `recent_24h`/`recent_7d`) keep their old spelling; they now hold today's and this week's XP.
  */
 export const HOUR_MS = 3_600_000

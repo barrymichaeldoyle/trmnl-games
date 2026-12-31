@@ -90,7 +90,6 @@ import type * as platformProfile from "../platformProfile.js";
 import type * as presence from "../presence.js";
 import type * as profiles from "../profiles.js";
 import type * as raids from "../raids.js";
-import type * as retiredGames from "../retiredGames.js";
 import type * as roster from "../roster.js";
 import type * as sim_runs_adapter from "../sim/runs/adapter.js";
 import type * as sim_runs_tick from "../sim/runs/tick.js";
@@ -189,7 +188,6 @@ declare const fullApi: ApiFromModules<{
   presence: typeof presence;
   profiles: typeof profiles;
   raids: typeof raids;
-  retiredGames: typeof retiredGames;
   roster: typeof roster;
   "sim/runs/adapter": typeof sim_runs_adapter;
   "sim/runs/tick": typeof sim_runs_tick;

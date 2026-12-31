@@ -168,15 +168,6 @@ export const alertPreferences = v.object({
   /** D115: Idle Angler's kinds; absent means off. Devices and quiet hours are shared by both games. */
   coolerFull: v.optional(v.boolean()),
   baitOut: v.optional(v.boolean()),
-  /** The switches of the games retired in D272: unread and unwritten, kept because owners' stored preferences carry them. */
-  majorDecision: v.optional(v.boolean()),
-  lifeEnded: v.optional(v.boolean()),
-  newArrival: v.optional(v.boolean()),
-  bedsRipe: v.optional(v.boolean()),
-  newSeed: v.optional(v.boolean()),
-  deskTaken: v.optional(v.boolean()),
-  leadLost: v.optional(v.boolean()),
-  bell: v.optional(v.boolean()),
   quietStart: v.number(),
   quietEnd: v.number(),
   /** Set when the last device's subscription went stale and both kinds turned off; Settings says why. */
@@ -206,8 +197,6 @@ export const logKind = v.union(
 
 /** Every registered game (packages/platform). Storage accepts any of them; each write path still names its own game. */
 export const gameSlug = v.union(v.literal('desk-crawler'), v.literal('idle-angler'))
-/** What stored rows may carry: production still holds rows of the games retired in D272, and no code writes their slugs. */
-const storedGameSlug = v.union(gameSlug, v.literal('paper-lives'), v.literal('little-plot'), v.literal('pixel-wars'))
 export const gameStatus = v.union(v.literal('hidden'), v.literal('preview'), v.literal('live'))
 
 /** D149: a hero's look; chosen free at creation, changed later with a makeover. */
@@ -831,7 +820,7 @@ export default defineSchema({
 
 
   operationReceipts: defineTable({
-    scope: v.optional(v.union(v.literal('platform'), v.literal('desk-crawler'), v.literal('idle-angler'), v.literal('paper-lives'), v.literal('little-plot'), v.literal('pixel-wars'))),
+    scope: v.optional(v.union(v.literal('platform'), v.literal('desk-crawler'), v.literal('idle-angler'))),
     userId: v.id('users'),
     operationId: v.string(),
     operation: v.string(),
@@ -1034,7 +1023,7 @@ export default defineSchema({
     .index('by_at', ['at']),
 
   trmnlGrants: defineTable({
-    gameSlug: v.optional(storedGameSlug),
+    gameSlug: v.optional(gameSlug),
     userId: v.id('users'),
     tokenHash: v.string(),
     // Reused revoked credentials authorize only the freshly verified UUID.
@@ -1067,7 +1056,7 @@ export default defineSchema({
     .index('by_expiresAt', ['expiresAt']),
 
   trmnlInstallAttempts: defineTable({
-    gameSlug: v.optional(storedGameSlug),
+    gameSlug: v.optional(gameSlug),
     userId: v.id('users'),
     grantId: v.id('trmnlGrants'),
     state: v.union(v.literal('pending'), v.literal('completed'), v.literal('expired')),
@@ -1082,7 +1071,7 @@ export default defineSchema({
     .index('by_expiresAt', ['expiresAt']),
 
   trmnlInstances: defineTable({
-    gameSlug: v.optional(storedGameSlug),
+    gameSlug: v.optional(gameSlug),
     grantId: v.id('trmnlGrants'),
     userId: v.id('users'),
     uuid: v.string(),
