@@ -1,7 +1,7 @@
 // @vitest-environment edge-runtime
 import { convexTest } from 'convex-test'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api } from '@trmnl-games/backend/api'
+import { api, internal } from '@trmnl-games/backend/api'
 import schema from '../../apps/backend/convex/schema'
 import { setCurrentHero } from '../../apps/backend/convex/lib/gameProfile'
 import { RARITY_TALLY_MS } from '../../apps/backend/convex/lib/engine/publication'
@@ -110,5 +110,108 @@ describe('rarity is counted every six hours (D273)', () => {
     expect(again.talliedAt).toBe(first.scoreAt + RARITY_TALLY_MS)
     expect(again.totalPlayers).toBe(2)
     expect(again.counts.levels_4).toBe(1)
+  })
+})
+
+describe('a finished recap is counted once (D274)', () => {
+  let t: T
+  beforeEach(() => {
+    vi.useFakeTimers()
+    t = convexTest(schema, modules)
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const NIGHT_END = Date.UTC(2026, 9, 3, 7)
+  const UUID = 'uuid-ana'
+
+  /** An active installation, and eight ticks of adventures before the night ends. */
+  async function playedNight() {
+    vi.setSystemTime(NIGHT_END - 2 * HOUR)
+    await seedWorld(t, { lastPublishedAt: NIGHT_END - 2 * HOUR })
+    const heroId = await seedHero(t, {}, 'Ana')
+    await withProfile(t, heroId)
+    const instanceId = await t.run(async (ctx) => {
+      const userId = (await ctx.db.get(heroId))!.userId
+      const grantId = await ctx.db.insert('trmnlGrants', { userId, tokenHash: 'hash', state: 'active', createdAt: Date.now() } as never)
+      return await ctx.db.insert('trmnlInstances', { grantId, userId, uuid: UUID, state: 'active', confirmedBy: 'success_callback', createdAt: Date.now() })
+    })
+    for (let i = 0; i < 8; i += 1) {
+      vi.setSystemTime(NIGHT_END - 2 * HOUR + i * 15 * 60_000 + 1000)
+      await runTick(t)
+    }
+    return { heroId, instanceId }
+  }
+  const poll = async (now: number, utcOffset = 0) => {
+    const result = await t.query(internal.trmnlPayload.forInstance, { tokenHash: 'hash', uuid: UUID, now, instanceName: null, utcOffset })
+    if (result?.outcome !== 'payload') throw new Error('no payload')
+    return result
+  }
+
+  it('waits for the period to settle, stores the digest, then answers from it', async () => {
+    const { heroId, instanceId } = await playedNight()
+    expect((await poll(NIGHT_END + 60_000)).recap).toBeUndefined()
+    const now = NIGHT_END + 20 * 60_000
+    const first = await poll(now)
+    expect(first.payload.recap.events).toBeGreaterThan(0)
+    expect(first.recap).toMatchObject({ heroId, to: NIGHT_END })
+    await t.mutation(internal.trmnl.recordScreenServed, { instanceId, at: now, recap: first.recap! })
+    // Without its log the period could only be answered from the stored digest.
+    await t.run(async (ctx) => { for (const log of await ctx.db.query('tickLogs').collect()) await ctx.db.delete(log._id) })
+    const second = await poll(now + 60_000)
+    expect(second.payload.recap).toEqual(first.payload.recap)
+    expect(second.recap).toBeUndefined()
+    expect(second.screenServedFor).toBeUndefined()
+  })
+
+  it('counts again for another period, another offset and another hero', async () => {
+    const { instanceId } = await playedNight()
+    const now = NIGHT_END + 20 * 60_000
+    await t.mutation(internal.trmnl.recordScreenServed, { instanceId, at: now, recap: (await poll(now)).recap! })
+    expect((await poll(now + 12 * HOUR)).recap?.to).toBe(NIGHT_END + 12 * HOUR)
+    expect((await poll(now, 3600)).recap?.to).toBe(NIGHT_END - HOUR)
+    const other = await seedHero(t, {}, 'Bo')
+    await t.run(async (ctx) => {
+      const row = (await ctx.db.get(instanceId))!
+      await ctx.db.patch(instanceId, { recap: { ...row.recap!, heroId: other } })
+    })
+    expect((await poll(now)).recap).toBeDefined()
+  })
+})
+
+describe('smaller hero documents (D274)', () => {
+  it('shrinks an old visit checkpoint on the tick without changing what the return recap says', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(SLOT)
+    const t = convexTest(schema, modules)
+    await seedWorld(t, { lastPublishedAt: SLOT - 1000 })
+    const heroId = await seedHero(t, {}, 'Ana')
+    await t.run(async (ctx) => {
+      const hero = (await ctx.db.get(heroId))!
+      await ctx.db.patch(heroId, { companionVisitBaseline: { at: SLOT - HOUR, level: 1, lifetimeXp: 0, logSequence: hero.logSequence, counters: hero.counters } })
+    })
+    await runTick(t)
+    const hero = await t.run(async (ctx) => (await ctx.db.get(heroId))!)
+    expect(Object.keys(hero.companionVisitBaseline!.counters).sort()).toEqual(['combatWins', 'deaths', 'goldEarned', 'itemsFound'])
+    expect((await as(t, 'Ana').query(api.heroes.returnSummary, {})).counters).toMatchObject({ combatWins: hero.counters.combatWins })
+    vi.useRealTimers()
+  })
+
+  it('gives the Hero page the badges the Achievements page lists', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(SLOT)
+    const t = convexTest(schema, modules)
+    await seedWorld(t, { lastPublishedAt: SLOT - 1000 })
+    const heroId = await seedHero(t, {}, 'Ana')
+    await runTick(t)
+    const both = async () => ({ near: await as(t, 'Ana').query(api.achievements.near, {}), all: (await as(t, 'Ana').query(api.achievements.mine, {})).withinReach })
+    const before = await both()
+    expect(before.near!.length).toBeGreaterThan(0)
+    expect(before.near).toEqual(before.all)
+    // Another hero of the account already earned the nearest one.
+    await t.run(async (ctx) => await ctx.db.insert('heroAchievements', { userId: (await ctx.db.get(heroId))!.userId, heroId, achievementId: before.near![0]!.id, unlockedAt: Date.now(), tick: 1, catalogVersion: 1 }))
+    const after = await both()
+    expect(after.near!.map((item) => item.id)).not.toContain(before.near![0]!.id)
+    expect(after.near).toEqual(after.all)
+    vi.useRealTimers()
   })
 })

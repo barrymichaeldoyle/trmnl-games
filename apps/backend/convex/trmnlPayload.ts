@@ -1,7 +1,8 @@
 import { currentHero, gameProfile, isDeskCrawler } from './lib/gameProfile'
 import { maskRaidSummaries } from './lib/raids'
 import { sceneEvent } from './lib/heroScene'
-import { v } from 'convex/values'
+import { v, type Infer } from 'convex/values'
+import { storedRecap } from './schema'
 import { internalQuery, query, type QueryCtx } from './_generated/server'
 import type { Doc } from './_generated/dataModel'
 import { currentUser } from './lib/intent'
@@ -9,7 +10,7 @@ import { floorCompany } from './lib/presence'
 
 import { bagUsed as countBag } from '@trmnl-games/desk-crawler/sim/core/bag'
 import { potionsHeld } from '@trmnl-games/desk-crawler/sim/core/potions'
-import { buildPayload, MAX_LOGS, MAX_RECAP_EVENTS, recapPeriod, type PayloadInput, BADGE_WINDOW_MS, MAX_BADGE_UNLOCKS } from '@trmnl-games/desk-crawler/payload'
+import { buildPayload, digestRecap, MAX_LOGS, MAX_RECAP_EVENTS, RECAP_DIGEST_VERSION, recapPeriod, type PayloadInput, type RecapDigest, BADGE_WINDOW_MS, MAX_BADGE_UNLOCKS } from '@trmnl-games/desk-crawler/payload'
 import { readWorld, worldContent } from './world'
 import { readDeviceRanking } from './lib/rankingRead'
 import { keepsakeCode, keepsakeGrant } from './lib/keepsakes'
@@ -40,12 +41,16 @@ export const INSTALL_RENDER_MS = 30 * 60_000
 export const screenFetchedAfterInstall = (instance: { createdAt: number; lastScreenServedAt?: number }) =>
   instance.lastScreenServedAt !== undefined && instance.lastScreenServedAt - instance.createdAt >= INSTALL_RENDER_MS
 
+type StoredRecap = Infer<typeof storedRecap>
+/** D274: how long after a period ends its digest may be kept: a tick that began before the end has long committed by then. */
+const RECAP_SETTLE_MS = 10 * 60_000
+
 export const forInstance = internalQuery({
   args: { gameSlug: v.optional(v.literal('desk-crawler')), tokenHash: v.string(), uuid: v.string(), now: v.number(), instanceName: v.union(v.string(), v.null()), utcOffset: v.optional(v.union(v.number(), v.null())), locale: v.optional(v.union(v.string(), v.null())) },
   returns: v.union(
     v.null(),
     v.object({ outcome: v.literal('recoverable') }),
-    v.object({ outcome: v.literal('payload'), payload: v.any(), keepsakeCode: v.union(v.string(), v.null()), recordUserFor: v.optional(v.id('users')), screenServedFor: v.optional(v.id('trmnlInstances')) }),
+    v.object({ outcome: v.literal('payload'), payload: v.any(), keepsakeCode: v.union(v.string(), v.null()), recordUserFor: v.optional(v.id('users')), screenServedFor: v.optional(v.id('trmnlInstances')), recap: v.optional(storedRecap) }),
   ),
   handler: async (ctx, args) => {
     const instance = await ctx.db
@@ -63,7 +68,7 @@ export const forInstance = internalQuery({
     const user = await ctx.db.get(instance.userId)
     if (user === null || user.state !== 'active' || (await gameProfile(ctx, user._id))?.state === 'deleting') return null
 
-    const payload = await payloadFor(ctx, user, args.now, args.instanceName, args.utcOffset ?? null)
+    const { payload, freshRecap } = await payloadFor(ctx, user, args.now, args.instanceName, args.utcOffset ?? null, { stored: instance.recap })
     // Device envelope only: canonical/owner-preview payload never contains a claim code.
     const week = keepsakeWeek(args.now)
     const collection = await ctx.db.query('deskKeepsakes').withIndex('by_userId', (q) => q.eq('userId', user._id)).unique()
@@ -73,7 +78,7 @@ export const forInstance = internalQuery({
     // data-model.md: `lastScreenServedAt` is telemetry written at most once an hour per instance; the companion reads it to
     // know TRMNL has fetched this installation's screen at least once.
     const screenStale = instance.lastScreenServedAt === undefined || args.now - instance.lastScreenServedAt >= SCREEN_SERVED_THROTTLE_MS
-    return { outcome: 'payload' as const, payload, keepsakeCode: codeGrant ? keepsakeCode(codeGrant.tokenHash, user._id, week) : null, ...(userChanged ? { recordUserFor: user._id } : {}), ...(screenStale ? { screenServedFor: instance._id } : {}) }
+    return { outcome: 'payload' as const, payload, keepsakeCode: codeGrant ? keepsakeCode(codeGrant.tokenHash, user._id, week) : null, ...(userChanged ? { recordUserFor: user._id } : {}), ...(screenStale || freshRecap ? { screenServedFor: instance._id } : {}), ...(freshRecap ? { recap: freshRecap } : {}) }
   },
 })
 
@@ -108,11 +113,11 @@ export const setupScreenFor = internalQuery({
     if (!grant || !isDeskCrawler(grant) || grant.state !== 'active' || grant.authorizedUuid) return null
     const user = await ctx.db.get(grant.userId)
     if (user === null || user.state !== 'active' || (await gameProfile(ctx, user._id))?.state === 'deleting') return null
-    return { payload: await payloadFor(ctx, user, args.now, args.instanceName, args.utcOffset ?? null, true) }
+    return { payload: (await payloadFor(ctx, user, args.now, args.instanceName, args.utcOffset ?? null, { unlinked: true })).payload }
   },
 })
 
-async function payloadFor(ctx: QueryCtx, user: Doc<'users'>, now: number, instanceName: string | null, utcOffset: number | null, unlinked = false) {
+async function payloadFor(ctx: QueryCtx, user: Doc<'users'>, now: number, instanceName: string | null, utcOffset: number | null, { unlinked = false, stored }: { unlinked?: boolean; stored?: StoredRecap | undefined } = {}) {
   const world = await readWorld(ctx)
   const content = worldContent(world)
   // D257: an unconfirmed screen gets the setup screen even when the owner's hero is active on another screen.
@@ -128,6 +133,7 @@ async function payloadFor(ctx: QueryCtx, user: Doc<'users'>, now: number, instan
   let bagUsed = 0
   let logs: PayloadInput['logs'] = []
   let activity: PayloadInput['activity']
+  let freshRecap: StoredRecap | undefined
   let latestEvent: { kind: string; outcome?: { variant: string; [key: string]: unknown } } | null = null
   let newestEvent: { kind: string; outcome?: { variant: string; [key: string]: unknown }; title?: string } | null = null
   if (hero) {
@@ -162,12 +168,20 @@ async function payloadFor(ctx: QueryCtx, user: Doc<'users'>, now: number, instan
     logs = recent.map((log, index) => ({ at: log.at, kind: log.kind, summary: summaries[index]!, deltas: displayLogDeltas(log), ...compactLine(log) }))
     // The most recently completed night or day period in the owner's local time (D75), the same one buildPayload labels.
     const period = recapPeriod(now, utcOffset)
-    const window = await ctx.db
-      .query('tickLogs')
-      .withIndex('by_heroId_and_at_and_sequence', (q) => q.eq('heroId', hero._id).gt('at', period.from).lte('at', period.to))
-      .order('desc')
-      .take(MAX_RECAP_EVENTS + 1)
-    activity = { entries: window.slice(0, MAX_RECAP_EVENTS), truncated: window.length > MAX_RECAP_EVENTS }
+    // D274: a finished period cannot change, so its digest is counted once and then read from the installation.
+    if (stored !== undefined && stored.v === RECAP_DIGEST_VERSION && stored.heroId === hero._id && stored.to === period.to) {
+      // The version check stands for the totals' names, which storage keeps open.
+      activity = { digest: stored.digest as unknown as RecapDigest }
+    } else {
+      const window = await ctx.db
+        .query('tickLogs')
+        .withIndex('by_heroId_and_at_and_sequence', (q) => q.eq('heroId', hero._id).gt('at', period.from).lte('at', period.to))
+        .order('desc')
+        .take(MAX_RECAP_EVENTS + 1)
+      const digest = digestRecap(window.slice(0, MAX_RECAP_EVENTS), period, window.length > MAX_RECAP_EVENTS)
+      activity = { digest }
+      if (now >= period.to + RECAP_SETTLE_MS) freshRecap = { v: RECAP_DIGEST_VERSION, heroId: hero._id, to: period.to, digest: { ...digest, arrivals: [...digest.arrivals] } }
+    }
     // The scene follows the newest gameplay event; the celebration follows the newest log, which may be an achievement (D65).
     // D112: to-do lines follow their tick's story, so neither the scene nor the celebration ever follows one.
     // P35: a career line (a goal reached, a feature unlocked) is a celebration, never a scene.
@@ -250,7 +264,7 @@ async function payloadFor(ctx: QueryCtx, user: Doc<'users'>, now: number, instan
     // D216: the floor's other heroes, three named at most.
     ...(hero ? { company: await deviceCompany(ctx, hero) } : {}),
   })
-  return payload
+  return { payload, freshRecap }
 }
 
 /** D216: the three highest-level others on the hero's floor by public name, and the head count. */
@@ -272,7 +286,7 @@ export const mine = query({
     if (user === null || user.state !== 'active' || (await gameProfile(ctx, user._id))?.state === 'deleting') return null
     const hero = await currentHero(ctx, user)
     if (hero === null || hero.activationState !== 'active') return null
-    return await payloadFor(ctx, user, now, null, utcOffset ?? null)
+    return (await payloadFor(ctx, user, now, null, utcOffset ?? null)).payload
   },
 })
 

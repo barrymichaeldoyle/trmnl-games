@@ -6,6 +6,7 @@ import type { GameSlug } from '@trmnl-games/platform'
 import { isAdminIdentity } from './lib/adminAccess'
 import { gameStatusOf } from './platform'
 import { v } from 'convex/values'
+import { storedRecap } from './schema'
 import { internal } from './_generated/api'
 import type { Doc, Id } from './_generated/dataModel'
 import { action, internalMutation, internalQuery, mutation, query, type MutationCtx } from './_generated/server'
@@ -332,14 +333,14 @@ export const recordTrmnlUser = internalMutation({
   },
 })
 
-/** Screen telemetry (data-model.md): the route calls this at most once an hour per instance, outside the response's critical path. */
+/** Screen telemetry (data-model.md): the route calls this at most once an hour per instance, and once more when a finished period's recap is first counted (D274), outside the response's critical path. */
 export const recordScreenServed = internalMutation({
-  args: { instanceId: v.id('trmnlInstances'), at: v.number() },
+  args: { instanceId: v.id('trmnlInstances'), at: v.number(), recap: v.optional(storedRecap) },
   returns: v.null(),
-  handler: async (ctx, { instanceId, at }) => {
+  handler: async (ctx, { instanceId, at, recap }) => {
     const instance = await ctx.db.get(instanceId)
     if (instance === null || (instance.lastScreenServedAt ?? 0) >= at) return null
-    await ctx.db.patch(instanceId, { lastScreenServedAt: at })
+    await ctx.db.patch(instanceId, { lastScreenServedAt: at, ...(recap === undefined ? {} : { recap }) })
     // D229: a screen fetched is the owner's sign of life; a hero or angler having a lie-down gets up.
     await wakeOwnerOf(ctx, instance)
     return null

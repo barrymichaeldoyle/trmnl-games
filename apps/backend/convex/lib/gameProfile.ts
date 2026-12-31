@@ -85,3 +85,6 @@ export async function setCurrentHero(ctx: MutationCtx, user: Doc<'users'>, heroI
   else await ctx.db.insert('deskCrawlerProfiles', { userId: user._id, state: 'active', ...pointer, createdAt: Date.now() })
   if (user.activeHeroId) await ctx.db.patch(user._id, { activeHeroId: undefined })
 }
+
+/** The counters a companion visit's checkpoint keeps (D274). */
+export const visitCountersOf = ({ combatWins, goldEarned, itemsFound, deaths }: Pick<Doc<'heroes'>['counters'], 'combatWins' | 'goldEarned' | 'itemsFound' | 'deaths'>) => ({ combatWins, goldEarned, itemsFound, deaths })

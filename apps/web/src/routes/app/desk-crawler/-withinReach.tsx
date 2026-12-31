@@ -11,7 +11,7 @@ import { useContent } from '../../../lib/useContent'
 import { dcAchievementsMessages } from '../../../i18n/dcAchievements'
 import { DcBadge } from './-badge'
 
-/** achievements.mine's `withinReach` (D253): the next tier of a family, its goal line and how far along it is. */
+/** achievements.mine's `withinReach` and achievements.near (D253): the next tier of a family, its goal line and how far along it is. */
 export type ReachView = ReadonlyArray<{ id: string; family: string; tier: number; goal?: string; value: number; target: number }>
 
 /**
@@ -68,7 +68,6 @@ export function WithinReachOnHero({ level, careerDone }: { level: number; career
 }
 
 function HeroReach() {
-  const { data } = useQuery(convexQuery(api.achievements.mine, {}))
-  const items = (data as { withinReach?: ReachView } | null | undefined)?.withinReach ?? []
-  return <WithinReachCard items={items} link />
+  const { data } = useQuery(convexQuery(api.achievements.near, {}))
+  return <WithinReachCard items={data ?? []} link />
 }

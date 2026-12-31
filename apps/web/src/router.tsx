@@ -6,6 +6,7 @@ import { ConvexReactClient } from 'convex/react'
 import { routeTree } from './routeTree.gen'
 import { installDomMismatchGuard } from './lib/domMismatch'
 import { reloadIfBehindDeploy } from './lib/deployWatch'
+import { restHiddenTab } from './lib/hiddenTab'
 import { reportError } from './lib/errorReporting'
 import { RouteError } from './lib/routeError'
 import { isStaleChunkError, recoverFromStaleChunks, reloadingForNewBuild } from './lib/staleChunks'
@@ -51,6 +52,7 @@ export function getRouter() {
   if (typeof window !== 'undefined') {
     recoverFromStaleChunks()
     installDomMismatchGuard()
+    restHiddenTab(convexQueryClient)
   }
   return router
 }

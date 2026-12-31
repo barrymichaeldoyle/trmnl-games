@@ -1,5 +1,5 @@
 import { floorCounts } from './lib/presence'
-import { currentHero, gameProfile, syncHeroCard } from './lib/gameProfile'
+import { currentHero, gameProfile, syncHeroCard, visitCountersOf } from './lib/gameProfile'
 import { paginationOptsValidator } from 'convex/server'
 import { v } from 'convex/values'
 import { mutation, query, type QueryCtx } from './_generated/server'
@@ -498,7 +498,9 @@ function careerView(content: ContentCatalog, hero: Doc<'heroes'>) {
 async function rosterSummary(ctx: QueryCtx, content: ContentCatalog, hero: Doc<'heroes'>) {
   const at = unlockLevel(content, 'roster')
   if (at === undefined) return null
-  const heroes = await ctx.db.query('heroes').withIndex('by_userId_and_isActive', (q) => q.eq('userId', hero.userId)).take(4)
+  // The current hero is in hand; only the parked ones are read.
+  const parked = await ctx.db.query('heroes').withIndex('by_userId_and_isActive', (q) => q.eq('userId', hero.userId).eq('isActive', false)).take(3)
+  const heroes = [hero, ...parked]
   const warrior = heroes.find((entry) => entry.class === 'warrior')
   return { unlockLevel: at, open: warrior !== undefined && warrior.level >= at, heroes: heroes.length, warriorLevel: warrior?.level ?? null }
 }
@@ -649,7 +651,7 @@ export const recordCompanionVisit = mutation({
       if (hero.logSequence !== args.expectedLogSequence) return { changed: false, recapChanged: true }
       const previous = hero.companionVisitBaseline
       if (previous && previous.logSequence > hero.logSequence) return { changed: false }
-      await ctx.db.patch(hero._id, { companionVisitBaseline: { at: Date.now(), level: hero.level, lifetimeXp: hero.lifetimeXp, logSequence: hero.logSequence, counters: hero.counters } })
+      await ctx.db.patch(hero._id, { companionVisitBaseline: { at: Date.now(), level: hero.level, lifetimeXp: hero.lifetimeXp, logSequence: hero.logSequence, counters: visitCountersOf(hero.counters) } })
       return { changed: true }
     }),
 })

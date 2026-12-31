@@ -17,13 +17,13 @@ import { nextSlotAfter, slotEta, SLOT_MS } from '../sim/schedule'
 import { bold } from '../sim/core/narrative'
 import { depthOn, depthSuffix } from '../sim/core/biomes'
 import { logPresentation, type LogDeltas } from './logPresentation'
-import { activityRecap, recapPeriod, type ActivityEntry } from './activityRecap'
+import { digestRecap, recapPeriod, renderRecap, type ActivityEntry, type RecapDigest, type RecapPeriod } from './activityRecap'
 import { INTL_TAG, type Locale } from '@trmnl-games/platform'
 import { contentTranslator } from '../i18n'
 import { DEVICE_WORDS, deviceArea, type DeviceWords } from '../i18n/device'
 
-export { activityRecap, MAX_RECAP_EVENTS, RECAP_WINDOW_MS, recapPeriod } from './activityRecap'
-export type { ActivityEntry, ActivityRecap, RecapPeriod } from './activityRecap'
+export { activityRecap, digestRecap, MAX_RECAP_EVENTS, RECAP_DIGEST_VERSION, RECAP_WINDOW_MS, recapPeriod } from './activityRecap'
+export type { ActivityEntry, ActivityRecap, RecapDigest, RecapPeriod } from './activityRecap'
 
 export const STALE_AFTER_MS = 30 * 60 * 1000
 /** Ten newest stories, independent of the twelve-hour recap and visible layout count. */
@@ -92,7 +92,7 @@ export interface PayloadInput {
   /** `compact`: D112's count form of a to-do line, for rows too narrow for its labels. */
   readonly logs: ReadonlyArray<{ readonly at: number; readonly kind: string; readonly summary: string; readonly deltas?: LogDeltas; readonly compact?: string }>
   /** Separate 12-hour read; the ten recent stories cannot imply a complete recap. */
-  readonly activity?: { readonly entries: readonly ActivityEntry[]; readonly truncated: boolean }
+  readonly activity?: { readonly entries: readonly ActivityEntry[]; readonly truncated: boolean } | { readonly digest: RecapDigest }
   /** The owner's UTC offset in seconds (TRMNL's `trmnl[user][utc_offset]`, or the browser's); null means UTC. Sets the recap period (D75). */
   readonly utcOffset?: number | null
   readonly instanceName: string | null
@@ -275,6 +275,9 @@ export function aboutDuration(ticks: number, locale: Locale = 'en'): string {
 /** Chip units the template draws as a HUD mark (screen.ts `chip`): these keep their English unit, the number is all that shows. */
 const markedUnit = (chip: string) => /^\S+[\s\u00a0](?:XP|gold|HP|HP from potion)$/.test(chip) || /potion|bag slot/.test(chip)
 
+const recapOf = (activity: NonNullable<PayloadInput['activity']>, period: RecapPeriod, content: ContentCatalog, locale: Locale) =>
+  renderRecap('digest' in activity ? activity.digest : digestRecap(activity.entries, period, activity.truncated), period, content, locale)
+
 export function buildPayload(input: PayloadInput) {
   const { now, world, hero, content } = input
   const locale = input.locale ?? 'en'
@@ -322,7 +325,7 @@ export function buildPayload(input: PayloadInput) {
     stale,
     plugin_instance_name: sanitizeLabel(input.instanceName, 40, 'Desk Crawler'),
     game_as_of_label: gameAsOf ? `${gameAsOf.label} ${gameAsOf.offset}` : words.waitingFirst,
-    recap: hero !== null && input.activity ? activityRecap(input.activity.entries, recapPeriod(now, input.utcOffset ?? null), content, input.activity.truncated, locale) : null,
+    recap: hero !== null && input.activity ? recapOf(input.activity, recapPeriod(now, input.utcOffset ?? null), content, locale) : null,
     ...rankingFields(input.ranking, hero === null, input.timezone, locale, words),
     // D169: the template's own words (template v58).
     labels: words.labels,

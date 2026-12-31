@@ -64,7 +64,7 @@ export function toInventory(items: readonly Doc<'items'>[]): ItemSnapshot[] {
 /**
  * Apply only simulator-owned hero fields and item directives. Names, ownership,
  * activation, equipment references and quarantine markers are never written
- * from a core result. Optional fields the core cleared are removed.
+ * from a core result. Optional fields the core cleared are removed. Returns what it wrote to the hero.
  */
 export async function applyResult(
   ctx: MutationCtx,
@@ -74,7 +74,7 @@ export async function applyResult(
   now: number,
   /** D145: the owner label for a created item that is a found spare. */
   spareLabel?: Pick<Doc<'items'>, 'relicUserId' | 'relicName' | 'relicNameVersion'>,
-): Promise<void> {
+): Promise<Partial<Doc<'heroes'>>> {
   const next = result.nextHero
   const patch: Partial<Doc<'heroes'>> = {
     level: next.level,
@@ -129,6 +129,7 @@ export async function applyResult(
     }
   }
   await ctx.db.patch(hero._id, patch)
+  return patch
 }
 
 /** Copy core detail and annotate combat gear from the actual transactional award. No simulator/RNG change. */

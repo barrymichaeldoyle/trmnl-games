@@ -4,6 +4,17 @@ import { logDetail, todoKind } from './lib/logDetail'
 import { DESK_CRAWLER_TABLES, IDLE_ANGLER_TABLES, engineTables, rankingTables } from './lib/engine/tables'
 import { accessId, anglerCounters, baitClass, logbookEntry, iaLogDetail, iaLogKind, order, season, timeBand, waterId, weather } from './idleAngler/validators'
 
+/**
+ * D274: the finished half-day a screen's recap reports, counted once and kept on the installation (activityRecap.ts
+ * `RecapDigest`). `v` is the digest's version; `to` is the period's end, which also tells one owner offset from another.
+ */
+export const storedRecap = v.object({
+  v: v.number(),
+  heroId: v.id('heroes'),
+  to: v.number(),
+  digest: v.object({ totals: v.record(v.string(), v.number()), arrivals: v.array(v.string()), heldFind: v.boolean(), events: v.number(), partial: v.boolean() }),
+})
+
 /** D216: one hero on a floor, as the tick saw it; names are read from the owner when shown, so a rename shows at once. */
 export const presenceMember = v.object({ userId: v.id('users'), heroId: v.id('heroes'), level: v.number() })
 
@@ -100,6 +111,12 @@ export const heroCounters = v.object({
   lostPropertyFound: v.optional(v.number()),
   standoffsWon: v.optional(v.number()),
 })
+
+/**
+ * The lifetime counters the return recap compares (D25, D274). The rest are not kept in the checkpoint: it sits on the hero
+ * document, which every tick reads and writes. A checkpoint from before still holds them all until the next tick.
+ */
+const visitCounters = v.object({ combatWins: v.number(), goldEarned: v.number(), itemsFound: v.number(), deaths: v.number() })
 
 /** P35: the hero's place on the career ladder, written by the simulator. */
 export const careerState = v.object({
@@ -631,7 +648,7 @@ export default defineSchema({
     achievementsSeenAt: v.optional(v.number()),
     scoreHour: v.optional(v.number()),
     scoreHourXp: v.number(),
-    companionVisitBaseline: v.optional(v.object({ at: v.number(), level: v.number(), lifetimeXp: v.number(), logSequence: v.number(), counters: heroCounters })),
+    companionVisitBaseline: v.optional(v.object({ at: v.number(), level: v.number(), lifetimeXp: v.number(), logSequence: v.number(), counters: v.union(visitCounters, heroCounters) })),
   })
     .index('by_userId_and_isActive', ['userId', 'isActive'])
     .index('by_userId_and_class', ['userId', 'class'])
@@ -1059,6 +1076,7 @@ export default defineSchema({
     confirmedBy: v.union(v.literal('success_callback'), v.literal('screen_request'), v.literal('management_confirmation')),
     createdAt: v.number(),
     lastScreenServedAt: v.optional(v.number()),
+    recap: v.optional(storedRecap),
   })
     .index('by_uuid', ['uuid'])
     .index('by_grantId', ['grantId'])

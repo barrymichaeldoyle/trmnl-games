@@ -1,4 +1,4 @@
-import { checkCurrentHero } from '../../lib/gameProfile'
+import { checkCurrentHero, visitCountersOf } from '../../lib/gameProfile'
 import { v } from 'convex/values'
 import type { Doc } from '../../_generated/dataModel'
 import { internalMutation, type MutationCtx } from '../../_generated/server'
@@ -196,7 +196,7 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
     return
   }
 
-  await applyResult(ctx, hero, items, result, now, sparePick === undefined ? undefined : spareLabel(sparePick))
+  const applied = await applyResult(ctx, hero, items, result, now, sparePick === undefined ? undefined : spareLabel(sparePick))
   if (content.raids !== undefined) await settleRaids(ctx, { hero, owner, result, plan, pick, pending, tick: run.tick })
   if (content.meetings !== undefined) await settleMeetings(ctx, { hero, owner, result, plan: meetingPlan, pick: meetingPick, pending: pendingMeeting, tick: run.tick })
   if (content.lostProperty !== undefined) await settleLostProperty(ctx, { hero, owner, result, pick: sparePick, own, contentVersion: content.contentVersion, tick: run.tick })
@@ -237,18 +237,20 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
   if (credited.fold) await addBucket(ctx, DESK_CRAWLER_RUNTIME, hero._id, credited.fold)
   markers.scoreHourXp = credited.accumulator.scoreHourXp
   markers.scoreHour = credited.accumulator.scoreHour
+  // D274: a checkpoint from before the small one still holds every counter; it shrinks with this write.
+  const visit = hero.companionVisitBaseline
+  if (visit !== undefined && 'ticksExplored' in visit.counters) markers.companionVisitBaseline = { ...visit, counters: visitCountersOf(visit.counters) }
   await ctx.db.patch(hero._id, markers)
+  // The hero as those two writes left it; nothing else in the step touches the document, so it is not read back.
+  const latest: Doc<'heroes'> = { ...hero, ...applied, ...markers }
   // D65: diff lifetime state for new achievements; a hero behind the catalog gets one full pass.
-  let latest: Doc<'heroes'> | undefined
   if (result.event !== undefined || result.extraEvents !== undefined || needsFullPass(hero.achievementsVersion)) {
     const keepsakes = needsFullPass(hero.achievementsVersion) ? await keepsakeTotal(ctx, owner._id) : 0
-    latest = (await ctx.db.get(hero._id))!
     await awardAchievements(ctx, latest, achievementState(hero, keepsakes), achievementState(latest, keepsakes), content, now, run.tick)
   }
   if (run.publishes) {
     const scores = await foldScore(ctx, DESK_CRAWLER_RUNTIME, hero._id, run, credited.accumulator)
-    // Awards and the score fold change nothing the rank input reads, so the document read for the awards still serves.
-    await writeRankInput(ctx, run, latest ?? (await ctx.db.get(hero._id))!, owner, scores)
+    await writeRankInput(ctx, run, latest, owner, scores)
     if (!run.carriesRarity) await tallyUnlocks(ctx, owner._id, tally)
   }
 

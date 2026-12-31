@@ -48,8 +48,22 @@ export interface ActivityEntry {
   readonly detail: Pick<LogDetail, 'outcome' | 'levelsGained' | 'heldFind'> | { readonly operation: string } | { readonly achievementId: string }
 }
 
+/** Raise when `digestRecap` counts differently, so a digest stored by older code is counted again (D274). */
+export const RECAP_DIGEST_VERSION = 1
+
+/** What a period's log adds up to, before any words: small enough to keep once the period is over (D274). */
+export interface RecapDigest {
+  readonly totals: RecapTotals
+  /** Floors reached, by id, in the order the log names them. */
+  readonly arrivals: readonly string[]
+  readonly heldFind: boolean
+  readonly events: number
+  readonly partial: boolean
+}
+type RecapTotals = Readonly<Record<'xp' | 'gold' | 'wins' | 'gear' | 'potions' | 'breaks' | 'levels' | 'knockouts' | 'revivals' | 'rareFinds' | 'elites' | 'jackpots' | 'raidsWon' | 'raidsLost' | 'tasks', number>>
+
 /** Read-only, deterministic digest of recorded outcomes within one completed period. Never infer facts from jokes. */
-export function activityRecap(entries: readonly ActivityEntry[], period: RecapPeriod, content: ContentCatalog, truncated = false, locale: Locale = 'en') {
+export function digestRecap(entries: readonly ActivityEntry[], period: Pick<RecapPeriod, 'from' | 'to'>, truncated = false): RecapDigest {
   const totals = { xp: 0, gold: 0, wins: 0, gear: 0, potions: 0, breaks: 0, levels: 0, knockouts: 0, revivals: 0, rareFinds: 0, elites: 0, jackpots: 0, raidsWon: 0, raidsLost: 0, tasks: 0 }
   const arrivals = new Set<string>()
   let heldFind = false
@@ -102,6 +116,11 @@ export function activityRecap(entries: readonly ActivityEntry[], period: RecapPe
       if (outcome.outcome === 'death') totals.knockouts++
     }
   }
+  return { totals, arrivals: [...arrivals], heldFind, events, partial: truncated || entries.length > MAX_RECAP_EVENTS }
+}
+
+/** A digest in words, for one catalog and language. */
+export function renderRecap({ totals, arrivals, heldFind, events, partial }: RecapDigest, period: RecapPeriod, content: ContentCatalog, locale: Locale = 'en') {
   const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
   const raids = totals.raidsWon + totals.raidsLost
   const raidFact = !raids ? null : !totals.raidsLost ? plural(totals.raidsWon, 'raid won', 'raids won') : !totals.raidsWon ? plural(totals.raidsLost, 'raid lost', 'raids lost') : `${plural(raids, 'raid')}, ${totals.raidsWon} won`
@@ -119,11 +138,10 @@ export function activityRecap(entries: readonly ActivityEntry[], period: RecapPe
     totals.levels ? `Gained ${plural(totals.levels, 'level')}` : null,
     raidFact,
     totals.rareFinds ? plural(totals.rareFinds, 'rare find') : null,
-    ...[...arrivals].map(id => `Reached ${content.biomes.find(biome => biome.id === id)?.name ?? 'a new area'}`),
+    ...arrivals.map(id => `Reached ${content.biomes.find(biome => biome.id === id)?.name ?? 'a new area'}`),
     totals.elites ? plural(totals.elites, 'elite defeated', 'elites defeated') : null,
     totals.jackpots ? plural(totals.jackpots, 'jackpot') : null,
   ].filter((value): value is string => value !== null)
-  const partial = truncated || entries.length > MAX_RECAP_EVENTS
   // D169: the device's items and label read in the owner's language; the longer English digests stay as they are.
   const w = DEVICE_WORDS[locale].recap
   const areaName = (id: string) => { const name = content.biomes.find(biome => biome.id === id)?.name; return name === undefined ? null : contentTranslator(locale).name(name) }
@@ -135,7 +153,7 @@ export function activityRecap(entries: readonly ActivityEntry[], period: RecapPe
    */
   const items: RecapItem[] = [
     totals.levels ? { k: 'levelup', t: w.levels(totals.levels) } : null,
-    ...[...arrivals].map((id): RecapItem => ({ k: 'travel', t: locale === 'en' ? `Reached ${areaName(id) ?? 'a new area'}` : w.reached(areaName(id) ?? '?') })),
+    ...arrivals.map((id): RecapItem => ({ k: 'travel', t: locale === 'en' ? `Reached ${areaName(id) ?? 'a new area'}` : w.reached(areaName(id) ?? '?') })),
     totals.rareFinds ? { k: 'achievement', t: w.rareFinds(totals.rareFinds) } : null,
     totals.elites ? { k: 'combat', t: w.elites(totals.elites) } : null,
     totals.jackpots ? { k: 'coin', t: w.jackpots(totals.jackpots) } : null,
@@ -177,4 +195,9 @@ export interface RecapItem {
   readonly t: string
 }
 
-export type ActivityRecap = ReturnType<typeof activityRecap>
+/** Digest and words in one step, for callers holding the log rows. */
+export function activityRecap(entries: readonly ActivityEntry[], period: RecapPeriod, content: ContentCatalog, truncated = false, locale: Locale = 'en') {
+  return renderRecap(digestRecap(entries, period, truncated), period, content, locale)
+}
+
+export type ActivityRecap = ReturnType<typeof renderRecap>

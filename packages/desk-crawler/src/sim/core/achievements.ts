@@ -150,3 +150,19 @@ export function withinReach(state: AchievementState, content: ContentCatalog, un
   candidates.sort((a, b) => b.value * a.target - a.value * b.target || (a.target - a.value) - (b.target - b.value) || a.order - b.order)
   return candidates.slice(0, count).map(({ def, value, target }) => ({ def, value, target }))
 }
+
+/**
+ * `withinReach` for a caller that would rather ask about a few badges than load every unlock (D274): the Hero page's card
+ * needs three rows' answers, and an account's unlock rows are the largest read behind the Achievements page.
+ */
+export async function withinReachBy(state: AchievementState, content: ContentCatalog, isUnlocked: (id: string) => Promise<boolean>): Promise<WithinReach[]> {
+  // A met tier counts as unlocked; what is left to find out is whether an unmet one was unlocked by another hero of the account.
+  const unlocked = new Set(allSatisfied(state, content).map((def) => def.id))
+  const locked = new Set<string>()
+  for (;;) {
+    const near = withinReach(state, content, unlocked)
+    const unsure = near.filter(({ def }) => !locked.has(def.id))
+    if (unsure.length === 0) return near
+    for (const { def } of unsure) (await isUnlocked(def.id) ? unlocked : locked).add(def.id)
+  }
+}
