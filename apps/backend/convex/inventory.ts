@@ -1,4 +1,4 @@
-import { currentHero, gameProfile, setCurrentHero } from './lib/gameProfile'
+import { currentHero, gameProfile, setCurrentHero, syncHeroCard } from './lib/gameProfile'
 import { v } from 'convex/values'
 import type { Doc, Id } from './_generated/dataModel'
 import { mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
@@ -732,6 +732,7 @@ export const buyNameTag = mutation({
       if (profile === null) await setCurrentHero(ctx, user, hero._id)
       await ctx.db.patch((profile ?? (await gameProfile(ctx, user._id)))!._id, { lastNameTagAt: now })
       await ctx.db.patch(hero._id, { gold: hero.gold - NAME_TAG_PRICE, name: name.value })
+      await syncHeroCard(ctx, { ...hero, name: name.value })
       await commandLog(ctx, (await ctx.db.get(hero._id))!, 'name_tag', `Pinned on a new name tag: "Hi, my name is [[${name.value}]]."`, { xpEarned: 0, gold: -NAME_TAG_PRICE, hp: 0 })
       return { changed: true, gold: -NAME_TAG_PRICE }
     }),

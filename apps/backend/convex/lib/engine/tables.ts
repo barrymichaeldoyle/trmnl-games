@@ -91,6 +91,8 @@ export function engineTables<const N extends EngineTableNames, const C extends s
       /** Publication runs only: unlock counts per achievement id and the subjects tallied (D65). */
       achievementCounts: v.optional(v.record(v.string(), v.number())),
       achievementPopulation: v.optional(v.number()),
+      /** D273: set on a publication run that republishes the last rarity tally instead of reading every unlock row again. */
+      carriesRarity: v.optional(v.boolean()),
     },
 
     failures: defineTable({
@@ -127,13 +129,15 @@ export function engineTables<const N extends EngineTableNames, const C extends s
       publishedAt: v.optional(v.number()),
     },
 
-    /** Per-publication unlock tally for rarity; written once at promotion from the run's batch tally (D65). */
+    /** Per-publication unlock tally for rarity; written once at promotion from the run's batch tally (D65) or the previous row (D273). */
     achievementStats: defineTable({
       publicationId: v.id<N['publications']>(names.publications),
       runId: v.id<N['runs']>(names.runs),
       counts: v.record(v.string(), v.number()),
       totalPlayers: v.number(),
       scoreAt: v.number(),
+      /** D273: the `scoreAt` of the run that counted this tally; absent on rows from when every run did. */
+      talliedAt: v.optional(v.number()),
     }).index('by_publicationId', ['publicationId']),
   }
 }
@@ -241,42 +245,4 @@ export const IDLE_ANGLER_TABLES = {
   failures: 'iaSimulationFailures',
   publications: 'iaLeaderboardPublications',
   achievementStats: 'iaAchievementStats',
-} as const
-
-/** Paper Lives' engine tables (paper-lives.md "Data"), prefixed `pl`. Its boards are life records, so it has no ranking tables. */
-export const PAPER_LIVES_TABLES = {
-  subject: 'lives',
-  world: 'plWorldState',
-  runs: 'plSimulationRuns',
-  failures: 'plSimulationFailures',
-  publications: 'plLeaderboardPublications',
-  achievementStats: 'plAchievementStats',
-} as const
-
-/** Little Plot's engine tables (little-plot.md "Data"), prefixed `lp`. It ranks by XP like Desk Crawler, so it has the four ranking tables. */
-export const LITTLE_PLOT_TABLES = {
-  subject: 'plots',
-  world: 'lpWorldState',
-  runs: 'lpSimulationRuns',
-  failures: 'lpSimulationFailures',
-  scoreWindows: 'lpScoreWindows',
-  rankInputs: 'lpRankInputs',
-  publications: 'lpLeaderboardPublications',
-  generations: 'lpLeaderboardGenerations',
-  ranks: 'lpRanks',
-  achievementStats: 'lpAchievementStats',
-} as const
-
-/** Pixel Wars' engine tables (pixel-wars.md "Data"), prefixed `pw`. It ranks by XP like Desk Crawler, so it has the four ranking tables. */
-export const PIXEL_WARS_TABLES = {
-  subject: 'desks',
-  world: 'pwWorldState',
-  runs: 'pwSimulationRuns',
-  failures: 'pwSimulationFailures',
-  scoreWindows: 'pwScoreWindows',
-  rankInputs: 'pwRankInputs',
-  publications: 'pwLeaderboardPublications',
-  generations: 'pwLeaderboardGenerations',
-  ranks: 'pwRanks',
-  achievementStats: 'pwAchievementStats',
 } as const

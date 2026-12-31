@@ -1,6 +1,6 @@
 import type { Doc, Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
-import { currentHero } from './gameProfile'
+import { currentHeroCard, isCurrentHero } from './gameProfile'
 import { effectiveStats } from '@trmnl-games/desk-crawler/sim/core/modifiers'
 import { classRule } from '@trmnl-games/desk-crawler/sim/core/stats'
 import type { RaidPlan } from '@trmnl-games/desk-crawler/sim/core/raid'
@@ -67,7 +67,7 @@ async function raidable(ctx: MutationCtx, row: Doc<'raidPool'>, hero: Doc<'heroe
   if (!unlocked(content, hero.level, 'raids')) return undefined
   if (row.raidedAtTick !== undefined && tick - row.raidedAtTick < content.raids!.targetCooldownTicks) return undefined
   const owner = await ctx.db.get(hero.userId)
-  if (owner === null || (await currentHero(ctx, owner))?._id !== hero._id) return undefined
+  if (owner === null || !(await isCurrentHero(ctx, owner, hero))) return undefined
   const equipped = await Promise.all([hero.weaponId, hero.armorId].map((id) => (id === undefined ? null : ctx.db.get(id))))
   const inventory = equipped.flatMap((item) => (item === null ? [] : [{ ...item, id: item._id }]))
   const thrifty = effectiveStats(content, { level: hero.level, class: hero.class, ...(hero.weaponId ? { weaponId: hero.weaponId } : {}), ...(hero.armorId ? { armorId: hero.armorId } : {}) }, inventory, tick).modifiers.goldLossPct
@@ -183,7 +183,7 @@ export async function recentRaids(ctx: QueryCtx, heroId: Id<'heroes'>, limit: nu
         role,
         rivalName: name,
         // D109/D110: the name links to the other player's page while it's public.
-        profile: name !== HIDDEN_RIVAL && pagePublic(await currentHero(ctx, rival)),
+        profile: name !== HIDDEN_RIVAL && pagePublic(await currentHeroCard(ctx, rival)),
         won,
         // The raider's own gold is exact; the target's is what landed, or the ledger amount while still pending.
         gold: role === 'raider' ? row.gold : (row.targetGold ?? row.gold),

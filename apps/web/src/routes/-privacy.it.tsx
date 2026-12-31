@@ -134,12 +134,4 @@ export const privacyIt: LegalPage = {
       <p>Nelle <Link to="/app/idle-angler/settings">impostazioni di Idle Angler</Link>, Elimina i progressi di Idle Angler rimuove il tuo pescatore, il frigo portatile, il registro, i record in classifica e negli Open, la parete dei trofei e le medaglie, la scatola delle mosche, gli obiettivi, i collegamenti di Idle Angler e le impostazioni degli avvisi di Idle Angler. Il tuo account e gli altri giochi restano. Eliminare l’account TRMNL Games rimuove Idle Angler insieme a tutto il resto.</p>
     </>
   ),
-  PaperLives: () => (
-    <>
-      <h2>Paper Lives</h2>
-      <p>Paper Lives conserva la tua vita attuale e quelle concluse: nome, pronomi, tratti, statistiche, denaro, lavoro e casa di ogni personaggio, le persone della sua vita, la sua storia e le scelte che hai fatto, più i record e le foto dell’album e i tuoi obiettivi. Le tue vite più lunghe e le fortune più grandi compaiono con il tuo nome pubblico nelle classifiche di Paper Lives e sugli schermi TRMNL degli altri giocatori. A meno che tu non nasconda Paper Lives dal tuo profilo pubblico nelle impostazioni di Paper Lives, chiunque abbia il link vede nome, età, lavoro e tratti del tuo personaggio attuale, quante vite hai vissuto, il tuo albero genealogico e le vite concluse, ognuna con epitaffio, momenti salienti e foto. I nomi dei personaggi sono pubblici su quelle pagine, quindi non metterci dati di persone reali.</p>
-      <p>Se attivi gli avvisi di Paper Lives, usano gli stessi dispositivi e le stesse ore di silenzio degli avvisi degli altri giochi, e l’avviso mostra il nome del tuo personaggio. Il codice foto settimanale sul tuo TRMNL è legato alla tua installazione e non compare mai nell’app.</p>
-      <p>Nelle <Link to="/app/paper-lives/settings">impostazioni di Paper Lives</Link>, Elimina i progressi di Paper Lives rimuove le tue vite, l’album e le sue foto, i record in classifica, gli obiettivi, i collegamenti di Paper Lives e le impostazioni degli avvisi di Paper Lives. Il tuo account e gli altri giochi restano. Eliminare l’account TRMNL Games rimuove Paper Lives insieme a tutto il resto.</p>
-    </>
-  ),
 }

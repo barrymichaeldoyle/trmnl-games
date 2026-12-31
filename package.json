@@ -30,13 +30,7 @@
     "build:deploy": "node tools/deploy/check-target.mjs && pnpm check && convex deploy -y --cmd 'pnpm build'",
     "deploy:web": "pnpm --filter @trmnl-games/web run deploy",
     "balance:idle-angler": "tsx tools/balance/idle-angler.ts",
-    "balance:paper-lives": "tsx tools/balance/paper-lives.ts",
-    "balance:little-plot": "tsx tools/balance/little-plot.ts",
-    "balance:pixel-wars": "tsx tools/balance/pixel-wars.ts",
     "preview:idle-angler": "tsx tools/trmnl/preview-idle-angler.ts --inline-art",
-    "preview:paper-lives": "tsx tools/trmnl/preview-paper-lives.ts --inline-art",
-    "preview:little-plot": "tsx tools/trmnl/preview-little-plot.ts --inline-art",
-    "preview:pixel-wars": "tsx tools/trmnl/preview-pixel-wars.ts --inline-art",
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {
@@ -65,9 +59,6 @@
     "@trmnl-games/desk-crawler": "workspace:*",
     "@trmnl-games/engine": "workspace:*",
     "@trmnl-games/idle-angler": "workspace:*",
-    "@trmnl-games/little-plot": "workspace:*",
-    "@trmnl-games/paper-lives": "workspace:*",
-    "@trmnl-games/pixel-wars": "workspace:*",
     "@trmnl-games/platform": "workspace:*",
     "convex": "^1.51.2",
     "jose": "^6.3.1",

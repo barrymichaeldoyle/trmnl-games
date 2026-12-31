@@ -65,7 +65,7 @@ function AchievementsPage() {
   }, [freshKey])
   if (!mine) return null
   const NewTag = ({ id }: { id: string | undefined }) => (id && newIds.has(id) ? <span className="ml-2 inline-block bg-gold px-1 align-middle text-xs font-semibold whitespace-nowrap text-night">{t.newTag}</span> : null)
-  // Rarity comes from the last hourly publication; an achievement it has not counted yet shows none.
+  // Rarity is counted every six hours (D273); an achievement it has not counted yet shows none.
   const rarity = (id: string) => {
     const held = mine.rarity?.counts[id] ?? 0
     return mine.rarity && mine.rarity.totalPlayers > 0 && held > 0 ? Math.max(1, Math.round((held * 100) / mine.rarity.totalPlayers)) : null

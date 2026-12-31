@@ -297,12 +297,12 @@ Hero documents stay bounded: the counter object has at most one key per authored
 
 ## Rarity
 
-Rarity is "share of ranked heroes holding this achievement", published from the same immutable generation as the leaderboards so the percentage, the population and a player's own rank agree.
+Rarity is "share of ranked heroes holding this achievement", published with each leaderboard set. Since D273 it is counted every six hours and carried forward in between, so the counts and `totalPlayers` always come from one tally, which can be up to six hours older than the ranks beside it.
 
-- During a publication run's per-hero pass, which already visits every eligible hero to build rank inputs, each batch adds the hero's unlock ids into a fixed-size tally on the run (`achievementCounts`, keyed by achievement id, bounded by the catalog), patched once per batch alongside the existing progress counters. No per-unlock write to a shared document, so ticks never contend on a hot row.
+- During the per-hero pass of a publication run that counts rarity (one without `carriesRarity`), which already visits every eligible hero to build rank inputs, each batch adds the hero's unlock ids into a fixed-size tally on the run (`achievementCounts`, keyed by achievement id, bounded by the catalog), patched once per batch alongside the existing progress counters. No per-unlock write to a shared document, so ticks never contend on a hot row.
 - On promotion, the publication copies the tally and `totalPlayers` (overall board, `all` cohort) into one `achievementStats` document per publication. The companion reads the current publication's document: one bounded read for every card.
 - Display: `round(100 × count / totalPlayers)`, "<1%" below one, banded as above. While `totalPlayers` is under 20 the card shows "3 of 11 heroes" instead, so launch week does not read as "100% of players". Pending heroes are excluded from both numerator and denominator; dormant heroes stay in both, since the deed was done.
-- The number refreshes hourly with publications. Nothing recomputes on companion visits.
+- The number refreshes every six hours (`RARITY_TALLY_MS`, D273): counting reads every player's unlock rows, so the publication runs in between copy the previous `achievementStats` row, `talliedAt` included. An achievement unlocked since the last tally shows no share yet. Nothing recomputes on companion visits.
 
 ## Guardrails
 

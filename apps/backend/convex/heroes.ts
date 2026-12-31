@@ -1,5 +1,5 @@
 import { floorCounts } from './lib/presence'
-import { currentHero, gameProfile } from './lib/gameProfile'
+import { currentHero, gameProfile, syncHeroCard } from './lib/gameProfile'
 import { paginationOptsValidator } from 'convex/server'
 import { v } from 'convex/values'
 import { mutation, query, type QueryCtx } from './_generated/server'
@@ -514,6 +514,7 @@ export const setPublicProfile = mutation({
       if (hero.activationState !== 'active') throw appError('TRMNL_REQUIRED', 'Save Desk Crawler in TRMNL to start adventures.')
       if (pagePublic(hero) === args.visible) return { changed: false }
       await ctx.db.patch(hero._id, { publicProfile: args.visible })
+      await syncHeroCard(ctx, { ...hero, publicProfile: args.visible })
       return { changed: true }
     }),
 })

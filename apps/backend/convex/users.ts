@@ -1,4 +1,4 @@
-import { currentHero, gameProfile, DESK_CRAWLER } from './lib/gameProfile'
+import { currentHero, gameProfile, syncHeroCard, DESK_CRAWLER } from './lib/gameProfile'
 import { screenSetupView } from './lib/screenSetup'
 import { heroStatus, locale } from './schema'
 import { v } from 'convex/values'
@@ -131,7 +131,10 @@ export const replacePublicNames = mutation({
       if (await aliasTaken(ctx, normalizedAlias, Date.now(), user._id)) throw appError('ALIAS_TAKEN', 'That public name is taken. Try another.')
       await ctx.db.patch(user._id, { publicAlias: alias.value, normalizedAlias, publicNameVersion: user.publicNameVersion + 1, nameRepairRequired: false })
       const hero = await currentHero(ctx, user)
-      if (hero) await ctx.db.patch(hero._id, { name: heroName.value })
+      if (hero) {
+        await ctx.db.patch(hero._id, { name: heroName.value })
+        await syncHeroCard(ctx, { ...hero, name: heroName.value })
+      }
       return { changed: true }
     })
     return narrowChanged(result)

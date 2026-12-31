@@ -4,10 +4,10 @@ import { internalAction, internalQuery } from './_generated/server'
 import { currentCharacterOf } from './lib/gameHooks'
 import { gameSlug } from './schema'
 
-/** Server-side events: activations, and one per finished Paper Lives life (D159, L6). */
-const serverEvent = v.union(v.literal('installation connected'), v.literal('hero activated'), v.literal('idle angler started'), v.literal('paper lives started'), v.literal('little plot started'), v.literal('pixel wars started'), v.literal('life ended'))
+/** Server-side events: activations. */
+const serverEvent = v.union(v.literal('installation connected'), v.literal('hero activated'), v.literal('idle angler started'))
 
-/** Re-check consent and account state at send time; no telemetry in simulation or polling beyond a life's end. */
+/** Re-check consent and account state at send time; no telemetry in simulation or polling. */
 export const activationSubject = internalQuery({
   args: { userId: v.id('users'), event: serverEvent, game: v.optional(gameSlug) },
   returns: v.union(v.null(), v.object({ distinctId: v.string() })),

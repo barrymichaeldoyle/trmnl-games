@@ -20,15 +20,6 @@ importers:
       '@trmnl-games/idle-angler':
         specifier: workspace:*
         version: link:packages/idle-angler
-      '@trmnl-games/little-plot':
-        specifier: workspace:*
-        version: link:packages/little-plot
-      '@trmnl-games/paper-lives':
-        specifier: workspace:*
-        version: link:packages/paper-lives
-      '@trmnl-games/pixel-wars':
-        specifier: workspace:*
-        version: link:packages/pixel-wars
       '@trmnl-games/platform':
         specifier: workspace:*
         version: link:packages/platform
@@ -172,12 +163,6 @@ importers:
       '@trmnl-games/idle-angler':
         specifier: workspace:*
         version: link:../../packages/idle-angler
-      '@trmnl-games/paper-lives':
-        specifier: workspace:*
-        version: link:../../packages/paper-lives
-      '@trmnl-games/pixel-wars':
-        specifier: workspace:*
-        version: link:../../packages/pixel-wars
       '@trmnl-games/platform':
         specifier: workspace:*
         version: link:../../packages/platform
@@ -274,36 +259,6 @@ importers:
       '@trmnl-games/platform':
         specifier: workspace:*
         version: link:../platform
-    devDependencies:
-      typescript:
-        specifier: ~7.0.2
-        version: 7.0.2
-
-  packages/little-plot:
-    dependencies:
-      '@trmnl-games/engine':
-        specifier: workspace:*
-        version: link:../engine
-    devDependencies:
-      typescript:
-        specifier: ~7.0.2
-        version: 7.0.2
-
-  packages/paper-lives:
-    dependencies:
-      '@trmnl-games/engine':
-        specifier: workspace:*
-        version: link:../engine
-    devDependencies:
-      typescript:
-        specifier: ~7.0.2
-        version: 7.0.2
-
-  packages/pixel-wars:
-    dependencies:
-      '@trmnl-games/engine':
-        specifier: workspace:*
-        version: link:../engine
     devDependencies:
       typescript:
         specifier: ~7.0.2

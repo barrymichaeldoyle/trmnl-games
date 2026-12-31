@@ -1,6 +1,6 @@
 import type { Doc, Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
-import { currentHero } from './gameProfile'
+import { currentHeroCard } from './gameProfile'
 import { pagePublic } from './publicPage'
 import { HIDDEN_RIVAL } from './raids'
 import type { FindPlan } from '@trmnl-games/desk-crawler/sim/core/lostProperty'
@@ -143,7 +143,7 @@ export async function spareOwners(ctx: QueryCtx, items: readonly Doc<'items'>[])
     if (!owners.has(item.relicUserId)) owners.set(item.relicUserId, await ctx.db.get(item.relicUserId))
     const owner = owners.get(item.relicUserId) ?? null
     const visible = shownName(owner) && owner!.publicNameVersion === item.relicNameVersion
-    out.set(item._id, { ownerName: visible ? item.relicName : HIDDEN_RIVAL, profile: visible && pagePublic(await currentHero(ctx, owner)) })
+    out.set(item._id, { ownerName: visible ? item.relicName : HIDDEN_RIVAL, profile: visible && pagePublic(await currentHeroCard(ctx, owner)) })
   }
   return out
 }

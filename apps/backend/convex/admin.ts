@@ -1,4 +1,4 @@
-import { currentHero, gameProfile } from './lib/gameProfile'
+import { currentHero, gameProfile, syncHeroCard } from './lib/gameProfile'
 import { v } from 'convex/values'
 import { internal } from './_generated/api'
 import type { Doc, Id } from './_generated/dataModel'
@@ -206,7 +206,10 @@ export const repairPublicNames = mutation({
     const temporary = `Adventurer-${suffix}`
     await ctx.db.patch(userId, { publicAlias: temporary, normalizedAlias: normalizeAlias(temporary), publicNameVersion: user.publicNameVersion + 1, nameRepairRequired: true })
     const hero = await currentHero(ctx, user)
-    if (hero) await ctx.db.patch(hero._id, { name: 'Hero' })
+    if (hero) {
+      await ctx.db.patch(hero._id, { name: 'Hero' })
+      await syncHeroCard(ctx, { ...hero, name: 'Hero' })
+    }
     await audit(ctx, actor, 'repair_public_names', userId, reasonCode, temporary)
     return null
   },

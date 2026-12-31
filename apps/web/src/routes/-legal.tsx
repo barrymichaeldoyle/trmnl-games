@@ -10,5 +10,4 @@ export interface LegalPage {
   readonly translationNote?: ComponentType
   readonly Body: ComponentType
   readonly IdleAngler?: ComponentType
-  readonly PaperLives?: ComponentType
 }

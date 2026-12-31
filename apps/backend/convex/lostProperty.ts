@@ -1,6 +1,6 @@
 import { v } from 'convex/values'
 import { query } from './_generated/server'
-import { currentHero } from './lib/gameProfile'
+import { currentHero, currentHeroCard } from './lib/gameProfile'
 import { currentUser } from './lib/intent'
 import { heldSpares, ownSpare } from './lib/lostProperty'
 import { pagePublic } from './lib/publicPage'
@@ -46,7 +46,7 @@ export const mine = query({
       if (row.state === 'found' && row.finderUserId !== undefined) {
         const finder = await ctx.db.get(row.finderUserId)
         const visible = finder !== null && finder.state === 'active' && !finder.nameRepairRequired && finder.publicNameVersion === row.finderNameVersion
-        mySpare = { name: row.name, floor, found: true, finderName: visible ? row.finderName! : HIDDEN_RIVAL, finderProfile: visible && pagePublic(await currentHero(ctx, finder)) }
+        mySpare = { name: row.name, floor, found: true, finderName: visible ? row.finderName! : HIDDEN_RIVAL, finderProfile: visible && pagePublic(await currentHeroCard(ctx, finder)) }
       } else {
         mySpare = { name: row.name, floor, found: false, finderName: null, finderProfile: false }
       }

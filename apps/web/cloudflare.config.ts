@@ -16,7 +16,6 @@ export default defineConfig({
     env: {
       TRMNL_CLIENT_ID: bindings.text('90prjumnczpk4vhkujs9ow'),
       TRMNL_CLIENT_ID_IDLE_ANGLER: bindings.text('nrqhjovlbkrmuehi2lscw'),
-      TRMNL_CLIENT_ID_PAPER_LIVES: bindings.text('sefkp5hqy3vucx3zx36now'),
       // Set with `cf workers secrets update` (or the dashboard); values never live here.
       CLERK_SECRET_KEY: bindings.secret(),
       INSTALL_FLOW_KEY: bindings.secret(),

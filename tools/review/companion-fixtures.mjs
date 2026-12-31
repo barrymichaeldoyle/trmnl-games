@@ -34,12 +34,6 @@
  *   ranks=1 (D204, content v6: each water's rank on the Dock and in the Logbook, River Bend one species off Veteran, Millpond at Master)
  *   away=upgraded (the recap's lost fish all broke free on the old rod: the rod held now lands them)   away=mixed (one on the old rod, two still too heavy)
  *   passes=all (issue #7: every pass owned)   trophy=none (issue #6: no trophy-sized fish, the mount goal points at the wall)   trophy=poor (too few coins to mount)   wall=empty (nothing mounted)
- * Paper Lives (D159): /app/paper-lives, /people, /work, /settings with pl=adult (default: a decision open) | child | first (age 0, rename) | infant | senior (the will)
- *   | paused | memorial (ended, heirs) | long (worst-case names) | pending | none; /profile/<alias>/lives/1 serves a public life page. Fixtures come
- *   from the real backend: PL_FIXTURES=1 npx vitest run tests/convex/paper-lives-fixtures.test.ts
- *   year=early (content v3: a year not ready yet, Age up when ready)   year=queued (the same, queued)
- *   story=long (D182: a story longer than one page, for Show earlier years)
- *   photos=done (L6: this week's photo taken)   photos=none (no photos, no TRMNL connected)   alerts=on also turns on Paper Lives' three kinds
  * The dev deployment's scene art is used when apps/web/.env.local sets VITE_CONVEX_SITE_URL.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -51,7 +45,6 @@ const write = (name, body) => writeFileSync(resolve(directory, name), body)
 write('index.html', '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Desk Crawler synthetic QA</title></head><body><div id="root"></div><script type="module" src="/main.jsx"></script></body></html>')
 write('styles.css', readFileSync(resolve(root, 'apps/web/src/styles.css'), 'utf8').replace('@import "tailwindcss";', '@import "tailwindcss";\n@source "../../apps/web/src";'))
 write('fixture.json', readFileSync(resolve(import.meta.dirname, 'fixtures/companion.json'), 'utf8'))
-write('paper-lives.json', readFileSync(resolve(import.meta.dirname, 'fixtures/paper-lives.json'), 'utf8'))
 // The Idle Angler device payload (catch scenario), dumped by tools/review/dump-idle-angler-payload.ts, so On your TRMNL renders a real screen.
 write('idle-angler-payload.json', readFileSync(resolve(import.meta.dirname, 'fixtures/idle-angler-payload.json'), 'utf8'))
 
@@ -81,7 +74,6 @@ export const Outlet = () => { const Page = useContext(OutletContext); return Pag
 
 // Queries from the fixture; mutations settle locally.
 write('data.js', `import fixture from './fixture.json';
-import paperLives from './paper-lives.json';
 import iaPayload from './idle-angler-payload.json';
 import { ACHIEVEMENTS } from '../../packages/desk-crawler/src/content/achievements';
 import { achievementGoal } from '../../packages/desk-crawler/src/content/achievementGoals';
@@ -92,12 +84,6 @@ import { loreView } from '../../packages/desk-crawler/src/sim/core/biomes';
 import { useCallback, useState } from 'react';
 const params = new URLSearchParams(location.search);
 const flag = (name) => params.get(name) === '1';
-/** Three photos of one life at different ages, the last with a pet of the longest name (L6). */
-const plPhotos = () => [
-  { name: 'Maud Okafor', age: 4, petName: null, takenAt: Date.now() - 20 * 864e5, portrait: { ...paperLives.adult.life.portrait, stage: 'child', extra: 'none', pet: null, frame: false } },
-  { name: 'Maud Okafor', age: 23, petName: 'Biscuit', takenAt: Date.now() - 13 * 864e5, portrait: { ...paperLives.adult.life.portrait, stage: 'young', extra: 'none', frame: false } },
-  { name: 'Maud Okafor', age: 34, petName: 'Sir Wigglesworth', takenAt: Date.now() - 6 * 864e5, portrait: { ...paperLives.adult.life.portrait, frame: false } },
-]
 const status = params.get('status');
 const held = flag('held');
 const many = Number(params.get('slots') || 0);
@@ -435,20 +421,7 @@ const queries = {
   'users:me': () => data.me,
   // D210: onlist=1 puts the signed-in player on Idle Angler's launch list.
   'launchList:mine': () => params.get('onlist') === '1',
-  'platform:list': () => ({ admin: true, games: [{ slug: 'desk-crawler', status: 'live', canOpen: true }, { slug: 'idle-angler', status: params.get('status') === 'live' ? 'live' : 'hidden', canOpen: true }, { slug: 'paper-lives', status: 'hidden', canOpen: true }] }),
-  'paperLives/lives:view': () => {
-    if (params.get('pl') === 'none') return { gameState: null, life: null }
-    const view = paperLives[params.get('pl') ?? 'adult'] ?? paperLives.adult
-    // year=early: an hour into the year, not ready; year=queued: the same with Age up queued.
-    const early = params.get('year') === 'early' || params.get('year') === 'queued'
-    return early && view.year ? { ...view, year: { ...view.year, elapsed: 3, ageUpRequested: params.get('year') === 'queued', minimumAt: Date.now() + 75 * 60_000, closesAt: Date.now() + 7 * 3600_000 } } : view
-  },
-  'paperLives/payload:preview': () => null,
-  'paperLives/album:view': () => (params.get('album') === '0' ? { ...paperLives.album, lives: [], tree: [], following: [] } : { ...paperLives.album, lives: paperLives.album.lives.map((life, i) => ({ ...life, photos: i === 0 ? plPhotos().slice(0, 2) : [] })), following: [{ alias: 'Quillfeather_Longname', name: 'Ottilie Achterberg', age: 52, job: 'Museum director', status: 'living' }, { alias: 'Mo', name: 'Sid Rook', age: 81, job: null, status: 'ended' }] }),
-  'paperLives/achievements:mine': () => paperLives.achievements,
-  'paperLives/photos:mine': () => ({ totalCollected: params.get('photos') === 'none' ? 0 : 3, claimedThisWeek: params.get('photos') === 'done', nextAvailableAt: Date.now() + 3 * 864e5, connected: params.get('photos') !== 'none', living: (params.get('pl') ?? 'adult') !== 'memorial', photos: params.get('photos') === 'none' ? [] : plPhotos() }),
-  'paperLives/album:board': (args = {}) => ({ ...(args.board === 'fortune' ? paperLives.boardFortuneAll : paperLives.boardLongestWeek), board: args.board ?? 'longest', period: args.period ?? 'week', entries: [['Quillfeather_Longname', 'Ottilie Achterberg-Cartwright', 101], ['Barry', 'Maud Okafor', 100], ['Mo', 'Sid Rook', 94], ['Hidden player', '', 91], ['Bea', 'Ada Moss', 88]].map(([name, life, age], i) => ({ rank: i + 1, name, life, value: args.board === 'fortune' ? 400000 - i * 50000 : age, age, own: name === 'Barry', profile: name === 'Mo' })), own: { rank: 2, value: 100, age: 100 } }),
-  'paperLives/public:lifePage': () => (params.get('private') === '1' ? null : { alias: 'Barry', ordinal: 1, name: 'Maud Okafor', age: 101, generation: 'Third of the Okafors', traits: ['Curious', 'Loyal'], epitaph: paperLives.memorial.memorial.epitaph, highlights: paperLives.memorial.logs.filter((l) => l.kind !== 'recap').slice(0, 8).map((l) => l.age + ': ' + l.summary), endedAt: Date.now() - 864e5, portrait: paperLives.memorial.life.portrait, photos: plPhotos(), parent: { ordinal: 0, name: 'Hamish Okafor' }, child: null }),
+  'platform:list': () => ({ admin: true, games: [{ slug: 'desk-crawler', status: 'live', canOpen: true }, { slug: 'idle-angler', status: params.get('status') === 'live' ? 'live' : 'hidden', canOpen: true }] }),
   'idleAngler/anglers:dock': () => iaDock,
   'idleAngler/presence:here': () => {
     const water = iaDock.waters?.find((w) => w.id === iaDock.angler?.waterId);
@@ -567,14 +540,7 @@ const settle = () => new Promise((resolveIt, reject) => setTimeout(() => (flag('
 export const useMutation = (fn) => useCallback(Object.assign(async (args) => { (window.__mutations ??= []).push({ fn: String(fn), args }); return settle() }, { withOptimisticUpdate() { return this } }), []);
 export const useAction = () => useCallback(async () => settle(), []);
 export const useConvexAuth = () => ({ isLoading: false, isAuthenticated: !new URLSearchParams(location.search).has('signedout') });
-// Paper Lives' story (D182) pages the fixture life's lines; story=long repeats them back to birth so "Show earlier years" shows.
-const plStory = () => {
-  const logs = (paperLives[params.get('pl') ?? 'adult'] ?? paperLives.adult).logs ?? []
-  if (params.get('story') !== 'long') return logs
-  const top = logs[0]?.age ?? 0
-  return Array.from({ length: Math.max(1, top) }, (_, back) => logs.map((l) => ({ ...l, id: l.id + '-' + back, age: l.age - back * 2 }))).flat().filter((l) => l.age >= 0)
-}
-export const usePaginatedQuery = (fn, args, { initialNumItems }) => { const [count, setCount] = useState(initialNumItems); const all = String(fn) === 'paperLives/lives:story' ? plStory(args) : data.log; const page = all.slice(0, count); return { results: page, status: page.length < all.length ? 'CanLoadMore' : 'Exhausted', loadMore: (n) => setCount((c) => c + n) } };
+export const usePaginatedQuery = (fn, args, { initialNumItems }) => { const [count, setCount] = useState(initialNumItems); const all = data.log; const page = all.slice(0, count); return { results: page, status: page.length < all.length ? 'CanLoadMore' : 'Exhausted', loadMore: (n) => setCount((c) => c + n) } };
 export const getFunctionName = (fn) => String(fn);
 export class ConvexError extends Error { constructor(data) { super(typeof data === 'string' ? data : data?.message); this.data = data } }
 export const paginationOptsValidator = {};
@@ -618,15 +584,6 @@ import { Route as IaRankings } from '../../apps/web/src/routes/app/idle-angler/r
 import { Route as IaAchievements } from '../../apps/web/src/routes/app/idle-angler/achievements';
 import { Route as IaTrophies } from '../../apps/web/src/routes/app/idle-angler/trophies';
 import { Route as IaDevice } from '../../apps/web/src/routes/app/idle-angler/trmnl';
-import { Route as PlShell } from '../../apps/web/src/routes/app/paper-lives';
-import { Route as PlLife } from '../../apps/web/src/routes/app/paper-lives/index';
-import { Route as PlPeople } from '../../apps/web/src/routes/app/paper-lives/people';
-import { Route as PlWork } from '../../apps/web/src/routes/app/paper-lives/work';
-import { Route as PlSettings } from '../../apps/web/src/routes/app/paper-lives/settings';
-import { Route as PlAlbum } from '../../apps/web/src/routes/app/paper-lives/album';
-import { Route as PlRankings } from '../../apps/web/src/routes/app/paper-lives/rankings';
-import { Route as PlAchievements } from '../../apps/web/src/routes/app/paper-lives/achievements';
-import { Route as PlPublic } from '../../apps/web/src/routes/profile/$alias_.lives.$n';
 import { Route as Home } from '../../apps/web/src/routes/index';
 import { Route as Library } from '../../apps/web/src/routes/app/index';
 import { Route as DcGame } from '../../apps/web/src/routes/games/desk-crawler';
@@ -638,21 +595,19 @@ import { loadContent } from '../../apps/web/src/lib/content';
 import { OutletContext, useLocation } from './router.jsx';
 import './styles.css';
 const pages = { '/app/desk-crawler': Hero.options.component, '/app/desk-crawler/inventory': Bag.options.component, '/app/desk-crawler/leaderboard': Ranks.options.component, '/app/desk-crawler/settings': Settings.options.component, '/app/desk-crawler/log': Log.options.component, '/app/desk-crawler/achievements': DcAchievements.options.component, '/app/desk-crawler/career': Career.options.component, '/app/desk-crawler/field-notes': FieldNotes.options.component, '/app/desk-crawler/roster': Roster.options.component, '/app/desk-crawler/keepsakes': Keepsakes.options.component, '/app/desk-crawler/trmnl': Device.options.component,
-  '/app/idle-angler': IaDock.options.component, '/app/idle-angler/cooler': IaCooler.options.component, '/app/idle-angler/shop': IaShop.options.component, '/app/idle-angler/logbook': IaLogbook.options.component, '/app/idle-angler/settings': IaSettings.options.component, '/app/idle-angler/rankings': IaRankings.options.component, '/app/idle-angler/achievements': IaAchievements.options.component, '/app/idle-angler/trophies': IaTrophies.options.component, '/app/idle-angler/trmnl': IaDevice.options.component,
-  '/app/paper-lives': PlLife.options.component, '/app/paper-lives/people': PlPeople.options.component, '/app/paper-lives/work': PlWork.options.component, '/app/paper-lives/settings': PlSettings.options.component, '/app/paper-lives/album': PlAlbum.options.component, '/app/paper-lives/rankings': PlRankings.options.component, '/app/paper-lives/achievements': PlAchievements.options.component };
-const lifePage = /^\\/profile\\/[^/]+\\/lives\\/\\d+/.test(location.pathname);
+  '/app/idle-angler': IaDock.options.component, '/app/idle-angler/cooler': IaCooler.options.component, '/app/idle-angler/shop': IaShop.options.component, '/app/idle-angler/logbook': IaLogbook.options.component, '/app/idle-angler/settings': IaSettings.options.component, '/app/idle-angler/rankings': IaRankings.options.component, '/app/idle-angler/achievements': IaAchievements.options.component, '/app/idle-angler/trophies': IaTrophies.options.component, '/app/idle-angler/trmnl': IaDevice.options.component };
 // D210: the signed-in front page, game pages and library, outside the companion shell.
 const sitePages = { '/': Home, '/app': Library, '/games/desk-crawler': DcGame, '/games/idle-angler': IaGame };
 const sitePage = sitePages[location.pathname.replace(/(.)\\/$/, '$1')];
-const publicPage = location.pathname.startsWith('/desk-crawler/heroes/') || lifePage || Boolean(sitePage);
+const publicPage = location.pathname.startsWith('/desk-crawler/heroes/') || Boolean(sitePage);
 if (!publicPage && !pages[location.pathname.replace(/\\/$/, '')]) history.replaceState(null, '', '/app/desk-crawler' + location.search);
 function App() {
   const pathname = useLocation({ select: (l) => l.pathname.replace(/\\/$/, '') });
-  const AppShell = (pathname.startsWith('/app/idle-angler') ? IaShell : pathname.startsWith('/app/paper-lives') ? PlShell : Shell).options.component;
+  const AppShell = (pathname.startsWith('/app/idle-angler') ? IaShell : Shell).options.component;
   return <OutletContext.Provider value={pages[pathname] ?? pages['/app/desk-crawler']}><AuthShell><AppShell /></AuthShell></OutletContext.Provider>;
 }
 document.body.className = 'bg-ground text-ink';
-const ProfilePage = (sitePage ?? (lifePage ? PlPublic : Profile)).options.component;
+const ProfilePage = (sitePage ?? Profile).options.component;
 const lang = ['fr', 'de', 'es', 'it', 'pt', 'pl', 'nl'].includes(new URLSearchParams(location.search).get('lang')) ? new URLSearchParams(location.search).get('lang') : 'en';
 document.documentElement.lang = lang;
 // The real client entry waits for the game's dictionary before its first render (lib/content); so does the harness,

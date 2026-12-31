@@ -126,12 +126,4 @@ export const privacyDe: LegalPage = {
       <p>In den <Link to="/app/idle-angler/settings">Idle-Angler-Einstellungen</Link> entfernt Idle-Angler-Fortschritt löschen deinen Angler, Kühlbox, Fangbuch, Ranglisten- und Open-Einträge, Trophäenwand und Medaillen, Fliegendose, Erfolge, Idle-Angler-Verbindungen und Idle-Angler-Benachrichtigungseinstellungen. Dein Konto und andere Spiele bleiben. Das Löschen deines TRMNL-Games-Kontos entfernt Idle Angler mit allem anderen.</p>
     </>
   ),
-  PaperLives: () => (
-    <>
-      <h2>Paper Lives</h2>
-      <p>Paper Lives speichert dein aktuelles Leben und deine beendeten: Name, Pronomen, Eigenschaften, Werte, Geld, Beruf und Zuhause jeder Figur, die Menschen in ihrem Leben, ihre Geschichte und die Entscheidungen, die du getroffen hast, dazu die Einträge und Fotos des Albums und deine Erfolge. Deine längsten Leben und größten Vermögen erscheinen unter deinem öffentlichen Namen in den Ranglisten von Paper Lives und auf den TRMNL-Bildschirmen anderer Spieler. Wenn du Paper Lives nicht in den Paper-Lives-Einstellungen aus deinem öffentlichen Profil ausblendest, sieht jeder mit dem Link Namen, Alter, Beruf und Eigenschaften deiner aktuellen Figur, wie viele Leben du gelebt hast, deinen Stammbaum und deine beendeten Leben, jeweils mit Grabinschrift, Höhepunkten und Fotos. Die Namen der Figuren sind auf diesen Seiten öffentlich, also lass Angaben über echte Menschen weg.</p>
-      <p>Wenn du Paper-Lives-Benachrichtigungen einschaltest, nutzen sie dieselben Geräte und Ruhezeiten wie die Benachrichtigungen deiner anderen Spiele, und die Benachrichtigung zeigt den Vornamen deiner Figur. Der wöchentliche Foto-Code auf deinem TRMNL ist an deine Installation gebunden und wird nie in der Begleit-App gezeigt.</p>
-      <p>In den <Link to="/app/paper-lives/settings">Paper-Lives-Einstellungen</Link> entfernt Paper-Lives-Fortschritt löschen deine Leben, das Album und seine Fotos, Ranglisteneinträge, Erfolge, Paper-Lives-Verbindungen und Paper-Lives-Benachrichtigungseinstellungen. Dein Konto und andere Spiele bleiben. Das Löschen deines TRMNL-Games-Kontos entfernt Paper Lives mit allem anderen.</p>
-    </>
-  ),
 }

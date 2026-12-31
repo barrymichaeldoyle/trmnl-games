@@ -6,7 +6,7 @@ import { internal } from '../_generated/api'
 import type { Doc, Id } from '../_generated/dataModel'
 import { internalMutation, type MutationCtx, type QueryCtx } from '../_generated/server'
 import { toAnglerState } from './adapter'
-import { currentAngler } from './profile'
+import { currentAnglerCard } from './profile'
 import { pagePublic } from '../lib/publicPage'
 
 /**
@@ -106,7 +106,7 @@ export async function readBoard(ctx: QueryCtx, waterId: WaterId, period: string,
   const rows = await boardRows(ctx, waterId, period).take(BOARD_DEPTH)
   const shown = rows.slice(0, limit)
   const owners = await Promise.all(shown.map((row) => ctx.db.get(row.userId)))
-  const anglers = await Promise.all(owners.map((owner) => currentAngler(ctx, owner ?? null)))
+  const anglers = await Promise.all(owners.map((owner) => currentAnglerCard(ctx, owner ?? null)))
   const entries: BoardRow[] = shown.map((row, index) => {
     const owner = owners[index]
     const visible = owner !== null && owner !== undefined && owner.state === 'active' && anglers[index]?._id === row.anglerId

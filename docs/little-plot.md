@@ -1,5 +1,7 @@
 # Little Plot: a cosy garden that grows on your TRMNL (P46)
 
+> **Retired 2026-12-31 (D272).** Its code, routes and crons are gone; this spec stays as the record. The last commit with the game is `7685aa36`.
+
 Proposed 2026-10-20 for Barry's review. This is the full specification for the fourth TRMNL Games title, a pixel art garden simulator that grows on the desk display and is tended from the shared companion. The idea came from Barry's wife, who plays the games: a cosy garden where you grow rare plants and find seeds, something comes for your garden now and then (gnomes, mostly, sometimes another player), and the gear you buy makes the garden better. Barry chose the name Little Plot on 2026-10-20 from a long list; [Decisions taken in this revision](#decisions-taken-in-this-revision) records the open points settled while drafting. **Approved as D206 on 2026-10-20** ("Go ahead and start building it, as long as the companion app doesn't reference it yet, since we want to gather interest for Idle Angler first"): built in slices G0 to G6 on main, `hidden` in production so nothing on the site or in the companion lists it; the build sections at the end record each slice.
 
 Settled with Barry on 2026-10-20 before drafting: the cosy tone; seeds and rare plants as the hook; pests as gentle setbacks and gnomes as the antagonist; other players as an occasional, kind intrusion rather than a war; equipment that changes the garden rather than the player; seasons short and shared with Idle Angler so a player sees variety within weeks, not months.

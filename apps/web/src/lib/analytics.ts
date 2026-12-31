@@ -144,10 +144,10 @@ export function captureAnalytics(event: AnalyticsEvent, properties: Record<strin
   }).catch(() => {})
 }
 
-/** The game a page belongs to, for every event's `game` property (D115, D159); platform pages count as Desk Crawler's, as before. */
+/** The game a page belongs to, for every event's `game` property (D115); platform pages count as Desk Crawler's, as before. */
 const currentGame = () => {
   const path = typeof window === 'undefined' ? '' : window.location.pathname
-  return /(^|\/)idle-angler(\/|$)/.test(path) ? 'idle-angler' : /(^|\/)paper-lives(\/|$)/.test(path) ? 'paper-lives' : /(^|\/)little-plot(\/|$)/.test(path) ? 'little-plot' : /(^|\/)pixel-wars(\/|$)/.test(path) ? 'pixel-wars' : 'desk-crawler'
+  return /(^|\/)idle-angler(\/|$)/.test(path) ? 'idle-angler' : 'desk-crawler'
 }
 
 /** v1.1 choices worth measuring: intent → event and the one catalog id argument it may carry. */
@@ -163,10 +163,6 @@ const INTENT_EVENTS: Record<string, [AnalyticsEvent, string, string]> = {
   'idleAngler/anglers:chooseBait': ['bait changed', 'bait', 'bait'],
   'idleAngler/anglers:buyAccessItem': ['tackle bought', 'access', 'item'],
   'idleAngler/anglers:buyBaitTubs': ['tackle bought', 'bait', 'item'],
-  // D214: Pixel Wars' choices.
-  'pixelWars/desks:queueOrder': ['order queued', 'kind', 'kind'],
-  'pixelWars/desks:chooseFaction': ['side chosen', 'faction', 'faction'],
-  'pixelWars/desks:switchFaction': ['side switched', 'faction', 'faction'],
 }
 
 /** Intents whose event carries a count or a fixed kind rather than one catalog id. */
@@ -187,8 +183,6 @@ const SPECIAL_EVENTS: Record<string, (args: Record<string, unknown>) => [Analyti
   // D143: following, measured for adoption; never who.
   'follows:follow': () => ['hero followed', {}],
   'follows:unfollow': () => ['hero unfollowed', {}],
-  // D159: how the next life starts, as a child or a stranger; never who.
-  'paperLives/lives:begin': (args) => ['next life started', { kind: String(args.kind ?? '') }],
 }
 
 export function intentAnalytics(intent: string, args: Record<string, unknown>): [AnalyticsEvent, Record<string, string>] | null {

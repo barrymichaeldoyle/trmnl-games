@@ -46,7 +46,8 @@ describe('Idle Angler achievements (D115, S5)', () => {
     const logs = await t.run(async (ctx) => (await ctx.db.query('iaTickLogs').collect()).filter((l) => l.kind === 'achievement'))
     expect(logs.map((l) => l.summary)).toContain('Achievement: First Bite')
     const rows = (await t.run(async (ctx) => await ctx.db.query('iaAchievements').collect())).length
-    for (let i = 0; i < 4; i += 1) await nextIdleAnglerTick(t)
+    // Rarity is counted every six hours (D273), so run past the next count.
+    for (let i = 0; i < 28; i += 1) await nextIdleAnglerTick(t)
     const after = await t.run(async (ctx) => ({ rows: await ctx.db.query('iaAchievements').collect(), stats: await ctx.db.query('iaAchievementStats').collect() }))
     expect(after.rows.filter((r) => r.achievementId === 'catches_1')).toHaveLength(1)
     expect(after.rows.length).toBeGreaterThanOrEqual(rows)

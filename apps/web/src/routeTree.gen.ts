@@ -16,10 +16,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as DcRouteImport } from './routes/dc'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as IaRouteImport } from './routes/ia'
-import { Route as LpRouteImport } from './routes/lp'
-import { Route as PlRouteImport } from './routes/pl'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as PwRouteImport } from './routes/pw'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WhatsNewRouteImport } from './routes/whats-new'
@@ -27,9 +24,6 @@ import { Route as AccountDeleteRouteImport } from './routes/account_.delete'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppDeskCrawlerRouteImport } from './routes/app/desk-crawler'
 import { Route as AppIdleAnglerRouteImport } from './routes/app/idle-angler'
-import { Route as AppLittlePlotRouteImport } from './routes/app/little-plot'
-import { Route as AppPaperLivesRouteImport } from './routes/app/paper-lives'
-import { Route as AppPixelWarsRouteImport } from './routes/app/pixel-wars'
 import { Route as DeskCrawlerUnsubscribeRouteImport } from './routes/desk-crawler/unsubscribe'
 import { Route as DeskCrawlerWaitingListRouteImport } from './routes/desk-crawler/waiting-list'
 import { Route as DevDeskCrawlerRouteImport } from './routes/dev/desk-crawler'
@@ -37,14 +31,8 @@ import { Route as DevOgRouteImport } from './routes/dev/og'
 import { Route as FCodeRouteImport } from './routes/f.$code'
 import { Route as GamesDeskCrawlerRouteImport } from './routes/games/desk-crawler'
 import { Route as GamesIdleAnglerRouteImport } from './routes/games/idle-angler'
-import { Route as GamesLittlePlotRouteImport } from './routes/games/little-plot'
-import { Route as GamesPaperLivesRouteImport } from './routes/games/paper-lives'
-import { Route as GamesPixelWarsRouteImport } from './routes/games/pixel-wars'
 import { Route as HelpDeskCrawlerRouteImport } from './routes/help/desk-crawler'
 import { Route as HelpIdleAnglerRouteImport } from './routes/help/idle-angler'
-import { Route as HelpLittlePlotRouteImport } from './routes/help/little-plot'
-import { Route as HelpPaperLivesRouteImport } from './routes/help/paper-lives'
-import { Route as HelpPixelWarsRouteImport } from './routes/help/pixel-wars'
 import { Route as KCodeRouteImport } from './routes/k.$code'
 import { Route as LaunchListUnsubscribeRouteImport } from './routes/launch-list/unsubscribe'
 import { Route as ProfileAliasRouteImport } from './routes/profile/$alias'
@@ -68,33 +56,11 @@ import { Route as AppIdleAnglerSettingsRouteImport } from './routes/app/idle-ang
 import { Route as AppIdleAnglerShopRouteImport } from './routes/app/idle-angler/shop'
 import { Route as AppIdleAnglerTrmnlRouteImport } from './routes/app/idle-angler/trmnl'
 import { Route as AppIdleAnglerTrophiesRouteImport } from './routes/app/idle-angler/trophies'
-import { Route as AppLittlePlotIndexRouteImport } from './routes/app/little-plot/index'
-import { Route as AppLittlePlotAchievementsRouteImport } from './routes/app/little-plot/achievements'
-import { Route as AppLittlePlotCatalogueRouteImport } from './routes/app/little-plot/catalogue'
-import { Route as AppLittlePlotRankingsRouteImport } from './routes/app/little-plot/rankings'
-import { Route as AppLittlePlotSettingsRouteImport } from './routes/app/little-plot/settings'
-import { Route as AppLittlePlotShedRouteImport } from './routes/app/little-plot/shed'
-import { Route as AppLittlePlotTinRouteImport } from './routes/app/little-plot/tin'
-import { Route as AppPaperLivesIndexRouteImport } from './routes/app/paper-lives/index'
-import { Route as AppPaperLivesAchievementsRouteImport } from './routes/app/paper-lives/achievements'
-import { Route as AppPaperLivesAlbumRouteImport } from './routes/app/paper-lives/album'
-import { Route as AppPaperLivesPeopleRouteImport } from './routes/app/paper-lives/people'
-import { Route as AppPaperLivesRankingsRouteImport } from './routes/app/paper-lives/rankings'
-import { Route as AppPaperLivesSettingsRouteImport } from './routes/app/paper-lives/settings'
-import { Route as AppPaperLivesWorkRouteImport } from './routes/app/paper-lives/work'
-import { Route as AppPixelWarsIndexRouteImport } from './routes/app/pixel-wars/index'
-import { Route as AppPixelWarsAchievementsRouteImport } from './routes/app/pixel-wars/achievements'
-import { Route as AppPixelWarsRankingsRouteImport } from './routes/app/pixel-wars/rankings'
-import { Route as AppPixelWarsSeasonRouteImport } from './routes/app/pixel-wars/season'
-import { Route as AppPixelWarsSettingsRouteImport } from './routes/app/pixel-wars/settings'
 import { Route as DeskCrawlerHeroesAliasRouteImport } from './routes/desk-crawler/heroes.$alias'
 import { Route as ConnectTrmnlDeskCrawlerInstallRouteImport } from './routes/connect/trmnl/desk-crawler/install'
 import { Route as ConnectTrmnlDeskCrawlerManageRouteImport } from './routes/connect/trmnl/desk-crawler/manage'
 import { Route as ConnectTrmnlIdleAnglerInstallRouteImport } from './routes/connect/trmnl/idle-angler/install'
 import { Route as ConnectTrmnlIdleAnglerManageRouteImport } from './routes/connect/trmnl/idle-angler/manage'
-import { Route as ConnectTrmnlPaperLivesInstallRouteImport } from './routes/connect/trmnl/paper-lives/install'
-import { Route as ConnectTrmnlPaperLivesManageRouteImport } from './routes/connect/trmnl/paper-lives/manage'
-import { Route as ProfileAliasLivesNRouteImport } from './routes/profile/$alias_.lives.$n'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -131,24 +97,9 @@ const IaRoute = IaRouteImport.update({
   path: '/ia',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LpRoute = LpRouteImport.update({
-  id: '/lp',
-  path: '/lp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlRoute = PlRouteImport.update({
-  id: '/pl',
-  path: '/pl',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PwRoute = PwRouteImport.update({
-  id: '/pw',
-  path: '/pw',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -186,21 +137,6 @@ const AppIdleAnglerRoute = AppIdleAnglerRouteImport.update({
   path: '/idle-angler',
   getParentRoute: () => AppRoute,
 } as any)
-const AppLittlePlotRoute = AppLittlePlotRouteImport.update({
-  id: '/little-plot',
-  path: '/little-plot',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPaperLivesRoute = AppPaperLivesRouteImport.update({
-  id: '/paper-lives',
-  path: '/paper-lives',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPixelWarsRoute = AppPixelWarsRouteImport.update({
-  id: '/pixel-wars',
-  path: '/pixel-wars',
-  getParentRoute: () => AppRoute,
-} as any)
 const DeskCrawlerUnsubscribeRoute = DeskCrawlerUnsubscribeRouteImport.update({
   id: '/desk-crawler/unsubscribe',
   path: '/desk-crawler/unsubscribe',
@@ -236,21 +172,6 @@ const GamesIdleAnglerRoute = GamesIdleAnglerRouteImport.update({
   path: '/games/idle-angler',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GamesLittlePlotRoute = GamesLittlePlotRouteImport.update({
-  id: '/games/little-plot',
-  path: '/games/little-plot',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesPaperLivesRoute = GamesPaperLivesRouteImport.update({
-  id: '/games/paper-lives',
-  path: '/games/paper-lives',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesPixelWarsRoute = GamesPixelWarsRouteImport.update({
-  id: '/games/pixel-wars',
-  path: '/games/pixel-wars',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HelpDeskCrawlerRoute = HelpDeskCrawlerRouteImport.update({
   id: '/help/desk-crawler',
   path: '/help/desk-crawler',
@@ -259,21 +180,6 @@ const HelpDeskCrawlerRoute = HelpDeskCrawlerRouteImport.update({
 const HelpIdleAnglerRoute = HelpIdleAnglerRouteImport.update({
   id: '/help/idle-angler',
   path: '/help/idle-angler',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HelpLittlePlotRoute = HelpLittlePlotRouteImport.update({
-  id: '/help/little-plot',
-  path: '/help/little-plot',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HelpPaperLivesRoute = HelpPaperLivesRouteImport.update({
-  id: '/help/paper-lives',
-  path: '/help/paper-lives',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HelpPixelWarsRoute = HelpPixelWarsRouteImport.update({
-  id: '/help/pixel-wars',
-  path: '/help/pixel-wars',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KCodeRoute = KCodeRouteImport.update({
@@ -395,104 +301,6 @@ const AppIdleAnglerTrophiesRoute = AppIdleAnglerTrophiesRouteImport.update({
   path: '/trophies',
   getParentRoute: () => AppIdleAnglerRoute,
 } as any)
-const AppLittlePlotIndexRoute = AppLittlePlotIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppLittlePlotRoute,
-} as any)
-const AppLittlePlotAchievementsRoute =
-  AppLittlePlotAchievementsRouteImport.update({
-    id: '/achievements',
-    path: '/achievements',
-    getParentRoute: () => AppLittlePlotRoute,
-  } as any)
-const AppLittlePlotCatalogueRoute = AppLittlePlotCatalogueRouteImport.update({
-  id: '/catalogue',
-  path: '/catalogue',
-  getParentRoute: () => AppLittlePlotRoute,
-} as any)
-const AppLittlePlotRankingsRoute = AppLittlePlotRankingsRouteImport.update({
-  id: '/rankings',
-  path: '/rankings',
-  getParentRoute: () => AppLittlePlotRoute,
-} as any)
-const AppLittlePlotSettingsRoute = AppLittlePlotSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppLittlePlotRoute,
-} as any)
-const AppLittlePlotShedRoute = AppLittlePlotShedRouteImport.update({
-  id: '/shed',
-  path: '/shed',
-  getParentRoute: () => AppLittlePlotRoute,
-} as any)
-const AppLittlePlotTinRoute = AppLittlePlotTinRouteImport.update({
-  id: '/tin',
-  path: '/tin',
-  getParentRoute: () => AppLittlePlotRoute,
-} as any)
-const AppPaperLivesIndexRoute = AppPaperLivesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppPaperLivesRoute,
-} as any)
-const AppPaperLivesAchievementsRoute =
-  AppPaperLivesAchievementsRouteImport.update({
-    id: '/achievements',
-    path: '/achievements',
-    getParentRoute: () => AppPaperLivesRoute,
-  } as any)
-const AppPaperLivesAlbumRoute = AppPaperLivesAlbumRouteImport.update({
-  id: '/album',
-  path: '/album',
-  getParentRoute: () => AppPaperLivesRoute,
-} as any)
-const AppPaperLivesPeopleRoute = AppPaperLivesPeopleRouteImport.update({
-  id: '/people',
-  path: '/people',
-  getParentRoute: () => AppPaperLivesRoute,
-} as any)
-const AppPaperLivesRankingsRoute = AppPaperLivesRankingsRouteImport.update({
-  id: '/rankings',
-  path: '/rankings',
-  getParentRoute: () => AppPaperLivesRoute,
-} as any)
-const AppPaperLivesSettingsRoute = AppPaperLivesSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppPaperLivesRoute,
-} as any)
-const AppPaperLivesWorkRoute = AppPaperLivesWorkRouteImport.update({
-  id: '/work',
-  path: '/work',
-  getParentRoute: () => AppPaperLivesRoute,
-} as any)
-const AppPixelWarsIndexRoute = AppPixelWarsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppPixelWarsRoute,
-} as any)
-const AppPixelWarsAchievementsRoute =
-  AppPixelWarsAchievementsRouteImport.update({
-    id: '/achievements',
-    path: '/achievements',
-    getParentRoute: () => AppPixelWarsRoute,
-  } as any)
-const AppPixelWarsRankingsRoute = AppPixelWarsRankingsRouteImport.update({
-  id: '/rankings',
-  path: '/rankings',
-  getParentRoute: () => AppPixelWarsRoute,
-} as any)
-const AppPixelWarsSeasonRoute = AppPixelWarsSeasonRouteImport.update({
-  id: '/season',
-  path: '/season',
-  getParentRoute: () => AppPixelWarsRoute,
-} as any)
-const AppPixelWarsSettingsRoute = AppPixelWarsSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AppPixelWarsRoute,
-} as any)
 const DeskCrawlerHeroesAliasRoute = DeskCrawlerHeroesAliasRouteImport.update({
   id: '/desk-crawler/heroes/$alias',
   path: '/desk-crawler/heroes/$alias',
@@ -522,23 +330,6 @@ const ConnectTrmnlIdleAnglerManageRoute =
     path: '/connect/trmnl/idle-angler/manage',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ConnectTrmnlPaperLivesInstallRoute =
-  ConnectTrmnlPaperLivesInstallRouteImport.update({
-    id: '/connect/trmnl/paper-lives/install',
-    path: '/connect/trmnl/paper-lives/install',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ConnectTrmnlPaperLivesManageRoute =
-  ConnectTrmnlPaperLivesManageRouteImport.update({
-    id: '/connect/trmnl/paper-lives/manage',
-    path: '/connect/trmnl/paper-lives/manage',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ProfileAliasLivesNRoute = ProfileAliasLivesNRouteImport.update({
-  id: '/profile/$alias_/lives/$n',
-  path: '/profile/$alias/lives/$n',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -548,19 +339,13 @@ export interface FileRoutesByFullPath {
   '/dc': typeof DcRoute
   '/feedback': typeof FeedbackRoute
   '/ia': typeof IaRoute
-  '/lp': typeof LpRoute
-  '/pl': typeof PlRoute
   '/privacy': typeof PrivacyRoute
-  '/pw': typeof PwRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/whats-new': typeof WhatsNewRoute
   '/account/delete': typeof AccountDeleteRoute
   '/app/desk-crawler': typeof AppDeskCrawlerRouteWithChildren
   '/app/idle-angler': typeof AppIdleAnglerRouteWithChildren
-  '/app/little-plot': typeof AppLittlePlotRouteWithChildren
-  '/app/paper-lives': typeof AppPaperLivesRouteWithChildren
-  '/app/pixel-wars': typeof AppPixelWarsRouteWithChildren
   '/desk-crawler/unsubscribe': typeof DeskCrawlerUnsubscribeRoute
   '/desk-crawler/waiting-list': typeof DeskCrawlerWaitingListRoute
   '/dev/desk-crawler': typeof DevDeskCrawlerRoute
@@ -568,14 +353,8 @@ export interface FileRoutesByFullPath {
   '/f/$code': typeof FCodeRoute
   '/games/desk-crawler': typeof GamesDeskCrawlerRoute
   '/games/idle-angler': typeof GamesIdleAnglerRoute
-  '/games/little-plot': typeof GamesLittlePlotRoute
-  '/games/paper-lives': typeof GamesPaperLivesRoute
-  '/games/pixel-wars': typeof GamesPixelWarsRoute
   '/help/desk-crawler': typeof HelpDeskCrawlerRoute
   '/help/idle-angler': typeof HelpIdleAnglerRoute
-  '/help/little-plot': typeof HelpLittlePlotRoute
-  '/help/paper-lives': typeof HelpPaperLivesRoute
-  '/help/pixel-wars': typeof HelpPixelWarsRoute
   '/k/$code': typeof KCodeRoute
   '/launch-list/unsubscribe': typeof LaunchListUnsubscribeRoute
   '/profile/$alias': typeof ProfileAliasRoute
@@ -598,35 +377,13 @@ export interface FileRoutesByFullPath {
   '/app/idle-angler/shop': typeof AppIdleAnglerShopRoute
   '/app/idle-angler/trmnl': typeof AppIdleAnglerTrmnlRoute
   '/app/idle-angler/trophies': typeof AppIdleAnglerTrophiesRoute
-  '/app/little-plot/achievements': typeof AppLittlePlotAchievementsRoute
-  '/app/little-plot/catalogue': typeof AppLittlePlotCatalogueRoute
-  '/app/little-plot/rankings': typeof AppLittlePlotRankingsRoute
-  '/app/little-plot/settings': typeof AppLittlePlotSettingsRoute
-  '/app/little-plot/shed': typeof AppLittlePlotShedRoute
-  '/app/little-plot/tin': typeof AppLittlePlotTinRoute
-  '/app/paper-lives/achievements': typeof AppPaperLivesAchievementsRoute
-  '/app/paper-lives/album': typeof AppPaperLivesAlbumRoute
-  '/app/paper-lives/people': typeof AppPaperLivesPeopleRoute
-  '/app/paper-lives/rankings': typeof AppPaperLivesRankingsRoute
-  '/app/paper-lives/settings': typeof AppPaperLivesSettingsRoute
-  '/app/paper-lives/work': typeof AppPaperLivesWorkRoute
-  '/app/pixel-wars/achievements': typeof AppPixelWarsAchievementsRoute
-  '/app/pixel-wars/rankings': typeof AppPixelWarsRankingsRoute
-  '/app/pixel-wars/season': typeof AppPixelWarsSeasonRoute
-  '/app/pixel-wars/settings': typeof AppPixelWarsSettingsRoute
   '/desk-crawler/heroes/$alias': typeof DeskCrawlerHeroesAliasRoute
   '/app/desk-crawler/': typeof AppDeskCrawlerIndexRoute
   '/app/idle-angler/': typeof AppIdleAnglerIndexRoute
-  '/app/little-plot/': typeof AppLittlePlotIndexRoute
-  '/app/paper-lives/': typeof AppPaperLivesIndexRoute
-  '/app/pixel-wars/': typeof AppPixelWarsIndexRoute
   '/connect/trmnl/desk-crawler/install': typeof ConnectTrmnlDeskCrawlerInstallRoute
   '/connect/trmnl/desk-crawler/manage': typeof ConnectTrmnlDeskCrawlerManageRoute
   '/connect/trmnl/idle-angler/install': typeof ConnectTrmnlIdleAnglerInstallRoute
   '/connect/trmnl/idle-angler/manage': typeof ConnectTrmnlIdleAnglerManageRoute
-  '/connect/trmnl/paper-lives/install': typeof ConnectTrmnlPaperLivesInstallRoute
-  '/connect/trmnl/paper-lives/manage': typeof ConnectTrmnlPaperLivesManageRoute
-  '/profile/$alias/lives/$n': typeof ProfileAliasLivesNRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -635,10 +392,7 @@ export interface FileRoutesByTo {
   '/dc': typeof DcRoute
   '/feedback': typeof FeedbackRoute
   '/ia': typeof IaRoute
-  '/lp': typeof LpRoute
-  '/pl': typeof PlRoute
   '/privacy': typeof PrivacyRoute
-  '/pw': typeof PwRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/whats-new': typeof WhatsNewRoute
@@ -650,14 +404,8 @@ export interface FileRoutesByTo {
   '/f/$code': typeof FCodeRoute
   '/games/desk-crawler': typeof GamesDeskCrawlerRoute
   '/games/idle-angler': typeof GamesIdleAnglerRoute
-  '/games/little-plot': typeof GamesLittlePlotRoute
-  '/games/paper-lives': typeof GamesPaperLivesRoute
-  '/games/pixel-wars': typeof GamesPixelWarsRoute
   '/help/desk-crawler': typeof HelpDeskCrawlerRoute
   '/help/idle-angler': typeof HelpIdleAnglerRoute
-  '/help/little-plot': typeof HelpLittlePlotRoute
-  '/help/paper-lives': typeof HelpPaperLivesRoute
-  '/help/pixel-wars': typeof HelpPixelWarsRoute
   '/k/$code': typeof KCodeRoute
   '/launch-list/unsubscribe': typeof LaunchListUnsubscribeRoute
   '/profile/$alias': typeof ProfileAliasRoute
@@ -680,35 +428,13 @@ export interface FileRoutesByTo {
   '/app/idle-angler/shop': typeof AppIdleAnglerShopRoute
   '/app/idle-angler/trmnl': typeof AppIdleAnglerTrmnlRoute
   '/app/idle-angler/trophies': typeof AppIdleAnglerTrophiesRoute
-  '/app/little-plot/achievements': typeof AppLittlePlotAchievementsRoute
-  '/app/little-plot/catalogue': typeof AppLittlePlotCatalogueRoute
-  '/app/little-plot/rankings': typeof AppLittlePlotRankingsRoute
-  '/app/little-plot/settings': typeof AppLittlePlotSettingsRoute
-  '/app/little-plot/shed': typeof AppLittlePlotShedRoute
-  '/app/little-plot/tin': typeof AppLittlePlotTinRoute
-  '/app/paper-lives/achievements': typeof AppPaperLivesAchievementsRoute
-  '/app/paper-lives/album': typeof AppPaperLivesAlbumRoute
-  '/app/paper-lives/people': typeof AppPaperLivesPeopleRoute
-  '/app/paper-lives/rankings': typeof AppPaperLivesRankingsRoute
-  '/app/paper-lives/settings': typeof AppPaperLivesSettingsRoute
-  '/app/paper-lives/work': typeof AppPaperLivesWorkRoute
-  '/app/pixel-wars/achievements': typeof AppPixelWarsAchievementsRoute
-  '/app/pixel-wars/rankings': typeof AppPixelWarsRankingsRoute
-  '/app/pixel-wars/season': typeof AppPixelWarsSeasonRoute
-  '/app/pixel-wars/settings': typeof AppPixelWarsSettingsRoute
   '/desk-crawler/heroes/$alias': typeof DeskCrawlerHeroesAliasRoute
   '/app/desk-crawler': typeof AppDeskCrawlerIndexRoute
   '/app/idle-angler': typeof AppIdleAnglerIndexRoute
-  '/app/little-plot': typeof AppLittlePlotIndexRoute
-  '/app/paper-lives': typeof AppPaperLivesIndexRoute
-  '/app/pixel-wars': typeof AppPixelWarsIndexRoute
   '/connect/trmnl/desk-crawler/install': typeof ConnectTrmnlDeskCrawlerInstallRoute
   '/connect/trmnl/desk-crawler/manage': typeof ConnectTrmnlDeskCrawlerManageRoute
   '/connect/trmnl/idle-angler/install': typeof ConnectTrmnlIdleAnglerInstallRoute
   '/connect/trmnl/idle-angler/manage': typeof ConnectTrmnlIdleAnglerManageRoute
-  '/connect/trmnl/paper-lives/install': typeof ConnectTrmnlPaperLivesInstallRoute
-  '/connect/trmnl/paper-lives/manage': typeof ConnectTrmnlPaperLivesManageRoute
-  '/profile/$alias/lives/$n': typeof ProfileAliasLivesNRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -719,19 +445,13 @@ export interface FileRoutesById {
   '/dc': typeof DcRoute
   '/feedback': typeof FeedbackRoute
   '/ia': typeof IaRoute
-  '/lp': typeof LpRoute
-  '/pl': typeof PlRoute
   '/privacy': typeof PrivacyRoute
-  '/pw': typeof PwRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/whats-new': typeof WhatsNewRoute
   '/account_/delete': typeof AccountDeleteRoute
   '/app/desk-crawler': typeof AppDeskCrawlerRouteWithChildren
   '/app/idle-angler': typeof AppIdleAnglerRouteWithChildren
-  '/app/little-plot': typeof AppLittlePlotRouteWithChildren
-  '/app/paper-lives': typeof AppPaperLivesRouteWithChildren
-  '/app/pixel-wars': typeof AppPixelWarsRouteWithChildren
   '/desk-crawler/unsubscribe': typeof DeskCrawlerUnsubscribeRoute
   '/desk-crawler/waiting-list': typeof DeskCrawlerWaitingListRoute
   '/dev/desk-crawler': typeof DevDeskCrawlerRoute
@@ -739,14 +459,8 @@ export interface FileRoutesById {
   '/f/$code': typeof FCodeRoute
   '/games/desk-crawler': typeof GamesDeskCrawlerRoute
   '/games/idle-angler': typeof GamesIdleAnglerRoute
-  '/games/little-plot': typeof GamesLittlePlotRoute
-  '/games/paper-lives': typeof GamesPaperLivesRoute
-  '/games/pixel-wars': typeof GamesPixelWarsRoute
   '/help/desk-crawler': typeof HelpDeskCrawlerRoute
   '/help/idle-angler': typeof HelpIdleAnglerRoute
-  '/help/little-plot': typeof HelpLittlePlotRoute
-  '/help/paper-lives': typeof HelpPaperLivesRoute
-  '/help/pixel-wars': typeof HelpPixelWarsRoute
   '/k/$code': typeof KCodeRoute
   '/launch-list/unsubscribe': typeof LaunchListUnsubscribeRoute
   '/profile/$alias': typeof ProfileAliasRoute
@@ -769,35 +483,13 @@ export interface FileRoutesById {
   '/app/idle-angler/shop': typeof AppIdleAnglerShopRoute
   '/app/idle-angler/trmnl': typeof AppIdleAnglerTrmnlRoute
   '/app/idle-angler/trophies': typeof AppIdleAnglerTrophiesRoute
-  '/app/little-plot/achievements': typeof AppLittlePlotAchievementsRoute
-  '/app/little-plot/catalogue': typeof AppLittlePlotCatalogueRoute
-  '/app/little-plot/rankings': typeof AppLittlePlotRankingsRoute
-  '/app/little-plot/settings': typeof AppLittlePlotSettingsRoute
-  '/app/little-plot/shed': typeof AppLittlePlotShedRoute
-  '/app/little-plot/tin': typeof AppLittlePlotTinRoute
-  '/app/paper-lives/achievements': typeof AppPaperLivesAchievementsRoute
-  '/app/paper-lives/album': typeof AppPaperLivesAlbumRoute
-  '/app/paper-lives/people': typeof AppPaperLivesPeopleRoute
-  '/app/paper-lives/rankings': typeof AppPaperLivesRankingsRoute
-  '/app/paper-lives/settings': typeof AppPaperLivesSettingsRoute
-  '/app/paper-lives/work': typeof AppPaperLivesWorkRoute
-  '/app/pixel-wars/achievements': typeof AppPixelWarsAchievementsRoute
-  '/app/pixel-wars/rankings': typeof AppPixelWarsRankingsRoute
-  '/app/pixel-wars/season': typeof AppPixelWarsSeasonRoute
-  '/app/pixel-wars/settings': typeof AppPixelWarsSettingsRoute
   '/desk-crawler/heroes/$alias': typeof DeskCrawlerHeroesAliasRoute
   '/app/desk-crawler/': typeof AppDeskCrawlerIndexRoute
   '/app/idle-angler/': typeof AppIdleAnglerIndexRoute
-  '/app/little-plot/': typeof AppLittlePlotIndexRoute
-  '/app/paper-lives/': typeof AppPaperLivesIndexRoute
-  '/app/pixel-wars/': typeof AppPixelWarsIndexRoute
   '/connect/trmnl/desk-crawler/install': typeof ConnectTrmnlDeskCrawlerInstallRoute
   '/connect/trmnl/desk-crawler/manage': typeof ConnectTrmnlDeskCrawlerManageRoute
   '/connect/trmnl/idle-angler/install': typeof ConnectTrmnlIdleAnglerInstallRoute
   '/connect/trmnl/idle-angler/manage': typeof ConnectTrmnlIdleAnglerManageRoute
-  '/connect/trmnl/paper-lives/install': typeof ConnectTrmnlPaperLivesInstallRoute
-  '/connect/trmnl/paper-lives/manage': typeof ConnectTrmnlPaperLivesManageRoute
-  '/profile/$alias_/lives/$n': typeof ProfileAliasLivesNRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -809,19 +501,13 @@ export interface FileRouteTypes {
     | '/dc'
     | '/feedback'
     | '/ia'
-    | '/lp'
-    | '/pl'
     | '/privacy'
-    | '/pw'
     | '/support'
     | '/terms'
     | '/whats-new'
     | '/account/delete'
     | '/app/desk-crawler'
     | '/app/idle-angler'
-    | '/app/little-plot'
-    | '/app/paper-lives'
-    | '/app/pixel-wars'
     | '/desk-crawler/unsubscribe'
     | '/desk-crawler/waiting-list'
     | '/dev/desk-crawler'
@@ -829,14 +515,8 @@ export interface FileRouteTypes {
     | '/f/$code'
     | '/games/desk-crawler'
     | '/games/idle-angler'
-    | '/games/little-plot'
-    | '/games/paper-lives'
-    | '/games/pixel-wars'
     | '/help/desk-crawler'
     | '/help/idle-angler'
-    | '/help/little-plot'
-    | '/help/paper-lives'
-    | '/help/pixel-wars'
     | '/k/$code'
     | '/launch-list/unsubscribe'
     | '/profile/$alias'
@@ -859,35 +539,13 @@ export interface FileRouteTypes {
     | '/app/idle-angler/shop'
     | '/app/idle-angler/trmnl'
     | '/app/idle-angler/trophies'
-    | '/app/little-plot/achievements'
-    | '/app/little-plot/catalogue'
-    | '/app/little-plot/rankings'
-    | '/app/little-plot/settings'
-    | '/app/little-plot/shed'
-    | '/app/little-plot/tin'
-    | '/app/paper-lives/achievements'
-    | '/app/paper-lives/album'
-    | '/app/paper-lives/people'
-    | '/app/paper-lives/rankings'
-    | '/app/paper-lives/settings'
-    | '/app/paper-lives/work'
-    | '/app/pixel-wars/achievements'
-    | '/app/pixel-wars/rankings'
-    | '/app/pixel-wars/season'
-    | '/app/pixel-wars/settings'
     | '/desk-crawler/heroes/$alias'
     | '/app/desk-crawler/'
     | '/app/idle-angler/'
-    | '/app/little-plot/'
-    | '/app/paper-lives/'
-    | '/app/pixel-wars/'
     | '/connect/trmnl/desk-crawler/install'
     | '/connect/trmnl/desk-crawler/manage'
     | '/connect/trmnl/idle-angler/install'
     | '/connect/trmnl/idle-angler/manage'
-    | '/connect/trmnl/paper-lives/install'
-    | '/connect/trmnl/paper-lives/manage'
-    | '/profile/$alias/lives/$n'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -896,10 +554,7 @@ export interface FileRouteTypes {
     | '/dc'
     | '/feedback'
     | '/ia'
-    | '/lp'
-    | '/pl'
     | '/privacy'
-    | '/pw'
     | '/support'
     | '/terms'
     | '/whats-new'
@@ -911,14 +566,8 @@ export interface FileRouteTypes {
     | '/f/$code'
     | '/games/desk-crawler'
     | '/games/idle-angler'
-    | '/games/little-plot'
-    | '/games/paper-lives'
-    | '/games/pixel-wars'
     | '/help/desk-crawler'
     | '/help/idle-angler'
-    | '/help/little-plot'
-    | '/help/paper-lives'
-    | '/help/pixel-wars'
     | '/k/$code'
     | '/launch-list/unsubscribe'
     | '/profile/$alias'
@@ -941,35 +590,13 @@ export interface FileRouteTypes {
     | '/app/idle-angler/shop'
     | '/app/idle-angler/trmnl'
     | '/app/idle-angler/trophies'
-    | '/app/little-plot/achievements'
-    | '/app/little-plot/catalogue'
-    | '/app/little-plot/rankings'
-    | '/app/little-plot/settings'
-    | '/app/little-plot/shed'
-    | '/app/little-plot/tin'
-    | '/app/paper-lives/achievements'
-    | '/app/paper-lives/album'
-    | '/app/paper-lives/people'
-    | '/app/paper-lives/rankings'
-    | '/app/paper-lives/settings'
-    | '/app/paper-lives/work'
-    | '/app/pixel-wars/achievements'
-    | '/app/pixel-wars/rankings'
-    | '/app/pixel-wars/season'
-    | '/app/pixel-wars/settings'
     | '/desk-crawler/heroes/$alias'
     | '/app/desk-crawler'
     | '/app/idle-angler'
-    | '/app/little-plot'
-    | '/app/paper-lives'
-    | '/app/pixel-wars'
     | '/connect/trmnl/desk-crawler/install'
     | '/connect/trmnl/desk-crawler/manage'
     | '/connect/trmnl/idle-angler/install'
     | '/connect/trmnl/idle-angler/manage'
-    | '/connect/trmnl/paper-lives/install'
-    | '/connect/trmnl/paper-lives/manage'
-    | '/profile/$alias/lives/$n'
   id:
     | '__root__'
     | '/'
@@ -979,19 +606,13 @@ export interface FileRouteTypes {
     | '/dc'
     | '/feedback'
     | '/ia'
-    | '/lp'
-    | '/pl'
     | '/privacy'
-    | '/pw'
     | '/support'
     | '/terms'
     | '/whats-new'
     | '/account_/delete'
     | '/app/desk-crawler'
     | '/app/idle-angler'
-    | '/app/little-plot'
-    | '/app/paper-lives'
-    | '/app/pixel-wars'
     | '/desk-crawler/unsubscribe'
     | '/desk-crawler/waiting-list'
     | '/dev/desk-crawler'
@@ -999,14 +620,8 @@ export interface FileRouteTypes {
     | '/f/$code'
     | '/games/desk-crawler'
     | '/games/idle-angler'
-    | '/games/little-plot'
-    | '/games/paper-lives'
-    | '/games/pixel-wars'
     | '/help/desk-crawler'
     | '/help/idle-angler'
-    | '/help/little-plot'
-    | '/help/paper-lives'
-    | '/help/pixel-wars'
     | '/k/$code'
     | '/launch-list/unsubscribe'
     | '/profile/$alias'
@@ -1029,35 +644,13 @@ export interface FileRouteTypes {
     | '/app/idle-angler/shop'
     | '/app/idle-angler/trmnl'
     | '/app/idle-angler/trophies'
-    | '/app/little-plot/achievements'
-    | '/app/little-plot/catalogue'
-    | '/app/little-plot/rankings'
-    | '/app/little-plot/settings'
-    | '/app/little-plot/shed'
-    | '/app/little-plot/tin'
-    | '/app/paper-lives/achievements'
-    | '/app/paper-lives/album'
-    | '/app/paper-lives/people'
-    | '/app/paper-lives/rankings'
-    | '/app/paper-lives/settings'
-    | '/app/paper-lives/work'
-    | '/app/pixel-wars/achievements'
-    | '/app/pixel-wars/rankings'
-    | '/app/pixel-wars/season'
-    | '/app/pixel-wars/settings'
     | '/desk-crawler/heroes/$alias'
     | '/app/desk-crawler/'
     | '/app/idle-angler/'
-    | '/app/little-plot/'
-    | '/app/paper-lives/'
-    | '/app/pixel-wars/'
     | '/connect/trmnl/desk-crawler/install'
     | '/connect/trmnl/desk-crawler/manage'
     | '/connect/trmnl/idle-angler/install'
     | '/connect/trmnl/idle-angler/manage'
-    | '/connect/trmnl/paper-lives/install'
-    | '/connect/trmnl/paper-lives/manage'
-    | '/profile/$alias_/lives/$n'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1068,10 +661,7 @@ export interface RootRouteChildren {
   DcRoute: typeof DcRoute
   FeedbackRoute: typeof FeedbackRoute
   IaRoute: typeof IaRoute
-  LpRoute: typeof LpRoute
-  PlRoute: typeof PlRoute
   PrivacyRoute: typeof PrivacyRoute
-  PwRoute: typeof PwRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   WhatsNewRoute: typeof WhatsNewRoute
@@ -1083,14 +673,8 @@ export interface RootRouteChildren {
   FCodeRoute: typeof FCodeRoute
   GamesDeskCrawlerRoute: typeof GamesDeskCrawlerRoute
   GamesIdleAnglerRoute: typeof GamesIdleAnglerRoute
-  GamesLittlePlotRoute: typeof GamesLittlePlotRoute
-  GamesPaperLivesRoute: typeof GamesPaperLivesRoute
-  GamesPixelWarsRoute: typeof GamesPixelWarsRoute
   HelpDeskCrawlerRoute: typeof HelpDeskCrawlerRoute
   HelpIdleAnglerRoute: typeof HelpIdleAnglerRoute
-  HelpLittlePlotRoute: typeof HelpLittlePlotRoute
-  HelpPaperLivesRoute: typeof HelpPaperLivesRoute
-  HelpPixelWarsRoute: typeof HelpPixelWarsRoute
   KCodeRoute: typeof KCodeRoute
   LaunchListUnsubscribeRoute: typeof LaunchListUnsubscribeRoute
   ProfileAliasRoute: typeof ProfileAliasRoute
@@ -1099,9 +683,6 @@ export interface RootRouteChildren {
   ConnectTrmnlDeskCrawlerManageRoute: typeof ConnectTrmnlDeskCrawlerManageRoute
   ConnectTrmnlIdleAnglerInstallRoute: typeof ConnectTrmnlIdleAnglerInstallRoute
   ConnectTrmnlIdleAnglerManageRoute: typeof ConnectTrmnlIdleAnglerManageRoute
-  ConnectTrmnlPaperLivesInstallRoute: typeof ConnectTrmnlPaperLivesInstallRoute
-  ConnectTrmnlPaperLivesManageRoute: typeof ConnectTrmnlPaperLivesManageRoute
-  ProfileAliasLivesNRoute: typeof ProfileAliasLivesNRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1155,32 +736,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lp': {
-      id: '/lp'
-      path: '/lp'
-      fullPath: '/lp'
-      preLoaderRoute: typeof LpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pl': {
-      id: '/pl'
-      path: '/pl'
-      fullPath: '/pl'
-      preLoaderRoute: typeof PlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pw': {
-      id: '/pw'
-      path: '/pw'
-      fullPath: '/pw'
-      preLoaderRoute: typeof PwRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -1232,27 +792,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIdleAnglerRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/little-plot': {
-      id: '/app/little-plot'
-      path: '/little-plot'
-      fullPath: '/app/little-plot'
-      preLoaderRoute: typeof AppLittlePlotRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/paper-lives': {
-      id: '/app/paper-lives'
-      path: '/paper-lives'
-      fullPath: '/app/paper-lives'
-      preLoaderRoute: typeof AppPaperLivesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/pixel-wars': {
-      id: '/app/pixel-wars'
-      path: '/pixel-wars'
-      fullPath: '/app/pixel-wars'
-      preLoaderRoute: typeof AppPixelWarsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/desk-crawler/unsubscribe': {
       id: '/desk-crawler/unsubscribe'
       path: '/desk-crawler/unsubscribe'
@@ -1302,27 +841,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesIdleAnglerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/games/little-plot': {
-      id: '/games/little-plot'
-      path: '/games/little-plot'
-      fullPath: '/games/little-plot'
-      preLoaderRoute: typeof GamesLittlePlotRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/paper-lives': {
-      id: '/games/paper-lives'
-      path: '/games/paper-lives'
-      fullPath: '/games/paper-lives'
-      preLoaderRoute: typeof GamesPaperLivesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/pixel-wars': {
-      id: '/games/pixel-wars'
-      path: '/games/pixel-wars'
-      fullPath: '/games/pixel-wars'
-      preLoaderRoute: typeof GamesPixelWarsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/help/desk-crawler': {
       id: '/help/desk-crawler'
       path: '/help/desk-crawler'
@@ -1335,27 +853,6 @@ declare module '@tanstack/react-router' {
       path: '/help/idle-angler'
       fullPath: '/help/idle-angler'
       preLoaderRoute: typeof HelpIdleAnglerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help/little-plot': {
-      id: '/help/little-plot'
-      path: '/help/little-plot'
-      fullPath: '/help/little-plot'
-      preLoaderRoute: typeof HelpLittlePlotRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help/paper-lives': {
-      id: '/help/paper-lives'
-      path: '/help/paper-lives'
-      fullPath: '/help/paper-lives'
-      preLoaderRoute: typeof HelpPaperLivesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/help/pixel-wars': {
-      id: '/help/pixel-wars'
-      path: '/help/pixel-wars'
-      fullPath: '/help/pixel-wars'
-      preLoaderRoute: typeof HelpPixelWarsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/k/$code': {
@@ -1519,139 +1016,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIdleAnglerTrophiesRouteImport
       parentRoute: typeof AppIdleAnglerRoute
     }
-    '/app/little-plot/': {
-      id: '/app/little-plot/'
-      path: '/'
-      fullPath: '/app/little-plot/'
-      preLoaderRoute: typeof AppLittlePlotIndexRouteImport
-      parentRoute: typeof AppLittlePlotRoute
-    }
-    '/app/little-plot/achievements': {
-      id: '/app/little-plot/achievements'
-      path: '/achievements'
-      fullPath: '/app/little-plot/achievements'
-      preLoaderRoute: typeof AppLittlePlotAchievementsRouteImport
-      parentRoute: typeof AppLittlePlotRoute
-    }
-    '/app/little-plot/catalogue': {
-      id: '/app/little-plot/catalogue'
-      path: '/catalogue'
-      fullPath: '/app/little-plot/catalogue'
-      preLoaderRoute: typeof AppLittlePlotCatalogueRouteImport
-      parentRoute: typeof AppLittlePlotRoute
-    }
-    '/app/little-plot/rankings': {
-      id: '/app/little-plot/rankings'
-      path: '/rankings'
-      fullPath: '/app/little-plot/rankings'
-      preLoaderRoute: typeof AppLittlePlotRankingsRouteImport
-      parentRoute: typeof AppLittlePlotRoute
-    }
-    '/app/little-plot/settings': {
-      id: '/app/little-plot/settings'
-      path: '/settings'
-      fullPath: '/app/little-plot/settings'
-      preLoaderRoute: typeof AppLittlePlotSettingsRouteImport
-      parentRoute: typeof AppLittlePlotRoute
-    }
-    '/app/little-plot/shed': {
-      id: '/app/little-plot/shed'
-      path: '/shed'
-      fullPath: '/app/little-plot/shed'
-      preLoaderRoute: typeof AppLittlePlotShedRouteImport
-      parentRoute: typeof AppLittlePlotRoute
-    }
-    '/app/little-plot/tin': {
-      id: '/app/little-plot/tin'
-      path: '/tin'
-      fullPath: '/app/little-plot/tin'
-      preLoaderRoute: typeof AppLittlePlotTinRouteImport
-      parentRoute: typeof AppLittlePlotRoute
-    }
-    '/app/paper-lives/': {
-      id: '/app/paper-lives/'
-      path: '/'
-      fullPath: '/app/paper-lives/'
-      preLoaderRoute: typeof AppPaperLivesIndexRouteImport
-      parentRoute: typeof AppPaperLivesRoute
-    }
-    '/app/paper-lives/achievements': {
-      id: '/app/paper-lives/achievements'
-      path: '/achievements'
-      fullPath: '/app/paper-lives/achievements'
-      preLoaderRoute: typeof AppPaperLivesAchievementsRouteImport
-      parentRoute: typeof AppPaperLivesRoute
-    }
-    '/app/paper-lives/album': {
-      id: '/app/paper-lives/album'
-      path: '/album'
-      fullPath: '/app/paper-lives/album'
-      preLoaderRoute: typeof AppPaperLivesAlbumRouteImport
-      parentRoute: typeof AppPaperLivesRoute
-    }
-    '/app/paper-lives/people': {
-      id: '/app/paper-lives/people'
-      path: '/people'
-      fullPath: '/app/paper-lives/people'
-      preLoaderRoute: typeof AppPaperLivesPeopleRouteImport
-      parentRoute: typeof AppPaperLivesRoute
-    }
-    '/app/paper-lives/rankings': {
-      id: '/app/paper-lives/rankings'
-      path: '/rankings'
-      fullPath: '/app/paper-lives/rankings'
-      preLoaderRoute: typeof AppPaperLivesRankingsRouteImport
-      parentRoute: typeof AppPaperLivesRoute
-    }
-    '/app/paper-lives/settings': {
-      id: '/app/paper-lives/settings'
-      path: '/settings'
-      fullPath: '/app/paper-lives/settings'
-      preLoaderRoute: typeof AppPaperLivesSettingsRouteImport
-      parentRoute: typeof AppPaperLivesRoute
-    }
-    '/app/paper-lives/work': {
-      id: '/app/paper-lives/work'
-      path: '/work'
-      fullPath: '/app/paper-lives/work'
-      preLoaderRoute: typeof AppPaperLivesWorkRouteImport
-      parentRoute: typeof AppPaperLivesRoute
-    }
-    '/app/pixel-wars/': {
-      id: '/app/pixel-wars/'
-      path: '/'
-      fullPath: '/app/pixel-wars/'
-      preLoaderRoute: typeof AppPixelWarsIndexRouteImport
-      parentRoute: typeof AppPixelWarsRoute
-    }
-    '/app/pixel-wars/achievements': {
-      id: '/app/pixel-wars/achievements'
-      path: '/achievements'
-      fullPath: '/app/pixel-wars/achievements'
-      preLoaderRoute: typeof AppPixelWarsAchievementsRouteImport
-      parentRoute: typeof AppPixelWarsRoute
-    }
-    '/app/pixel-wars/rankings': {
-      id: '/app/pixel-wars/rankings'
-      path: '/rankings'
-      fullPath: '/app/pixel-wars/rankings'
-      preLoaderRoute: typeof AppPixelWarsRankingsRouteImport
-      parentRoute: typeof AppPixelWarsRoute
-    }
-    '/app/pixel-wars/season': {
-      id: '/app/pixel-wars/season'
-      path: '/season'
-      fullPath: '/app/pixel-wars/season'
-      preLoaderRoute: typeof AppPixelWarsSeasonRouteImport
-      parentRoute: typeof AppPixelWarsRoute
-    }
-    '/app/pixel-wars/settings': {
-      id: '/app/pixel-wars/settings'
-      path: '/settings'
-      fullPath: '/app/pixel-wars/settings'
-      preLoaderRoute: typeof AppPixelWarsSettingsRouteImport
-      parentRoute: typeof AppPixelWarsRoute
-    }
     '/desk-crawler/heroes/$alias': {
       id: '/desk-crawler/heroes/$alias'
       path: '/desk-crawler/heroes/$alias'
@@ -1685,27 +1049,6 @@ declare module '@tanstack/react-router' {
       path: '/connect/trmnl/idle-angler/manage'
       fullPath: '/connect/trmnl/idle-angler/manage'
       preLoaderRoute: typeof ConnectTrmnlIdleAnglerManageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/connect/trmnl/paper-lives/install': {
-      id: '/connect/trmnl/paper-lives/install'
-      path: '/connect/trmnl/paper-lives/install'
-      fullPath: '/connect/trmnl/paper-lives/install'
-      preLoaderRoute: typeof ConnectTrmnlPaperLivesInstallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/connect/trmnl/paper-lives/manage': {
-      id: '/connect/trmnl/paper-lives/manage'
-      path: '/connect/trmnl/paper-lives/manage'
-      fullPath: '/connect/trmnl/paper-lives/manage'
-      preLoaderRoute: typeof ConnectTrmnlPaperLivesManageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile/$alias_/lives/$n': {
-      id: '/profile/$alias_/lives/$n'
-      path: '/profile/$alias/lives/$n'
-      fullPath: '/profile/$alias/lives/$n'
-      preLoaderRoute: typeof ProfileAliasLivesNRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -1771,89 +1114,15 @@ const AppIdleAnglerRouteWithChildren = AppIdleAnglerRoute._addFileChildren(
   AppIdleAnglerRouteChildren,
 )
 
-interface AppLittlePlotRouteChildren {
-  AppLittlePlotAchievementsRoute: typeof AppLittlePlotAchievementsRoute
-  AppLittlePlotCatalogueRoute: typeof AppLittlePlotCatalogueRoute
-  AppLittlePlotRankingsRoute: typeof AppLittlePlotRankingsRoute
-  AppLittlePlotSettingsRoute: typeof AppLittlePlotSettingsRoute
-  AppLittlePlotShedRoute: typeof AppLittlePlotShedRoute
-  AppLittlePlotTinRoute: typeof AppLittlePlotTinRoute
-  AppLittlePlotIndexRoute: typeof AppLittlePlotIndexRoute
-}
-
-const AppLittlePlotRouteChildren: AppLittlePlotRouteChildren = {
-  AppLittlePlotAchievementsRoute: AppLittlePlotAchievementsRoute,
-  AppLittlePlotCatalogueRoute: AppLittlePlotCatalogueRoute,
-  AppLittlePlotRankingsRoute: AppLittlePlotRankingsRoute,
-  AppLittlePlotSettingsRoute: AppLittlePlotSettingsRoute,
-  AppLittlePlotShedRoute: AppLittlePlotShedRoute,
-  AppLittlePlotTinRoute: AppLittlePlotTinRoute,
-  AppLittlePlotIndexRoute: AppLittlePlotIndexRoute,
-}
-
-const AppLittlePlotRouteWithChildren = AppLittlePlotRoute._addFileChildren(
-  AppLittlePlotRouteChildren,
-)
-
-interface AppPaperLivesRouteChildren {
-  AppPaperLivesAchievementsRoute: typeof AppPaperLivesAchievementsRoute
-  AppPaperLivesAlbumRoute: typeof AppPaperLivesAlbumRoute
-  AppPaperLivesPeopleRoute: typeof AppPaperLivesPeopleRoute
-  AppPaperLivesRankingsRoute: typeof AppPaperLivesRankingsRoute
-  AppPaperLivesSettingsRoute: typeof AppPaperLivesSettingsRoute
-  AppPaperLivesWorkRoute: typeof AppPaperLivesWorkRoute
-  AppPaperLivesIndexRoute: typeof AppPaperLivesIndexRoute
-}
-
-const AppPaperLivesRouteChildren: AppPaperLivesRouteChildren = {
-  AppPaperLivesAchievementsRoute: AppPaperLivesAchievementsRoute,
-  AppPaperLivesAlbumRoute: AppPaperLivesAlbumRoute,
-  AppPaperLivesPeopleRoute: AppPaperLivesPeopleRoute,
-  AppPaperLivesRankingsRoute: AppPaperLivesRankingsRoute,
-  AppPaperLivesSettingsRoute: AppPaperLivesSettingsRoute,
-  AppPaperLivesWorkRoute: AppPaperLivesWorkRoute,
-  AppPaperLivesIndexRoute: AppPaperLivesIndexRoute,
-}
-
-const AppPaperLivesRouteWithChildren = AppPaperLivesRoute._addFileChildren(
-  AppPaperLivesRouteChildren,
-)
-
-interface AppPixelWarsRouteChildren {
-  AppPixelWarsAchievementsRoute: typeof AppPixelWarsAchievementsRoute
-  AppPixelWarsRankingsRoute: typeof AppPixelWarsRankingsRoute
-  AppPixelWarsSeasonRoute: typeof AppPixelWarsSeasonRoute
-  AppPixelWarsSettingsRoute: typeof AppPixelWarsSettingsRoute
-  AppPixelWarsIndexRoute: typeof AppPixelWarsIndexRoute
-}
-
-const AppPixelWarsRouteChildren: AppPixelWarsRouteChildren = {
-  AppPixelWarsAchievementsRoute: AppPixelWarsAchievementsRoute,
-  AppPixelWarsRankingsRoute: AppPixelWarsRankingsRoute,
-  AppPixelWarsSeasonRoute: AppPixelWarsSeasonRoute,
-  AppPixelWarsSettingsRoute: AppPixelWarsSettingsRoute,
-  AppPixelWarsIndexRoute: AppPixelWarsIndexRoute,
-}
-
-const AppPixelWarsRouteWithChildren = AppPixelWarsRoute._addFileChildren(
-  AppPixelWarsRouteChildren,
-)
-
 interface AppRouteChildren {
   AppDeskCrawlerRoute: typeof AppDeskCrawlerRouteWithChildren
   AppIdleAnglerRoute: typeof AppIdleAnglerRouteWithChildren
-  AppLittlePlotRoute: typeof AppLittlePlotRouteWithChildren
-  AppPaperLivesRoute: typeof AppPaperLivesRouteWithChildren
-  AppPixelWarsRoute: typeof AppPixelWarsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDeskCrawlerRoute: AppDeskCrawlerRouteWithChildren,
   AppIdleAnglerRoute: AppIdleAnglerRouteWithChildren,
-  AppLittlePlotRoute: AppLittlePlotRouteWithChildren,
-  AppPaperLivesRoute: AppPaperLivesRouteWithChildren,
-  AppPixelWarsRoute: AppPixelWarsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
 }
 
@@ -1867,10 +1136,7 @@ const rootRouteChildren: RootRouteChildren = {
   DcRoute: DcRoute,
   FeedbackRoute: FeedbackRoute,
   IaRoute: IaRoute,
-  LpRoute: LpRoute,
-  PlRoute: PlRoute,
   PrivacyRoute: PrivacyRoute,
-  PwRoute: PwRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   WhatsNewRoute: WhatsNewRoute,
@@ -1882,14 +1148,8 @@ const rootRouteChildren: RootRouteChildren = {
   FCodeRoute: FCodeRoute,
   GamesDeskCrawlerRoute: GamesDeskCrawlerRoute,
   GamesIdleAnglerRoute: GamesIdleAnglerRoute,
-  GamesLittlePlotRoute: GamesLittlePlotRoute,
-  GamesPaperLivesRoute: GamesPaperLivesRoute,
-  GamesPixelWarsRoute: GamesPixelWarsRoute,
   HelpDeskCrawlerRoute: HelpDeskCrawlerRoute,
   HelpIdleAnglerRoute: HelpIdleAnglerRoute,
-  HelpLittlePlotRoute: HelpLittlePlotRoute,
-  HelpPaperLivesRoute: HelpPaperLivesRoute,
-  HelpPixelWarsRoute: HelpPixelWarsRoute,
   KCodeRoute: KCodeRoute,
   LaunchListUnsubscribeRoute: LaunchListUnsubscribeRoute,
   ProfileAliasRoute: ProfileAliasRoute,
@@ -1898,9 +1158,6 @@ const rootRouteChildren: RootRouteChildren = {
   ConnectTrmnlDeskCrawlerManageRoute: ConnectTrmnlDeskCrawlerManageRoute,
   ConnectTrmnlIdleAnglerInstallRoute: ConnectTrmnlIdleAnglerInstallRoute,
   ConnectTrmnlIdleAnglerManageRoute: ConnectTrmnlIdleAnglerManageRoute,
-  ConnectTrmnlPaperLivesInstallRoute: ConnectTrmnlPaperLivesInstallRoute,
-  ConnectTrmnlPaperLivesManageRoute: ConnectTrmnlPaperLivesManageRoute,
-  ProfileAliasLivesNRoute: ProfileAliasLivesNRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

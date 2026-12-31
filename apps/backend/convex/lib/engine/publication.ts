@@ -16,7 +16,21 @@ import { typedTables, type EngineRuntime } from './runtime'
 export type Board = 'overall' | 'recent_24h' | 'recent_7d'
 export const BOARDS: readonly Board[] = ['overall', 'recent_24h', 'recent_7d']
 const PAGE_SIZE = 100
+/** D273: how long a rarity tally is republished before the next publication run counts it again. */
+export const RARITY_TALLY_MS = 6 * 60 * 60_000
 export const TOP_ENTRIES = 100
+
+const rarityOf = async (ctx: MutationCtx, runtime: EngineRuntime<unknown>, publicationId: Id<'leaderboardPublications'>) =>
+  await ctx.db.query(typedTables(runtime).achievementStats).withIndex('by_publicationId', (q) => q.eq('publicationId', publicationId)).unique()
+
+/**
+ * D273: whether a publication run starting at `scoreAt` republishes the current rarity tally. Counting reads every
+ * player's unlock rows, the largest single cost of the hourly run, and the shares move slowly. A tally of nobody is never kept.
+ */
+export async function carriesRarity(ctx: MutationCtx, runtime: EngineRuntime<unknown>, world: Doc<'worldState'>, scoreAt: number): Promise<boolean> {
+  const current = world.publishedPublicationId ? await rarityOf(ctx, runtime, world.publishedPublicationId) : null
+  return current !== null && current.totalPlayers > 0 && scoreAt - (current.talliedAt ?? current.scoreAt) < RARITY_TALLY_MS
+}
 
 /** Called when a publication run's cohort is exhausted: start the guarded builder. */
 export async function beginEngineBuild(ctx: MutationCtx, runtime: EngineRuntime<unknown>, run: Doc<'simulationRuns'>, world: Doc<'worldState'>, now: number): Promise<void> {
@@ -164,8 +178,16 @@ async function publish(ctx: MutationCtx, runtime: EngineRuntime<unknown>, public
   if (world === null) throw new Error('world missing during publication')
   await ctx.db.patch(publication._id, { state: 'published', globalTotalPlayers: globalRanked, builtAt: now, publishedAt: now, batchSequence: publication.batchSequence + 1, nextScheduledFunctionId: undefined, cursor: undefined })
   await ctx.db.patch(run._id, { state: 'completed', finishedAt: now })
-  // D65: rarity is published from the same generation as the boards, from the run's batch tally.
-  await ctx.db.insert(tables.achievementStats, { publicationId: publication._id, runId: run._id, counts: run.achievementCounts ?? {}, totalPlayers: run.achievementPopulation ?? 0, scoreAt: run.scoreAt })
+  // D65: rarity is published with the boards, from the run's batch tally, or from the previous set when the run carries it (D273).
+  const carried = run.carriesRarity && publication.previousPublicationId ? await rarityOf(ctx, runtime, publication.previousPublicationId) : null
+  await ctx.db.insert(tables.achievementStats, {
+    publicationId: publication._id,
+    runId: run._id,
+    counts: carried?.counts ?? run.achievementCounts ?? {},
+    totalPlayers: carried?.totalPlayers ?? run.achievementPopulation ?? 0,
+    scoreAt: run.scoreAt,
+    talliedAt: carried ? (carried.talliedAt ?? carried.scoreAt) : run.scoreAt,
+  })
   await recoverIncidents(ctx, run._id, now)
   await ctx.db.patch(world._id, {
     activeRunId: undefined,

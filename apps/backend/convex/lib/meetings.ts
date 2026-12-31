@@ -1,6 +1,6 @@
 import type { Doc, Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
-import { currentHero } from './gameProfile'
+import { currentHeroCard, isCurrentHero } from './gameProfile'
 import { pagePublic } from './publicPage'
 import { HIDDEN_RIVAL } from './raids'
 import { canMeet } from '@trmnl-games/desk-crawler/sim/core/career'
@@ -49,7 +49,7 @@ export async function pickMeetingPartner(ctx: MutationCtx, starter: Doc<'heroes'
   // The row's floor can lag its hero by a tick; the live floor decides.
   if (hero.biomeId !== floor || !canMeet(content, hero.level)) return undefined
   const owner = await ctx.db.get(hero.userId)
-  if (owner === null || (await currentHero(ctx, owner))?._id !== hero._id) return undefined
+  if (owner === null || !(await isCurrentHero(ctx, owner, hero))) return undefined
   return { partner: { heroId: hero._id, name: visibleName(owner), class: hero.class }, poolRowId: row._id, partnerHeroId: hero._id, partnerUser: owner }
 }
 
@@ -155,7 +155,7 @@ export async function recentMeetings(ctx: QueryCtx, heroId: Id<'heroes'>, limit:
         role,
         rivalName: visible ? storedName : HIDDEN_RIVAL,
         // D109/D141: the name links to the other player's page while it's public.
-        profile: visible && pagePublic(await currentHero(ctx, other)),
+        profile: visible && pagePublic(await currentHeroCard(ctx, other)),
         rivalClass: role === 'starter' ? row.partnerClass : row.starterClass,
         kindId: row.kindId,
         biomeId: row.biomeId,

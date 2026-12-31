@@ -1,4 +1,4 @@
-import { currentHero } from '../../lib/gameProfile'
+import { checkCurrentHero } from '../../lib/gameProfile'
 import { v } from 'convex/values'
 import type { Doc } from '../../_generated/dataModel'
 import { internalMutation, type MutationCtx } from '../../_generated/server'
@@ -75,7 +75,7 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
   const counts = tally.counts as Record<'eligible' | 'skippedDormant' | 'quarantined' | 'deaths' | 'levelUps' | 'heldFinds', number>
   if (!hero.isActive || hero.activationState !== 'active' || hero.eligibleFromTick > run.tick || hero.lastTick >= run.tick) return
   const owner = await ctx.db.get(hero.userId)
-  if (owner === null || (await currentHero(ctx, owner))?._id !== hero._id) return
+  if (owner === null || !(await checkCurrentHero(ctx, owner, hero))) return
   counts.eligible += 1
 
   // D32: paused heroes, and sleepers still blocked by a full bag or a held find, cannot change without an intent.
@@ -106,9 +106,8 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
     await ctx.db.patch(hero._id, { lastTick: run.tick })
     if (run.publishes) {
       const scores = await foldScore(ctx, DESK_CRAWLER_RUNTIME, hero._id, run, accumulatorOf(hero))
-      await writeRankInput(ctx, run, (await ctx.db.get(hero._id))!, owner, scores)
-      await tallyUnlocks(ctx, owner._id, tally.unlocks)
-      tally.population += 1
+      await writeRankInput(ctx, run, hero, owner, scores)
+      if (!run.carriesRarity) await tallyUnlocks(ctx, owner._id, tally)
     }
     return
   }
@@ -180,9 +179,8 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
     await ctx.db.patch(hero._id, { simulationState: 'quarantined', quarantineReasonCode: error.code, lastTick: run.tick })
     if (run.publishes) {
       const scores = await foldScore(ctx, DESK_CRAWLER_RUNTIME, hero._id, run, accumulatorOf(hero))
-      await writeRankInput(ctx, run, (await ctx.db.get(hero._id))!, owner, scores)
-      await tallyUnlocks(ctx, owner._id, tally.unlocks)
-      tally.population += 1
+      await writeRankInput(ctx, run, hero, owner, scores)
+      if (!run.carriesRarity) await tallyUnlocks(ctx, owner._id, tally)
     }
     await ctx.db.insert('simulationFailures', {
       runId: run._id,
@@ -241,16 +239,17 @@ export async function simulateHeroStep(ctx: MutationCtx, hero: Doc<'heroes'>, { 
   markers.scoreHour = credited.accumulator.scoreHour
   await ctx.db.patch(hero._id, markers)
   // D65: diff lifetime state for new achievements; a hero behind the catalog gets one full pass.
+  let latest: Doc<'heroes'> | undefined
   if (result.event !== undefined || result.extraEvents !== undefined || needsFullPass(hero.achievementsVersion)) {
     const keepsakes = needsFullPass(hero.achievementsVersion) ? await keepsakeTotal(ctx, owner._id) : 0
-    const updated = (await ctx.db.get(hero._id))!
-    await awardAchievements(ctx, updated, achievementState(hero, keepsakes), achievementState(updated, keepsakes), content, now, run.tick)
+    latest = (await ctx.db.get(hero._id))!
+    await awardAchievements(ctx, latest, achievementState(hero, keepsakes), achievementState(latest, keepsakes), content, now, run.tick)
   }
   if (run.publishes) {
     const scores = await foldScore(ctx, DESK_CRAWLER_RUNTIME, hero._id, run, credited.accumulator)
-    await writeRankInput(ctx, run, (await ctx.db.get(hero._id))!, owner, scores)
-    await tallyUnlocks(ctx, owner._id, tally.unlocks)
-    tally.population += 1
+    // Awards and the score fold change nothing the rank input reads, so the document read for the awards still serves.
+    await writeRankInput(ctx, run, latest ?? (await ctx.db.get(hero._id))!, owner, scores)
+    if (!run.carriesRarity) await tallyUnlocks(ctx, owner._id, tally)
   }
 
   counts.deaths += result.metrics.deaths

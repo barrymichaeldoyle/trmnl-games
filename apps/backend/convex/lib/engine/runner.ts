@@ -5,7 +5,7 @@ import type { Doc, Id } from '../../_generated/dataModel'
 import type { MutationCtx } from '../../_generated/server'
 import { openIncident, recoverIncidents } from '../../incidents'
 import { mergeCounts } from '../achievements'
-import { beginEngineBuild } from './publication'
+import { beginEngineBuild, carriesRarity } from './publication'
 import { typedTables, type EngineRuntime } from './runtime'
 import { getOrCreateEngineWorld } from './world'
 
@@ -74,11 +74,13 @@ export async function startRun(ctx: MutationCtx, runtime: EngineRuntime<unknown>
   const tick = world.currentTick + 1
   const contentVersion = world.activeContentVersion
   if (runtime.content(contentVersion) === undefined) throw new Error(`content version ${contentVersion} is not available`)
+  const publishes = shouldPublish(wallSlot, world.lastPublishedAt, runtime.schedule)
   const runId = await ctx.db.insert(typedTables(runtime).runs, {
     tick,
     wallSlot,
     scoreAt: wallSlot,
-    publishes: shouldPublish(wallSlot, world.lastPublishedAt, runtime.schedule),
+    publishes,
+    ...(publishes && (await carriesRarity(ctx, runtime, world, wallSlot)) ? { carriesRarity: true } : {}),
     startedAt: now,
     cohortCutoff: now,
     contentVersion,
@@ -144,7 +146,7 @@ export async function runBatch<Content>(
     lastProgressAt: now,
     ...Object.fromEntries(Object.entries(tally.counts).map(([name, value]) => [name, (runCounts[name] ?? 0) + value])),
     ...(Object.keys(tally.presence ?? {}).length > 0 ? { censusPresence: mergePresence(run.censusPresence, tally.presence!) } : {}),
-    ...(run.publishes ? { achievementCounts: mergeCounts(run.achievementCounts, tally.unlocks), achievementPopulation: (run.achievementPopulation ?? 0) + tally.population } : {}),
+    ...(run.publishes && !run.carriesRarity ? { achievementCounts: mergeCounts(run.achievementCounts, tally.unlocks), achievementPopulation: (run.achievementPopulation ?? 0) + tally.population } : {}),
   } as Partial<Doc<'simulationRuns'>>
   if (!page.isDone) {
     const scheduled = await ctx.scheduler.runAfter(0, runtime.refs.simulateBatch, { runId, expectedSequence: progress.batchSequence! })

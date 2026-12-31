@@ -1,6 +1,6 @@
 import type { Doc, Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
-import { pagePublic } from './publicPage'
+import { currentHeroCard } from './gameProfile'
 
 /**
  * Who else is on a hero's floor (D216). The tick counts heroes by floor as it walks them and publishes one row per
@@ -40,7 +40,8 @@ export interface Company {
 
 /**
  * The others on `biomeId` for `hero`, naming up to `names` of them. A name shows under the boards' rule (D110): the
- * owner is active and not under name repair, and the hero is still theirs. `profile` says the public page is open.
+ * owner is active and not under name repair, and the hero is still theirs. `profile` says the public page is open; the
+ * level is the one the tick saw (D273).
  */
 export async function floorCompany(ctx: QueryCtx, hero: Doc<'heroes'>, biomeId: string, names: number): Promise<Company> {
   const row = await ctx.db.query('floorPresence').withIndex('by_biomeId', (q) => q.eq('biomeId', biomeId)).unique()
@@ -50,9 +51,11 @@ export async function floorCompany(ctx: QueryCtx, hero: Doc<'heroes'>, biomeId: 
   for (const member of row.members.slice(0, names + 3)) {
     if (named.length >= names) break
     if (member.heroId === hero._id || member.userId === hero.userId) continue
-    const [owner, other] = await Promise.all([ctx.db.get(member.userId), ctx.db.get(member.heroId)])
-    if (owner === null || other === null || owner.state !== 'active' || owner.nameRepairRequired || other.userId !== owner._id || !other.isActive) continue
-    named.push({ name: owner.publicAlias, heroName: other.name, level: other.level, profile: pagePublic(other) })
+    const owner = await ctx.db.get(member.userId)
+    if (owner === null || owner.nameRepairRequired) continue
+    const other = await currentHeroCard(ctx, owner)
+    if (other?._id !== member.heroId) continue
+    named.push({ name: owner.publicAlias, heroName: other.name, level: member.level, profile: other.publicProfile })
   }
   return { others: othersOn(row, hero._id), named }
 }

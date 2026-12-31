@@ -126,12 +126,4 @@ export const privacyFr: LegalPage = {
       <p>Dans les <Link to="/app/idle-angler/settings">réglages d’Idle Angler</Link>, Supprimer la progression Idle Angler efface votre pêcheur, votre glacière, votre carnet, vos records de classement et d’Open, votre mur des trophées et vos médailles, votre boîte à mouches, vos succès, vos connexions Idle Angler et vos réglages d’alerte Idle Angler. Votre compte et vos autres jeux restent. Supprimer votre compte TRMNL Games supprime Idle Angler avec tout le reste.</p>
     </>
   ),
-  PaperLives: () => (
-    <>
-      <h2>Paper Lives</h2>
-      <p>Paper Lives conserve votre vie en cours et vos vies terminées : le nom, les pronoms, les traits, les caractéristiques, l’argent, le métier et le logement de chaque personnage, les personnes de sa vie, son histoire et les choix que vous avez faits, ainsi que les archives et les photos de l’album et vos succès. Vos vies les plus longues et vos plus grandes fortunes apparaissent sous votre nom public dans les classements de Paper Lives et sur les écrans TRMNL des autres joueurs. Sauf si vous masquez Paper Lives de votre profil public dans les réglages de Paper Lives, toute personne disposant du lien voit le nom, l’âge, le métier et les traits de votre personnage actuel, le nombre de vies que vous avez vécues, votre arbre généalogique et vos vies terminées, chacune avec son épitaphe, ses moments forts et ses photos. Les noms des personnages sont publics sur ces pages : n’y mettez pas d’informations sur de vraies personnes.</p>
-      <p>Si vous activez les alertes Paper Lives, elles utilisent les mêmes appareils et heures calmes que les alertes de vos autres jeux, et l’alerte affiche le prénom de votre personnage. Le code photo hebdomadaire de votre TRMNL est lié à votre installation et n’est jamais affiché dans le compagnon.</p>
-      <p>Dans les <Link to="/app/paper-lives/settings">réglages de Paper Lives</Link>, Supprimer la progression Paper Lives efface vos vies, l’album et ses photos, vos records de classement, vos succès, vos connexions Paper Lives et vos réglages d’alerte Paper Lives. Votre compte et vos autres jeux restent. Supprimer votre compte TRMNL Games supprime Paper Lives avec tout le reste.</p>
-    </>
-  ),
 }

@@ -1,4 +1,4 @@
-import { currentHero } from './gameProfile'
+import { currentHeroCard } from './gameProfile'
 import { pagePublic } from './publicPage'
 import type { Doc } from '../_generated/dataModel'
 import type { QueryCtx } from '../_generated/server'
@@ -14,17 +14,14 @@ export const labelFor = (cohortKey: string) => {
   return `Levels ${min}-${max}`
 }
 
-/** The owner's current player character in the board's game; Desk Crawler's hero unless a game passes its own. */
-type CurrentSubject = (ctx: QueryCtx, owner: Doc<'users'> | null) => Promise<{ _id: string; publicProfile?: boolean } | null>
-
 /**
  * Rows show the owner's current public name, so a rename shows at once rather than waiting for the next publication.
  * A row is masked when its owner is gone, suspended/deleting, under name repair, or has moved to another hero.
  */
-export async function maskedEntries(ctx: QueryCtx, entries: Doc<'leaderboardGenerations'>['entries'], limit: number, options: { profiles?: boolean; current?: CurrentSubject } = {}) {
+export async function maskedEntries(ctx: QueryCtx, entries: Doc<'leaderboardGenerations'>['entries'], limit: number, options: { profiles?: boolean } = {}) {
   const rows = entries.slice(0, limit)
   const owners = await Promise.all(rows.map((row) => ctx.db.get(row.userId)))
-  const heroes = await Promise.all(owners.map((owner) => (options.current ?? currentHero)(ctx, owner ?? null)))
+  const heroes = await Promise.all(owners.map((owner) => currentHeroCard(ctx, owner ?? null)))
   return rows.map((row, index) => {
     const owner = owners[index]
     const visible = owner !== null && owner !== undefined && owner.state === 'active' && !owner.nameRepairRequired && heroes[index]?._id === row.heroId

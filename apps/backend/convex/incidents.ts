@@ -18,9 +18,6 @@ const MAX_ATTEMPTS = 3
 const GAMES = [
   ['Desk Crawler', 'simulationFailures', 'simulationRuns'],
   ['Idle Angler', 'iaSimulationFailures', 'iaSimulationRuns'],
-  ['Paper Lives', 'plSimulationFailures', 'plSimulationRuns'],
-  ['Little Plot', 'lpSimulationFailures', 'lpSimulationRuns'],
-  ['Pixel Wars', 'pwSimulationFailures', 'pwSimulationRuns'],
 ] as const
 type Notice = 'alert' | 'recovery'
 
@@ -33,7 +30,7 @@ export async function openIncident(ctx: MutationCtx, runId: Id<'simulationRuns'>
 }
 
 /** One quarantine notice per run, closed on insert: the run completes as normal, the heroes wait for a release. */
-export async function noteQuarantine(ctx: MutationCtx, runId: Id<'simulationRuns'> | Id<'iaSimulationRuns'> | Id<'plSimulationRuns'> | Id<'lpSimulationRuns'>, now: number): Promise<void> {
+export async function noteQuarantine(ctx: MutationCtx, runId: Id<'simulationRuns'> | Id<'iaSimulationRuns'>, now: number): Promise<void> {
   const incidentKey = `${runId}:quarantine`
   const existing = await ctx.db.query('operationalIncidents').withIndex('by_incidentKey', (q) => q.eq('incidentKey', incidentKey)).unique()
   if (existing) return
@@ -55,7 +52,9 @@ export const getIncident = internalQuery({
   handler: async (ctx, { incidentId }) => {
     const incident = await ctx.db.get(incidentId)
     if (incident === null) return null
-    const run = await ctx.db.get(incident.runId)
+    // Incidents of the games retired in D272 point at runs whose tables are gone, so they read as no run.
+    const runId = ctx.db.normalizeId('simulationRuns', incident.runId) ?? ctx.db.normalizeId('iaSimulationRuns', incident.runId)
+    const run = runId === null ? null : await ctx.db.get(runId)
     // D115: each game's runs and failures live in their own tables.
     const [game, failures] = GAMES.find(([, , table]) => ctx.db.normalizeId(table, incident.runId) !== null) ?? GAMES[0]!
     const kind = incident.incidentKey.endsWith(':quarantine') ? 'quarantine' : 'stall'

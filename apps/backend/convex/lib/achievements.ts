@@ -153,9 +153,10 @@ function dispositionFor(status: Doc<'heroes'>['status']): 'advanced' | 'rested' 
   }
 }
 
-/** Publication runs: add one hero's unlocks to the run tally (achievements.md "Rarity"). */
-export async function tallyUnlocks(ctx: QueryCtx, userId: Id<'users'>, counts: Record<string, number>): Promise<void> {
-  for (const id of await unlockedIds(ctx, userId)) counts[id] = (counts[id] ?? 0) + 1
+/** Publication runs that count rarity afresh: add one hero and its unlocks to the page's tally (achievements.md "Rarity"). */
+export async function tallyUnlocks(ctx: QueryCtx, userId: Id<'users'>, tally: { readonly unlocks: Record<string, number>; population: number }): Promise<void> {
+  for (const id of await unlockedIds(ctx, userId)) tally.unlocks[id] = (tally.unlocks[id] ?? 0) + 1
+  tally.population += 1
 }
 
 export function mergeCounts(base: Record<string, number> | undefined, add: Record<string, number>): Record<string, number> {

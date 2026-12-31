@@ -7,7 +7,7 @@ import { internalMutation, type MutationCtx } from '../_generated/server'
 import { runBatch, startRun, watchdogStep, type PresenceTally, type SubjectStep } from '../lib/engine/runner'
 import { noteQuarantine } from '../incidents'
 import { fromAnglerState, progressed, storedDetail, toAnglerState } from './adapter'
-import { currentAngler } from './profile'
+import { checkCurrentAngler } from './profile'
 import { awardAngler, stateOf, tallyAnglerUnlocks } from './achievements'
 import { needsFullPass } from '@trmnl-games/idle-angler/content/achievements'
 import { coolerOf, entersOpen, formatWeight, speciesLogged, unlocked, waterOf } from '@trmnl-games/idle-angler/sim'
@@ -41,8 +41,9 @@ export const watchdog = internalMutation({
   handler: async (ctx) => await watchdogStep(ctx, IDLE_ANGLER_RUNTIME),
 })
 
-/** A publication run's share for one angler: achievement rarity, published with the hourly set (D65). */
+/** A publication run's share for one angler: achievement rarity (D65), when this run counts it afresh (D273). */
 async function publishInputs(ctx: MutationCtx, owner: Doc<'users'>, step: SubjectStep<IdleAnglerCatalog>) {
+  if (step.run.carriesRarity) return
   await tallyAnglerUnlocks(ctx, owner._id, step.tally.unlocks)
   step.tally.population += 1
 }
@@ -54,7 +55,7 @@ async function simulateAnglerStep(ctx: MutationCtx, subject: Doc<'heroes'>, step
   const counts = tally.counts as Record<'eligible' | 'skippedDormant' | 'quarantined' | 'landed' | 'released' | 'gotAway', number>
   if (!angler.isActive || angler.activationState !== 'active' || angler.eligibleFromTick > run.tick || angler.lastTick >= run.tick) return
   const owner = await ctx.db.get(angler.userId)
-  if (owner === null || (await currentAngler(ctx, owner))?._id !== angler._id) return
+  if (owner === null || !(await checkCurrentAngler(ctx, owner, angler))) return
   counts.eligible += 1
 
   // A paused angler cannot change without an intent: skip it between publications (D32).

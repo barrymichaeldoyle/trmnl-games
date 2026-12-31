@@ -40,6 +40,22 @@ export interface ChangelogEntry {
 export const changeIn = (change: Change, locale: Locale): { title: string; body: string } => (locale === 'en' ? change : change[locale])
 export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
   {
+    date: '2026-12-31',
+    changes: [
+      {
+        title: 'Achievement rarity is counted every six hours',
+        body: 'The share of players holding each achievement used to be counted every hour. It is now counted four times a day, so a new achievement can take a little longer to show its rarity. Leaderboards still update every hour.',
+        fr: { title: 'La rareté des succès est calculée toutes les six heures', body: 'La part des joueurs qui possèdent chaque succès était calculée toutes les heures. Elle l’est maintenant quatre fois par jour : un nouveau succès peut donc mettre un peu plus de temps à afficher sa rareté. Les classements restent mis à jour toutes les heures.' },
+        de: { title: 'Die Seltenheit von Erfolgen wird alle sechs Stunden gezählt', body: 'Der Anteil der Spieler, die einen Erfolg haben, wurde bisher stündlich gezählt. Jetzt geschieht das viermal am Tag, daher kann es bei einem neuen Erfolg etwas länger dauern, bis seine Seltenheit erscheint. Die Ranglisten werden weiterhin stündlich aktualisiert.' },
+        es: { title: 'La rareza de los logros se calcula cada seis horas', body: 'La parte de jugadores que tiene cada logro se calculaba cada hora. Ahora se calcula cuatro veces al día, así que un logro nuevo puede tardar un poco más en mostrar su rareza. Las clasificaciones se siguen actualizando cada hora.' },
+        it: { title: 'La rarità degli obiettivi si calcola ogni sei ore', body: 'La quota di giocatori che possiede ogni obiettivo veniva calcolata ogni ora. Ora si calcola quattro volte al giorno, quindi un nuovo obiettivo può metterci un po’ di più a mostrare la sua rarità. Le classifiche si aggiornano ancora ogni ora.' },
+        pt: { title: 'A raridade das conquistas é calculada a cada seis horas', body: 'A parcela de jogadores que tem cada conquista era calculada de hora em hora. Agora é calculada quatro vezes por dia, então uma conquista nova pode demorar um pouco mais para mostrar sua raridade. Os rankings continuam sendo atualizados de hora em hora.' },
+        pl: { title: 'Rzadkość osiągnięć liczymy co sześć godzin', body: 'Odsetek graczy z danym osiągnięciem był liczony co godzinę. Teraz liczymy go cztery razy dziennie, więc nowe osiągnięcie może trochę później pokazać swoją rzadkość. Rankingi nadal aktualizują się co godzinę.' },
+        nl: { title: 'De zeldzaamheid van prestaties wordt om de zes uur geteld', body: 'Het aandeel spelers met een prestatie werd elk uur geteld. Dat gebeurt nu vier keer per dag, dus bij een nieuwe prestatie kan het iets langer duren voordat je de zeldzaamheid ziet. De ranglijsten worden nog steeds elk uur bijgewerkt.' },
+      },
+    ],
+  },
+  {
     date: '2026-12-28',
     changes: [
       {

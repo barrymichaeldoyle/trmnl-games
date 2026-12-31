@@ -13,7 +13,7 @@ import { currentUser, intentReturns, isIntentRefusal, runIntent, type IntentRefu
 import { readEngineWorld } from '../lib/engine/world'
 import { fromAnglerState, toAnglerState } from './adapter'
 import { waterCounts } from './presence'
-import { currentAngler, idleAnglerProfile } from './profile'
+import { currentAngler, idleAnglerProfile, syncAnglerPublic } from './profile'
 import { IDLE_ANGLER_RUNTIME, IDLE_ANGLER_SCHEDULE } from './runtime'
 import { awardAfterAnglerIntent } from './achievements'
 import { accessId, baitClass, waterId } from './validators'
@@ -207,6 +207,7 @@ export const setPublicProfile = mutation({
         const angler = await playableAngler(ctx, user)
         if (pagePublic(angler) === visible) return { changed: false }
         await ctx.db.patch(angler._id, { publicProfile: visible })
+        await syncAnglerPublic(ctx, angler, visible)
         return { changed: true }
       }),
     ),

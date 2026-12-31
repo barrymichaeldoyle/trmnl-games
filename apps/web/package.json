@@ -23,8 +23,6 @@
     "@trmnl-games/desk-crawler": "workspace:*",
     "@trmnl-games/engine": "workspace:*",
     "@trmnl-games/idle-angler": "workspace:*",
-    "@trmnl-games/paper-lives": "workspace:*",
-    "@trmnl-games/pixel-wars": "workspace:*",
     "@trmnl-games/platform": "workspace:*",
     "canvas-confetti": "^1.9.4",
     "convex": "^1.51.2",

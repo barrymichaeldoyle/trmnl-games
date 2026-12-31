@@ -192,7 +192,7 @@ function Summary({ view, earned, onOpen }: { view: View; earned: EarnedFamily[];
   const t = useT(dcAchievementsMessages)
   const c = useContent()
   const locale = useLocale()
-  // Only what the last hourly tally has counted: one earned since then would read as held by nobody.
+  // Only what the last tally has counted (every six hours, D273): one earned since then would read as held by nobody.
   const counted = (f: EarnedFamily) => (view.rarity?.counts[f.earned.id] ?? 0) > 0
   const share = (f: EarnedFamily) => (view.rarity && view.rarity.totalPlayers > 0 ? (view.rarity.counts[f.earned.id] ?? 0) / view.rarity.totalPlayers : 1)
   // D191: only an uncommon-or-rarer one is worth calling the rarest; with nothing but commons the row hides.

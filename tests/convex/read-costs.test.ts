@@ -1,0 +1,114 @@
+// @vitest-environment edge-runtime
+import { convexTest } from 'convex-test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api } from '@trmnl-games/backend/api'
+import schema from '../../apps/backend/convex/schema'
+import { setCurrentHero } from '../../apps/backend/convex/lib/gameProfile'
+import { RARITY_TALLY_MS } from '../../apps/backend/convex/lib/engine/publication'
+import { runTick, seedHero, seedWorld, type T } from './helpers'
+import { runIdleAnglerTick, seedAngler } from './idleAnglerHelpers'
+
+const modules = import.meta.glob('../../apps/backend/convex/**/*.ts')
+const SLOT = Date.UTC(2026, 9, 3, 10, 0, 0)
+const PUBLISH_SLOT = Date.UTC(2026, 9, 3, 10, 45, 1)
+const HOUR = 3_600_000
+
+const as = (t: T, subject: string) => t.withIdentity({ issuer: 'issuer', subject })
+const heroProfiles = (t: T) => t.run(async (ctx) => await ctx.db.query('deskCrawlerProfiles').collect())
+
+/** Put a seeded hero behind a profile row with no card yet, as production rows were before D273. */
+async function withProfile(t: T, heroId: Awaited<ReturnType<typeof seedHero>>) {
+  await t.run(async (ctx) => {
+    const hero = (await ctx.db.get(heroId))!
+    await setCurrentHero(ctx, (await ctx.db.get(hero.userId))!, heroId)
+    const profile = (await ctx.db.query('deskCrawlerProfiles').withIndex('by_userId', (q) => q.eq('userId', hero.userId)).unique())!
+    await ctx.db.patch(profile._id, { activeHeroCard: undefined })
+  })
+}
+
+describe('small copies of what other players see (D273)', () => {
+  let t: T
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(SLOT)
+    t = convexTest(schema, modules)
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('fills a missing hero card on the tick, and a hidden page loses its link at once', async () => {
+    await seedWorld(t, { lastPublishedAt: SLOT - 1000 })
+    await seedHero(t, {}, 'Ana')
+    const bo = await seedHero(t, { name: 'Bolt' }, 'Bo')
+    await withProfile(t, bo)
+    await runTick(t)
+    expect((await heroProfiles(t)).map((p) => p.activeHeroCard)).toEqual([{ name: 'Bolt', public: true }])
+    const seen = async () => (await as(t, 'Ana').query(api.presence.here, {}))!.named
+    expect(await seen()).toMatchObject([{ name: 'Bo', heroName: 'Bolt', profile: true }])
+    await as(t, 'Bo').mutation(api.heroes.setPublicProfile, { operationId: 'hide-page-1', visible: false })
+    expect(await seen()).toMatchObject([{ name: 'Bo', heroName: 'Bolt', profile: false }])
+  })
+
+  it('corrects a card that disagrees with its hero', async () => {
+    await seedWorld(t, { lastPublishedAt: SLOT - 1000 })
+    const bo = await seedHero(t, { name: 'Bolt', publicProfile: false }, 'Bo')
+    await withProfile(t, bo)
+    await t.run(async (ctx) => await ctx.db.patch((await ctx.db.query('deskCrawlerProfiles').first())!._id, { activeHeroCard: { name: 'Old', public: true } }))
+    await runTick(t)
+    expect((await heroProfiles(t))[0]!.activeHeroCard).toEqual({ name: 'Bolt', public: false })
+  })
+
+  it('names nobody whose current hero is another one', async () => {
+    await seedWorld(t, { lastPublishedAt: SLOT - 1000 })
+    await seedHero(t, {}, 'Ana')
+    const bo = await seedHero(t, {}, 'Bo')
+    await withProfile(t, bo)
+    await runTick(t)
+    const other = await seedHero(t, {}, 'Cy')
+    await t.run(async (ctx) => await ctx.db.patch((await ctx.db.query('deskCrawlerProfiles').first())!._id, { activeHeroId: other }))
+    expect(await as(t, 'Ana').query(api.presence.here, {})).toMatchObject({ others: 1, named: [] })
+  })
+
+  it('hides an angler page on the water list at once', async () => {
+    await seedAngler(t, {}, 'Fin')
+    await seedAngler(t, {}, 'Gil')
+    vi.setSystemTime(SLOT + 5 * 60_000)
+    await runIdleAnglerTick(t)
+    expect((await as(t, 'Fin').query(api.idleAngler.presence.here, {}))!.named).toMatchObject([{ name: 'Gil', profile: true }])
+    await as(t, 'Gil').mutation(api.idleAngler.anglers.setPublicProfile, { operationId: 'hide-page-2', visible: false })
+    expect((await as(t, 'Fin').query(api.idleAngler.presence.here, {}))!.named).toMatchObject([{ name: 'Gil', profile: false }])
+  })
+})
+
+describe('rarity is counted every six hours (D273)', () => {
+  let t: T
+  beforeEach(() => {
+    vi.useFakeTimers()
+    t = convexTest(schema, modules)
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('republishes the last tally in between, then counts again', async () => {
+    vi.setSystemTime(PUBLISH_SLOT)
+    await seedWorld(t, { lastPublishedAt: PUBLISH_SLOT - HOUR - 1000 })
+    const heroId = await seedHero(t, {}, 'Ana')
+    await runTick(t)
+    const latest = () => t.run(async (ctx) => (await ctx.db.query('achievementStats').order('desc').first())!)
+    const first = await latest()
+    expect(first.talliedAt).toBe(first.scoreAt)
+    expect(first.totalPlayers).toBe(1)
+    // An unlock after the count, and a player who joined since, wait for the next one.
+    await t.run(async (ctx) => await ctx.db.insert('heroAchievements', { userId: (await ctx.db.get(heroId))!.userId, heroId, achievementId: 'levels_4', unlockedAt: Date.now(), tick: 1, catalogVersion: 1 }))
+    await seedHero(t, {}, 'Bo')
+    vi.setSystemTime(PUBLISH_SLOT + HOUR)
+    await runTick(t)
+    const carried = await latest()
+    expect(carried.scoreAt).toBe(first.scoreAt + HOUR)
+    expect(carried).toMatchObject({ counts: first.counts, totalPlayers: 1, talliedAt: first.scoreAt })
+    vi.setSystemTime(PUBLISH_SLOT + RARITY_TALLY_MS)
+    await runTick(t)
+    const again = await latest()
+    expect(again.talliedAt).toBe(first.scoreAt + RARITY_TALLY_MS)
+    expect(again.totalPlayers).toBe(2)
+    expect(again.counts.levels_4).toBe(1)
+  })
+})

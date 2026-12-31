@@ -1,13 +1,12 @@
 import { v } from 'convex/values'
 import type { IdleAnglerCatalog } from '@trmnl-games/idle-angler/sim'
-import { titleFor, waterRankFor } from '@trmnl-games/idle-angler/sim'
+import { titleFor, waterRankAt } from '@trmnl-games/idle-angler/sim'
 import type { Doc, Id } from '../_generated/dataModel'
 import { query, type MutationCtx, type QueryCtx } from '../_generated/server'
 import { currentUser } from '../lib/intent'
-import { pagePublic } from '../lib/publicPage'
 import { PRESENCE_MEMBERS_MAX } from '../lib/engine/runner'
 import { worldContentOf } from './anglers'
-import { currentAngler } from './profile'
+import { currentAngler, currentAnglerCard } from './profile'
 
 /**
  * Who else fishes the angler's water (D220), as Desk Crawler's floors do (D216): the tick counts anglers by water as it
@@ -60,17 +59,22 @@ export async function waterCompany(ctx: QueryCtx, angler: Doc<'anglers'>, waterI
   for (const member of row.members.slice(0, names + 3)) {
     if (named.length >= names) break
     if (member.heroId === angler._id || member.userId === angler.userId) continue
-    const [owner, other] = await Promise.all([ctx.db.get(member.userId), ctx.db.get(member.heroId)])
-    if (owner === null || other === null || owner.state !== 'active' || owner.nameRepairRequired || other.userId !== owner._id || !other.isActive) continue
-    named.push({ name: owner.publicAlias, standing: content ? standingOf(content, other, waterId) : null, profile: pagePublic(other) })
+    const owner = await ctx.db.get(member.userId)
+    if (owner === null || owner.nameRepairRequired) continue
+    const other = await currentAnglerCard(ctx, owner)
+    if (other?._id !== member.heroId) continue
+    named.push({ name: owner.publicAlias, standing: content ? await standingOf(ctx, content, member, waterId) : null, profile: other.publicProfile })
   }
   return { others: othersAt(row, angler._id), named }
 }
 
 /** An angler's standing at a water as the screen's header shows it: the rank there under v6, the title before. */
 type Standing = { readonly kind: 'rank' | 'title'; readonly id: string }
-const standingOf = (content: IdleAnglerCatalog, angler: Doc<'anglers'>, waterId: string): Standing =>
-  content.waterRanks ? { kind: 'rank', id: waterRankFor(content, angler.logbook, waterId as never).rank.id } : { kind: 'title', id: titleFor(Object.keys(angler.logbook).length).id }
+async function standingOf(ctx: QueryCtx, content: IdleAnglerCatalog, member: Doc<'waterPresence'>['members'][number], waterId: string): Promise<Standing> {
+  // D273: the tick already counted the species logged here, so the rank needs no angler document; a title counts every water's.
+  if (content.waterRanks) return { kind: 'rank', id: waterRankAt(member.level, content.species.filter((s) => s.water === waterId).length).rank.id }
+  return { kind: 'title', id: titleFor(Object.keys((await ctx.db.get(member.heroId))?.logbook ?? {}).length).id }
+}
 
 const named = v.object({ name: v.string(), standing: v.union(v.null(), v.object({ kind: v.union(v.literal('rank'), v.literal('title')), id: v.string() })), profile: v.boolean() })
 

@@ -17,7 +17,7 @@ import { publicPagesMessages } from '../../i18n/publicPages'
 import { preloadContent } from '../../lib/content'
 import { useContent } from '../../lib/useContent'
 
-type Game = { slug: 'desk-crawler' | 'idle-angler' | 'paper-lives' | 'little-plot' | 'pixel-wars'; name: string; life?: { age: number; status: string; job: string | null; traits: string[]; lives: number; longest: number; album: Array<{ ordinal: number; name: string; age: number; generation: number }> }; level?: number; title?: string; since: number; rank: { rank: number; totalPlayers: number } | null; achievements: number; species?: number; page: string | null; wall?: Array<{ speciesId: string; grams: number }>; medals?: number; rosettes?: number; badges?: Array<{ family: string; tier: number; id: string }> }
+type Game = { slug: 'desk-crawler' | 'idle-angler'; name: string; level?: number; title?: string; since: number; rank: { rank: number; totalPlayers: number } | null; achievements: number; species?: number; page: string | null; wall?: Array<{ speciesId: string; grams: number }>; medals?: number; rosettes?: number; badges?: Array<{ family: string; tier: number; id: string }> }
 type Profile = { alias: string; games: Game[]; platform: Array<{ id: string; name: string; blurb: string; share: number | null }> } | null
 
 const profileQuery = (alias: string) => convexQuery(api.platformProfile.view, { alias })
@@ -57,23 +57,14 @@ function ProfilePage() {
             <h1 className="font-display text-4xl font-bold">{profile.alias}</h1>
             {profile.games.map((game) => (
               <Card key={game.slug} title={games[game.slug].name}>
-                <p className="text-lg">{game.slug === 'desk-crawler' ? t.heroLevel(game.name, game.level) : game.slug === 'paper-lives' ? (game.life?.status === 'ended' ? `${game.name}, remembered` : `${game.name}, ${game.life?.age}${game.life?.job ? `, ${game.life.job.toLowerCase()}` : ''}`) : (game.title ? words.title(game.title) : games[game.slug].name)}</p>
+                <p className="text-lg">{game.slug === 'desk-crawler' ? t.heroLevel(game.name, game.level) : (game.title ? words.title(game.title) : games[game.slug].name)}</p>
                 <p className="text-sm text-muted">
                   {t.playingSince(since(game.since))}
                   {game.rank ? t.rankAllTime(game.rank.rank, game.rank.totalPlayers) : ''}{t.achievementCount(game.achievements)}
                   {game.species !== undefined ? t.anglerSpecies(game.species) : ''}
                   {game.medals ? t.anglerMedals(game.medals) : ''}
                   {game.rosettes ? t.anglerRosettes(game.rosettes) : ''}
-                  {game.life ? ` · ${game.life.lives} ${game.life.lives === 1 ? 'life' : 'lives'} lived${game.life.longest ? `, the longest ${game.life.longest} years` : ''}` : ''}
                 </p>
-                {game.life?.traits.length ? <p className="text-sm text-muted">{game.life.traits.join(' · ')}</p> : null}
-                {game.life && game.life.album.length > 0 ? (
-                  <ul className="mt-3 flex flex-col gap-1" aria-label="Album">
-                    {game.life.album.map((life) => (
-                      <li key={life.ordinal} className="text-sm"><Link to="/profile/$alias/lives/$n" params={{ alias: profile.alias, n: String(life.ordinal) }} className="underline underline-offset-4">{life.name}</Link> <span className="text-muted">· lived to {life.age}{life.generation > 1 ? `, generation ${life.generation}` : ''}</span></li>
-                    ))}
-                  </ul>
-                ) : null}
                 {/* P48: the six best badges, finished families and the rarest first; each names itself on hover and to screen readers. */}
                 {game.badges && game.badges.length > 0 ? (
                   <ul className="mt-3 flex flex-wrap gap-2" aria-label={t.bestBadges}>
