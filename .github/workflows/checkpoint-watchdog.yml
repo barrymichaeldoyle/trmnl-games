@@ -2,8 +2,8 @@
 # the newest finished capture run failed, or when the newest protected checkpoint artifact is older than 12 hours.
 # GitHub delays and drops scheduled runs under load: the hourly capture has in practice run every four to seven hours,
 # so the old 90-minute age limit failed every check while every capture succeeded (D238). A failed capture alerts at
-# once; captures that stop running altogether alert after 12 hours. Quiet until the first capture has ever uploaded
-# an artifact, so an unconfigured environment does not page anyone.
+# once; captures that stop running altogether alert after 12 hours. No artifact at all also fails (D283): they expire
+# after 14 days, so captures that failed for longer than that used to read as "never set up" and pass.
 name: Checkpoint watchdog
 on:
   schedule:
@@ -22,12 +22,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MAX_AGE_SECONDS: '43200'
         run: |
-          # Only a real capture uploads an artifact; an unconfigured capture job ends successfully without one.
           latest=$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" --jq '[.artifacts[] | select((.name | startswith("protected-checkpoint-")) and (.expired | not)) | .created_at] | sort | last // empty')
-          if [ -z "$latest" ]; then
-            echo "No checkpoint artifact yet; nothing to guard."
-            exit 0
-          fi
           failed=0
           # The newest finished capture: a failure means the export or the sealing broke, whatever the schedule does.
           run=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/protected-checkpoint.yml/runs?status=completed&per_page=1" --jq '.workflow_runs[0] | "\(.conclusion) \(.created_at) \(.html_url)"')
@@ -36,6 +31,11 @@ jobs:
             success*|"") ;;
             *) echo "::error::The newest protected checkpoint capture did not succeed: $run"; failed=1 ;;
           esac
+          # Only a real capture uploads an artifact; an unconfigured capture job ends successfully without one.
+          if [ -z "$latest" ]; then
+            echo "::error::There is no protected checkpoint at all."
+            exit 1
+          fi
           age=$(( $(date -u +%s) - $(date -u -d "$latest" +%s) ))
           echo "Newest successful checkpoint: $latest ($((age / 60)) minutes ago)"
           if [ "$age" -gt "$MAX_AGE_SECONDS" ]; then

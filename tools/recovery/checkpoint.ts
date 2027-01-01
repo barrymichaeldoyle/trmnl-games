@@ -33,6 +33,16 @@ const rows = (tables: RecoveryTables, name: string) => {
   return result
 }
 
+/** The one archive `convex export --path <directory>` wrote, and the snapshot time in its name (nanoseconds). */
+export function exportedSnapshot(files: readonly string[]): { file: string; atMs: number } {
+  const found = files.flatMap((file) => {
+    const timestamp = file.match(/^snapshot_(\d{19})\.zip$/)?.[1]
+    return timestamp ? [{ file, atMs: Number(BigInt(timestamp) / 1_000_000n) }] : []
+  })
+  if (found.length !== 1) throw new Error('Snapshot timestamp was not provided; refusing to use download time')
+  return found[0]!
+}
+
 /** Keep minimal denial evidence, including deletion requests whose purge has not finished. */
 export function captureCheckpoint(tables: RecoveryTables, sourceDeployment: string, snapshotAtMs: number): Checkpoint {
   time(snapshotAtMs)

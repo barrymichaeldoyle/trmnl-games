@@ -1,11 +1,11 @@
 /** Read-only consistent export -> minimal encrypted checkpoint; never deploys or restores. */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, chmodSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, chmodSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
-import { captureCheckpoint, sealCheckpoint, type RecoveryTables } from './checkpoint'
+import { captureCheckpoint, exportedSnapshot, sealCheckpoint, type RecoveryTables } from './checkpoint'
 
 const args = process.argv.slice(2)
 const flag = (name: string) => {
@@ -31,18 +31,19 @@ const cli = join(dirname(require.resolve('convex/package.json')), 'bin/main.js')
 const scratch = mkdtempSync(join(tmpdir(), 'desk-crawler-checkpoint-'))
 chmodSync(scratch, 0o700)
 try {
-  const archive = join(scratch, 'snapshot.zip')
   // A deploy key names its own deployment (checked against --source above); naming it again makes the CLI look the
   // deployment up through the dashboard API, which a deploy key cannot authenticate against.
-  const result = spawnSync(process.execPath, [cli, 'export', ...(deployKey ? [] : ['--deployment', source]), '--path', archive], {
+  const result = spawnSync(process.execPath, [cli, 'export', ...(deployKey ? [] : ['--deployment', source]), '--path', scratch], {
     cwd: repository, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
   })
   // The CLI's own message (auth, deployment or network) is the only clue a scheduled run leaves; it never contains the key.
   if (result.status !== 0) throw new Error(`Convex export failed; no checkpoint was written. CLI said: ${(result.stderr || result.stdout || String(result.error ?? '')).trim().slice(-1500)}`)
+  // Given a directory, the CLI names the archive after the moment the snapshot was taken (D283). Its messages are for
+  // people: 1.51 reworded the one this used to read, and every capture failed.
+  const snapshot = exportedSnapshot(readdirSync(scratch))
+  const archive = join(scratch, snapshot.file)
+  const snapshotAtMs = snapshot.atMs
   chmodSync(archive, 0o600)
-  const timestamp = result.stderr.match(/Created snapshot export at timestamp (\d+)/)?.[1]
-  if (!timestamp) throw new Error('Snapshot timestamp was not provided; refusing to use download time')
-  const snapshotAtMs = Number(BigInt(timestamp) / 1_000_000n)
   const listing = spawnSync('unzip', ['-Z1', archive], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 })
   if (listing.status !== 0) throw new Error('Snapshot listing failed')
   const entries = new Set(listing.stdout.split('\n'))

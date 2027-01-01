@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { authHash, captureCheckpoint, openCheckpoint, planRecovery, sealCheckpoint, type RecoveryTables } from '../../tools/recovery/checkpoint'
+import { authHash, captureCheckpoint, exportedSnapshot, openCheckpoint, planRecovery, sealCheckpoint, type RecoveryTables } from '../../tools/recovery/checkpoint'
 
 const account = 'issuer|deleted-account'
 const game = 'issuer|game-only'
@@ -56,6 +56,12 @@ describe('independent recovery checkpoint', () => {
     expect(() => captureCheckpoint({}, 'synthetic-source', 100)).toThrow('Missing users')
     expect(() => planRecovery(restored, checkpoint, 'production', 120)).toThrow('source does not match')
     expect(() => planRecovery(restored, checkpoint, 'synthetic-source', 90)).toThrow('newer than')
+  })
+
+  it('reads the snapshot time from the exported archive name and refuses to guess (D283)', () => {
+    expect(exportedSnapshot(['snapshot_1798836667722921600.zip'])).toEqual({ file: 'snapshot_1798836667722921600.zip', atMs: 1_798_836_667_722 })
+    for (const files of [[], ['snapshot.zip'], ['snapshot_1798836667722.zip'], ['snapshot_1798836667722921600.zip', 'snapshot_1798836667722921601.zip']])
+      expect(() => exportedSnapshot(files)).toThrow('refusing to use download time')
   })
 
   it('never approves reopening even with a checkpoint at the exact cutoff', () => {
