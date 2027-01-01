@@ -337,7 +337,7 @@ function Inventory() {
           <p className="tabular-nums"><strong>{t.combine}</strong>{t.combineRecipe(potionCombine.from.count, potionCombine.from.name, mats(potionCombine.materials), potionCombine.to.name)}</p>
           {potionCombine.batches > 0
             ? <div className="mt-2 flex flex-wrap gap-2">
-              <Button disabled={!manageable || busy} pending={combine.pending} busyLabel={t.combining} onClick={() => combine.run({ batches: 1 }, t.combinedOne(potionCombine.to.name))}>{t.combineN(1)}</Button>
+              <Button variant="secondary" disabled={!manageable || busy} pending={combine.pending} busyLabel={t.combining} onClick={() => combine.run({ batches: 1 }, t.combinedOne(potionCombine.to.name))}>{t.combineN(1)}</Button>
               {potionCombine.batches > 1 ? <Button variant="secondary" disabled={!manageable || busy} pending={combine.pending} busyLabel={t.combining} onClick={() => combine.run({ batches: Math.min(10, potionCombine.batches) }, t.combinedMany(Math.min(10, potionCombine.batches), potionCombine.to.name))}>{t.combineN(Math.min(10, potionCombine.batches))}</Button> : null}
             </div>
             : <p className="mt-1 text-sm tabular-nums">{t.needs([potionCombine.shortfall.potions > 0 ? t.needsMorePotions(potionCombine.shortfall.potions, potionCombine.from.name) : null, Object.keys(potionCombine.shortfall.materials).length > 0 ? t.needsMaterials(mats(potionCombine.shortfall.materials), potionCombine.shortfall.potions === 0) : null].filter((part): part is string => part !== null))}</p>}
@@ -497,7 +497,7 @@ function PotionPouch({ pouch, potions, gold, disabled, intent }: { pouch: Pouch;
       <p className="mt-3"><strong>{nextLine[0]}</strong>{nextLine[1]}</p>
       <MilestoneLine milestone={next.milestoneLevel !== null ? t.atLevel(next.milestoneLevel) : null} findable={pouch.findable} />
       {next.price !== null ? next.buyable ? <>
-        {affordable ? <Button className="mt-3" disabled={disabled} pending={intent.pending} icon="coin" busyLabel={t.buying} onClick={() => setAsking(true)}>{t.buyFor(next.price)}</Button> : <Price price={next.price} gold={gold} className="mt-3" />}
+        {affordable ? <Button variant="secondary" className="mt-3" disabled={disabled} pending={intent.pending} icon="coin" busyLabel={t.buying} onClick={() => setAsking(true)}>{t.buyFor(next.price)}</Button> : <Price price={next.price} gold={gold} className="mt-3" />}
         <BuySheet open={asking} title={t.buyTheTitle(next.name)} price={next.price} gold={gold} pending={intent.pending} onClose={() => setAsking(false)} onConfirm={() => intent.run({ tierId: next.id }, t.pouchBought(next.name, next.cap))}>
           <li>{t.holdsInstead(next.cap, pouch.cap)}</li>
         </BuySheet>
@@ -528,7 +528,7 @@ function Merchant({ visit, gold, potions, cap, discountPct, disabled, intent }: 
         const deal = offer.id !== 'potions' && discountPct > 0
         return <li key={offer.id} className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-faint pt-3 first:border-t-0 first:pt-0">
           <span><strong>{c.name(offer.name)}</strong>{deal ? <span className="block text-sm text-muted">{t.offPrice(discountPct)}</span> : null}{overflow ? <span className="block text-sm text-muted">{t.pouchRoom(cap)}</span> : null}</span>
-          {affordable && !overflow ? <Button disabled={disabled} pending={intent.pending} icon="coin" busyLabel={t.buying} onClick={() => setAsking(offer)}>{t.buyFor(offer.price)}</Button> : <span className="text-sm font-semibold tabular-nums text-gold-ink">{t.goldAmount(offer.price)}</span>}
+          {affordable && !overflow ? <Button variant="secondary" disabled={disabled} pending={intent.pending} icon="coin" busyLabel={t.buying} onClick={() => setAsking(offer)}>{t.buyFor(offer.price)}</Button> : <span className="text-sm font-semibold tabular-nums text-gold-ink">{t.goldAmount(offer.price)}</span>}
         </li>
       })}
     </ul>
@@ -553,7 +553,7 @@ function BagLadder({ ladder, capacity, gold, disabled, intent }: { ladder: Ladde
       <p className="mt-3"><strong>{nextLine[0]}</strong>{nextLine[1]}</p>
       <MilestoneLine milestone={next.milestoneAdventures !== null ? t.afterAdventures(next.milestoneAdventures) : next.milestoneLevel !== null ? t.atLevel(next.milestoneLevel) : null} findable={ladder.findable} />
       {next.price !== null ? next.buyable ? <>
-        {affordable ? <Button className="mt-3" disabled={disabled} pending={intent.pending} icon="coin" busyLabel={t.buying} onClick={() => setAsking(true)}>{t.buyFor(next.price)}</Button> : <Price price={next.price} gold={gold} className="mt-3" />}
+        {affordable ? <Button variant="secondary" className="mt-3" disabled={disabled} pending={intent.pending} icon="coin" busyLabel={t.buying} onClick={() => setAsking(true)}>{t.buyFor(next.price)}</Button> : <Price price={next.price} gold={gold} className="mt-3" />}
         <BuySheet open={asking} title={t.buyTheTitle(next.name)} price={next.price} gold={gold} pending={intent.pending} onClose={() => setAsking(false)} onConfirm={() => intent.run({ tierId: next.id }, t.bagBought(next.name, next.capacity))}>
           <li>{t.holdsGearInstead(next.capacity, capacity)}</li>
         </BuySheet>
@@ -599,7 +599,7 @@ function Workbench({ rules, materials, equipped, hero, disabled, intents }: { ru
             </> : next ? <>
               <p className="mt-1 text-sm tabular-nums">{t.stepLine(t.stepLabel(next.label), t.priceText(mats(next.materials), next.gold), statTitle(item), next.stat.from)}<strong>{next.stat.to}</strong>.</p>
               {next.affordable || item.affixable ? <div className="mt-2 flex flex-wrap items-center gap-2">
-                {next.affordable ? <Button disabled={disabled} pending={intents.upgrade.pending && asking?.id === item.id} busyLabel={t.working} onClick={() => setAsking(item)}>{next.kind === 'tier' ? t.upgrade : t.reinforce}</Button> : null}
+                {next.affordable ? <Button variant="secondary" disabled={disabled} pending={intents.upgrade.pending && asking?.id === item.id} busyLabel={t.working} onClick={() => setAsking(item)}>{next.kind === 'tier' ? t.upgrade : t.reinforce}</Button> : null}
                 {item.affixable ? <Button variant="secondary" disabled={disabled} onClick={() => { setAffixId(null); setFitting(item) }}>{t.chooseAffix}</Button> : null}
               </div> : null}
               {!next.affordable ? <p className="mt-2 text-sm tabular-nums">{shortText(next, hero, materials, t)}</p> : null}

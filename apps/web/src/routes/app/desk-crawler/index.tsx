@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { api } from '@trmnl-games/backend/api'
 import { seo } from '../../../lib/seo'
 import { useIntent } from '../../../lib/intent'
-import { BUTTON_PRIMARY, Button, LoadingState, Meter, NoticeBar, useFocusWithin, useNotice } from '../../../lib/ui'
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, Button, LoadingState, Meter, NoticeBar, useFocusWithin, useNotice } from '../../../lib/ui'
 import { BIOME_SWATCH } from '../../../lib/palette'
 import { depthSuffix } from '@trmnl-games/desk-crawler/sim/core/biomes'
 import { preload } from '../../../lib/preload'
@@ -233,7 +233,7 @@ function HeroSheet({ hero, children }: { hero: HeroView; children?: ReactNode })
             </Button>
           ) : null}
           {drinkable ? (
-            <Button icon="potion" pending={potion.pending} busyLabel={t.drinking} onClick={drink}>
+            <Button variant={stopped ? 'primary' : 'secondary'} icon="potion" pending={potion.pending} busyLabel={t.drinking} onClick={drink}>
               {potionLabel}
             </Button>
           ) : null}
@@ -372,8 +372,9 @@ function HeroSheet({ hero, children }: { hero: HeroView; children?: ReactNode })
                     {biome.unlocked ? <FloorCount others={biome.others ?? 0} /> : null}
                   </span>
                 </span>
+                {/* D284: every open floor has one, so they are outlined; the sheet that confirms the trip is gold. */}
                 {biome.unlocked && !here && !onTheWay ? (
-                  <Button icon="travel" className="shrink-0 grow sm:mt-2 sm:grow-0 sm:self-start" pending={travel.pending} busyLabel={t.travelling} aria-label={travel.pending ? undefined : t.travelTo(biome.name)} disabled={!canAct} onClick={() => setAsk({ kind: 'travel', biomeId: biome.id })}>
+                  <Button variant="secondary" icon="travel" className="shrink-0 grow sm:mt-2 sm:grow-0 sm:self-start" pending={travel.pending} busyLabel={t.travelling} aria-label={travel.pending ? undefined : t.travelTo(biome.name)} disabled={!canAct} onClick={() => setAsk({ kind: 'travel', biomeId: biome.id })}>
                     {t.travel}
                   </Button>
                 ) : null}
@@ -518,7 +519,7 @@ function MerchantCard({ ticksLeft, offers, gold }: { ticksLeft: number; offers: 
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Link to="/app/desk-crawler/inventory" hash="merchant" className={`inline-flex min-h-11 items-center justify-center gap-2.5 px-4 ${BUTTON_PRIMARY}`}><Glyph name="merchant" />{t.shop}</Link>
+        <Link to="/app/desk-crawler/inventory" hash="merchant" className={`inline-flex min-h-11 items-center justify-center gap-2.5 px-4 ${BUTTON_SECONDARY}`}><Glyph name="merchant" />{t.shop}</Link>
         <span className="text-sm text-muted">{t.leavesIn(ticksLeft, t.aboutTime(ticksLeft))}</span>
       </div>
     </section>

@@ -81,7 +81,7 @@ export function NewBadgesCard() {
         </ul>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={() => void seen()}>{t.nice}</Button>
+        <Button variant="secondary" onClick={() => void seen()}>{t.nice}</Button>
         {/* The achievements page marks them seen itself, after it has tagged them New. */}
         <Link to="/app/desk-crawler/achievements" className="font-semibold underline underline-offset-4">{t.seeAll}</Link>
       </div>

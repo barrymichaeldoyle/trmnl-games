@@ -87,7 +87,7 @@ export function WeekResultCard() {
       </dl>
       {result.moved !== null ? <p className="text-sm">{t.moved(result.moved)}</p> : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button disabled={seen.pending} onClick={() => void seen.run({ week: result.week }, '')}>{a.nice}</Button>
+        <Button variant="secondary" disabled={seen.pending} onClick={() => void seen.run({ week: result.week }, '')}>{a.nice}</Button>
         <Link to="/app/desk-crawler/leaderboard" className="font-semibold underline underline-offset-4">{t.seeRankings}</Link>
       </div>
     </section>

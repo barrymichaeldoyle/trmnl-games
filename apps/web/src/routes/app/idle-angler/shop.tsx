@@ -54,7 +54,7 @@ function ShopPage() {
   const seaKnown = sea?.opensAfter ? sea.opensAfter.logged >= sea.opensAfter.species : false
   // D156/D167: an affordable purchase is a Buy button with its price; one the angler cannot pay yet is its price and what is still to go.
   const buy = (price: number, open: () => void) => (gold >= price
-    ? <Button className="inline-flex items-center justify-center gap-2" disabled={buying} onClick={() => { rod.clearFeedback(); cooler.clearFeedback(); access.clearFeedback(); charter.clearFeedback(); open() }}>{t.buy} <Coins n={price} /></Button>
+    ? <Button variant="secondary" className="inline-flex items-center justify-center gap-2" disabled={buying} onClick={() => { rod.clearFeedback(); cooler.clearFeedback(); access.clearFeedback(); charter.clearFeedback(); open() }}>{t.buy} <Coins n={price} /></Button>
     : <Price price={price} gold={gold} />)
   const gateOf = (water: string) => dock.waters?.find((w) => w.id === water)?.opensAfter ?? null
   const nextRod = dock.shop.rod

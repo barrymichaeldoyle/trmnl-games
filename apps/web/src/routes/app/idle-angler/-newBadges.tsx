@@ -74,7 +74,7 @@ export function NewBadgesCard() {
         </ul>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={dismiss}>{t.nice}</Button>
+        <Button variant="secondary" onClick={dismiss}>{t.nice}</Button>
         {/* The achievements page marks them seen itself, after it has tagged them New. */}
         <Link to="/app/idle-angler/achievements" className="font-semibold underline underline-offset-4">{t.seeAchievements}</Link>
       </div>

@@ -117,9 +117,9 @@ function CoolerPage() {
         <Card><p>{t.empty}</p></Card>
       ) : (
         <Card>
-          {/* D281: above the list, as a full cooler put it three screens down; the coins are what the review opens on. */}
+          {/* D281: above the list, as a full cooler put it three screens down; the coins are what the review opens on. D284: outlined while the fishmonger, who pays more, has an order to fill. */}
           <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-rule pb-4">
-            <Button variant={free.length > 0 ? 'primary' : 'secondary'} className="inline-flex items-center justify-center gap-2" disabled={sell.pending || sellable.length === 0} onClick={() => openSale(sellable)}>{review.sellCatch}{free.length > 0 ? <> <Coins n={total(free)} sign /></> : null}</Button>
+            <Button variant={free.length > 0 && ready.length === 0 ? 'primary' : 'secondary'} className="inline-flex items-center justify-center gap-2" disabled={sell.pending || sellable.length === 0} onClick={() => openSale(sellable)}>{review.sellCatch}{free.length > 0 ? <> <Coins n={total(free)} sign /></> : null}</Button>
             {trophyCount(sellable) > 0 ? <p className="text-sm text-muted">{review.trophiesKept(trophyCount(sellable))}</p> : null}
             <span className="text-sm text-muted">{t.orTick}</span>
           </div>

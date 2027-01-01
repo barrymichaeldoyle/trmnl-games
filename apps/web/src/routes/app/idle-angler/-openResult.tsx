@@ -64,7 +64,7 @@ export function OpenResultCard() {
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-3">
-        <Button disabled={seen.pending} onClick={() => void seen.run({ period: data.period }, '')}>{log.nice}</Button>
+        <Button variant="secondary" disabled={seen.pending} onClick={() => void seen.run({ period: data.period }, '')}>{log.nice}</Button>
         <Link to="/app/idle-angler/trophies" className="font-semibold underline underline-offset-4">{t.seeShelf}</Link>
       </div>
     </section>
