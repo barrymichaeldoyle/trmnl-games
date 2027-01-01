@@ -78,6 +78,8 @@ function DockPage() {
   // Fish that broke free and the next rod would have held: the clearest reason to upgrade.
   const rodWouldLand = nextRod ? tooHeavy.filter((g) => g <= nextRod.limitGrams).length : 0
   const full = dock.full ?? null
+  // D285: a new angler's first day of casts also says how often the next one comes.
+  const firstDay = (angler.counters.casts ?? 0) < 96
   // The sale the cooler opens on, so the link never promises coins for a held fish or one kept for the wall.
   const toSell = catchesToSell(catches, full?.catchActions)
   // D167: what the fishmonger pays now, counting each fish once when two orders could take the same one.
@@ -104,7 +106,7 @@ function DockPage() {
             {angler.status === 'paused' ? <>{t.paused} <Link to="/app/idle-angler/settings" className="font-normal underline underline-offset-4">{t.resumeOnMore}</Link>.</> : destination ? <>{t.headingTo} <WaterName id={destination.id} />.{firstCastThere ? <> {t.firstCastThere} {firstCastThere}.</> : null}</> : <>{t.castingAt} {here ? <WaterName id={here.id} /> : null}.</>}
           </p>
           {here ? <p className="text-muted">{full?.season ? <>{words.season(full.season.id)} · </> : null}{words.band(here.band)}, {words.weather(here.weather).toLowerCase()} · {t.biteChance(here.bitePercent)}</p> : null}
-          {dock.nextTickAt && !destination && angler.status !== 'paused' ? <p className="text-sm text-muted">{t.nextCast} {time(dock.nextTickAt)}.</p> : null}
+          {dock.nextTickAt && !destination && angler.status !== 'paused' ? <p className="text-sm text-muted">{t.nextCast} {time(dock.nextTickAt)}.{firstDay ? ` ${t.pace}` : null}</p> : null}
           <WaterCompany />
         </div>
         {/* Operational warnings precede the scene and optional updates. */}

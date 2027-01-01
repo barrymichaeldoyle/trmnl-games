@@ -23,5 +23,5 @@ function FieldNotesPage() {
   if (!hero) return <LoadingState label={t.loadingHero} />
   const lore = hero.lore as LoreView | null
   if (!lore) return <p className="text-muted">{t.notesLater}</p>
-  return <FieldNotes lore={lore} level={hero.level} />
+  return <FieldNotes lore={lore} level={hero.level} biomeId={hero.biomeId} />
 }

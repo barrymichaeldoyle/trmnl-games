@@ -26,6 +26,9 @@ type Summary = {
   bagReady?: boolean
 }
 
+/** How long a new player sees the pace on the Hero page (D285). */
+const FIRST_DAYS_MS = 48 * 3_600_000
+
 const sinceAt = (tag: string) => (date: Date) => date.toLocaleString(tag, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 /**
@@ -154,14 +157,24 @@ function Ledger({ summary }: { summary: Summary }) {
 
 /**
  * The Hero page's one-line pointer at the tally (D124): the recap itself, and its acknowledgement, live on the Log tab,
- * so this reads the live summary without touching the baseline. Nothing shows on a first visit or a quiet return.
+ * so this reads the live summary without touching the baseline. A first visit gets the pace instead (D285); a quiet
+ * return shows nothing.
  */
-export function ReturnNudge() {
+export function ReturnNudge({ activatedAt }: { activatedAt?: number | null }) {
   const { data } = useQuery(convexQuery(api.heroes.returnSummary, {}))
   const summary = data as Summary | undefined
   const t = useT(dcRecapMessages)
   const locale = useLocale()
-  if (!summary || summary.baseline === null) return null
+  if (!summary) return null
+  if (summary.baseline === null) {
+    // D285: a new player's first two days, until the Log has been opened once: the pace, and where the story is.
+    if (!activatedAt || Date.now() - activatedAt > FIRST_DAYS_MS) return null
+    return (
+      <p className="text-sm text-muted">
+        {t.pace} <Link to="/app/desk-crawler/log" className="whitespace-nowrap text-ink underline underline-offset-4">{t.seeLog}</Link>
+      </p>
+    )
+  }
   const parts = ([
     [summary.xpGained ?? 0, 'xp'],
     [summary.levelsGained ?? 0, 'level'],

@@ -226,6 +226,32 @@ function Summary({ view, earned, onOpen }: { view: View; earned: EarnedFamily[];
   )
 }
 
+/**
+ * One shelf, folded to its name and count (D285): a veteran's page ran to ten phone screens with every shelf laid out. The
+ * shelf of the latest badge starts open, and so does any with a badge new since the last look; both hold for the visit.
+ */
+function AchievementShelf({ shelf, rarity, latestId, onOpen }: { shelf: ReturnType<typeof shelvesOf>[number]; rarity: View['rarity']; latestId: string | null; onOpen: (family: string) => void }) {
+  const t = useT(dcAchievementsMessages)
+  const c = useContent()
+  const newIds = useContext(NewIds)
+  const got = shelf.families.filter((f): f is EarnedFamily => f.earned !== null)
+  const rest = shelf.families.filter((f) => f.earned === null)
+  const [startsOpen] = useState(() => shelf.families.some((f) => f.family === latestId))
+  return (
+    <details open={startsOpen || got.some((f) => newIds.has(f.earned.id))} className="window min-w-0 px-3 py-2 min-[375px]:px-4 sm:px-5">
+      <summary className="min-h-11 cursor-pointer py-1">
+        <Glyph name={shelf.glyph} size={24} className={`shrink-0 ${shelf.tone}`} />
+        <h2 className="min-w-0 flex-1 font-display text-2xl leading-tight font-bold">{shelfTitle(shelf.category, t, c)}</h2>
+        <span aria-label={t.shelfCount(got.length, shelf.families.length)} className="shrink-0 text-sm text-muted tabular-nums">{got.length}/{shelf.families.length}</span>
+      </summary>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2 pt-2 pb-2">
+        {got.map((family) => <EarnedTile key={family.family} family={family} rarity={rarity} onOpen={() => onOpen(family.family)} />)}
+        {rest.map((family) => <LockedTile key={family.family} family={family} rarity={rarity} />)}
+      </ul>
+    </details>
+  )
+}
+
 /** Achievements on their own page (achievements.md): permanent and retroactive, shelved by kind, with a dashed slot for each one still to find. */
 export function Achievements() {
   const { data } = useQuery(convexQuery(api.achievements.mine, {}))
@@ -246,6 +272,7 @@ export function Achievements() {
   const view = data as View
   const earned = view.families.filter((f): f is EarnedFamily => f.earned !== null)
   const opened = earned.find((f) => f.family === openId) ?? null
+  const latest = earned.reduce<EarnedFamily | null>((best, f) => ((f.earned.unlockedAt ?? 0) > (best?.earned.unlockedAt ?? 0) ? f : best), null)?.family ?? null
   return (
     <NewIds.Provider value={newIds}>
     <div className="flex min-w-0 flex-col gap-8">
@@ -255,23 +282,9 @@ export function Achievements() {
         <WithinReachCard items={view.withinReach ?? []} />
         <Summary view={view} earned={earned} onOpen={setOpenId} />
       </section>
-      {shelvesOf(view.families).map((shelf) => {
-        const id = `shelf-${shelf.category.replace(/\W+/g, '-').toLowerCase()}`
-        const got = shelf.families.filter((f): f is EarnedFamily => f.earned !== null)
-        const rest = shelf.families.filter((f) => f.earned === null)
-        return (
-          <section key={shelf.category} aria-labelledby={id} className="flex min-w-0 flex-col gap-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <SectionTitle id={id} glyph={shelf.glyph} tone={shelf.tone} size="text-2xl">{shelfTitle(shelf.category, t, c)}</SectionTitle>
-              <span className="text-sm text-muted tabular-nums">{t.shelfCount(got.length, shelf.families.length)}</span>
-            </div>
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2">
-              {got.map((family) => <EarnedTile key={family.family} family={family} rarity={view.rarity} onOpen={() => setOpenId(family.family)} />)}
-              {rest.map((family) => <LockedTile key={family.family} family={family} rarity={view.rarity} />)}
-            </ul>
-          </section>
-        )
-      })}
+      <div className="flex min-w-0 flex-col gap-3">
+        {shelvesOf(view.families).map((shelf) => <AchievementShelf key={shelf.category} shelf={shelf} rarity={view.rarity} latestId={latest} onOpen={setOpenId} />)}
+      </div>
       <EarnedSheet family={opened} rarity={view.rarity} onClose={() => setOpenId(null)} />
     </div>
     </NewIds.Provider>

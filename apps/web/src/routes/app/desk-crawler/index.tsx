@@ -75,7 +75,7 @@ function HeroHome() {
       <GameScreen hero={{ ...hero, biomeName, targetName, biomeDepth: depthOf(hero.biomeId), targetDepth: depthOf(hero.targetBiomeId), bagReady }} />
       {/* D281: the goal, and a reward waiting on it, comes straight after the game screen; the week's code and other asks follow it. */}
       <HeroSheet hero={hero}>
-        <ReturnNudge />
+        <ReturnNudge activatedAt={hero.activatedAt} />
         <KeepsakeCallout />
         <PlaylistNudge activatedAt={hero.activatedAt} screenServed={hero.screenServed} />
         <IdleAnglerNote />

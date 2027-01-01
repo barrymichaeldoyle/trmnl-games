@@ -332,7 +332,7 @@ const iaDock = ia === 'none' ? { gameState: null, angler: null } : {
     cooler: { tier: 3, name: 'Chest Cooler', capacity: 18, used: ia === 'full' ? 18 : ia === 'empty' ? 0 : 7 },
     baitOnHook: ia === 'rich' ? 'strip' : 'maggots',
     bait: [bait('worms', 'Worms', 12, 12, 25), bait('bread', 'Bread', 0, 12, 20), bait('maggots', 'Maggots', ia === 'empty' ? 0 : 34, 12, 30), bait('spinner', 'Spinner', 0, 72, 240), bait('ragworm', 'Ragworm', 24, 12, 60), bait('strip', 'Mackerel strip', ia === 'rich' ? 48 : 0, 12, 75)],
-    access: ia === 'rich' ? ['waders', 'pier_permit'] : ['waders'], counters: params.get('v2') && params.get('v2') !== 'new' ? { opensEntered: 4, medals: 2 } : {}, publicProfile: false, speciesLogged: ia === 'rich' ? 26 : 10, speciesTotal: 30 },
+    access: ia === 'rich' ? ['waders', 'pier_permit'] : ['waders'], counters: params.get('v2') && params.get('v2') !== 'new' ? { casts: 900, opensEntered: 4, medals: 2 } : {}, publicProfile: false, speciesLogged: ia === 'rich' ? 26 : 10, speciesTotal: 30 },
   catches: ia === 'empty' ? [] : Array.from({ length: ia === 'full' ? 18 : 7 }, (_, i) => { const [speciesId, name, grams, value] = iaCatches[i % iaCatches.length]; return { id: 'c' + i, speciesId, name, grams: grams + i * 10, value, caughtTick: 900 - i, record: i === 0, held: params.get('hold') === '1' && i === 1 } }),
   waters: [
     { id: 'millpond', name: 'Millpond', opensAfter: null, access: null, open: true, rank: { id: 'expert', logged: 7, total: 10, next: { id: 'veteran', species: 8 } }, weather: 'clear', band: 'dusk', bitePercent: 17, baits: ['worms', 'bread', 'spinner'], weatherUntil: now + 36e5 * 2 },
