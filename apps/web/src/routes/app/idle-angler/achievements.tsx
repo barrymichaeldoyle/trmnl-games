@@ -37,7 +37,7 @@ function Progress({ value, target }: { value: number; target: number }) {
   const pct = target > 0 ? Math.max(0, Math.min(100, (value * 100) / target)) : 0
   return (
     <div aria-hidden="true" className="mt-1 h-2 overflow-hidden bg-night outline-1 outline-raised">
-      <div className="h-full bg-xp" style={{ width: `${pct}%` }} />
+      <div className="bar-fill h-full bg-xp" style={{ width: `${pct}%` }} />
     </div>
   )
 }

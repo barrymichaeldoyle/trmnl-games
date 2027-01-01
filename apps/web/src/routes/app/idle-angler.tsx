@@ -5,6 +5,7 @@ import { api } from '@trmnl-games/backend/api'
 import { games } from '@trmnl-games/platform'
 import { requireOpenGame, useGames } from '../../lib/gameAccess'
 import { Glyph, type GlyphName } from '../../lib/glyphs'
+import { useGlide } from '../../lib/glide'
 import { preload } from '../../lib/preload'
 import { seo } from '../../lib/seo'
 import { BUTTON_PRIMARY, Card, CountBadge, LINK_BUTTON, LoadingState, NotifyDot } from '../../lib/ui'
@@ -42,6 +43,7 @@ const NAV = [
 ] as const satisfies ReadonlyArray<{ to: string; key: string; glyph: GlyphName }>
 
 function Shell() {
+  const glide = useGlide<HTMLElement>()
   const { data, isPending } = useQuery(convexQuery(api.idleAngler.anglers.dock, {}))
   const dock = data as Dock | undefined
   const t = useT(iaCommon)
@@ -94,7 +96,7 @@ function Shell() {
   const rewardWaiting = (dock.full?.goal.unclaimed?.length ?? 0) > 0
   return (
     <>
-      <nav aria-label="Idle Angler" className="hud uppercase sticky top-0 z-30 border-b-4 border-raised bg-night px-2 max-[359px]:px-1">
+      <nav aria-label="Idle Angler" className="tab-bar hud uppercase sticky top-0 z-30 border-b-4 border-raised bg-night px-2 max-[359px]:px-1">
         <ul className="mx-auto flex min-h-13 max-w-3xl items-stretch">
           <li className="hidden items-center pr-4 pl-2 sm:flex">
             <img src="/games/idle-angler/favicon.svg" alt="" width={24} height={24} className="[image-rendering:pixelated]" />
@@ -109,7 +111,7 @@ function Shell() {
                 <Link
                   to={item.to}
                   activeOptions={{ exact: true }}
-                  className="menu-cursor flex min-h-13 flex-col items-center justify-center gap-1 text-[0.625rem] max-[359px]:text-[0.5625rem] text-muted hover:text-ink aria-[current=page]:text-gold-ink aria-[current=page]:shadow-[inset_0_-4px_0_var(--color-gold)] max-sm:before:hidden sm:flex-row sm:gap-2 sm:text-hud-sm"
+                  className="menu-cursor relative flex min-h-13 flex-col items-center justify-center gap-1 text-[0.625rem] max-[359px]:text-[0.5625rem] text-muted hover:text-ink aria-[current=page]:text-gold-ink max-sm:before:hidden sm:flex-row sm:gap-2 sm:text-hud-sm"
                 >
                   {/* On phones the badge sits on the glyph's corner; from 640px it follows the label. */}
                   <span className="relative sm:hidden lg:block">
@@ -122,6 +124,7 @@ function Shell() {
                     {count !== undefined ? <><CountBadge count={count} className="ml-2 hidden sm:flex" /><span className="sr-only">{t.fishCount(count)}</span></> : null}
                     {dot ? <><NotifyDot className="ml-2 hidden sm:block" /><span className="sr-only">{item.key === 'more' ? tLog.newAchievement : t.rewardWaiting}</span></> : null}
                   </span>
+                  <span aria-hidden="true" className="tab-mark" />
                 </Link>
               </li>
             )
@@ -129,7 +132,7 @@ function Shell() {
         </ul>
       </nav>
       {banner}
-      <main id="main" className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-3 pt-6 min-[375px]:px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <main ref={glide} id="main" className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-3 pt-6 min-[375px]:px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <Outlet />
       </main>
     </>

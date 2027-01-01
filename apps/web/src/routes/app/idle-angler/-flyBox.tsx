@@ -136,7 +136,7 @@ export function FlyCallout({ notify }: { notify: Notify }) {
       {landed ? (
         <p className="text-sm"><Link to="/app/idle-angler/logbook" className="underline underline-offset-4">{t.flyBoxLink}</Link></p>
       ) : open ? (
-        <div id="fly-callout-form" className="flex flex-col gap-3">
+        <div id="fly-callout-form" className="open-in flex flex-col gap-3">
           <p className="max-w-prose text-sm">{t.flyCalloutHelp}</p>
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1">

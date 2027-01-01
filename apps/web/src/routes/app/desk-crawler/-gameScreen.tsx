@@ -84,7 +84,7 @@ export function GameScreen({ hero }: { hero: ScreenHero }) {
             </div>
             <div className="flex items-center gap-2 label-px" role="meter" aria-label={t.levelXp} aria-valuenow={hero.xp} aria-valuemin={0} aria-valuemax={hero.xpToNext}>
               <span className="text-xp-ink">XP</span>
-              <span className="block h-2.5 w-28 border-2 border-cream bg-night sm:w-36"><span className="block h-full bg-xp" style={{ width: `${xpPct}%` }} /></span>
+              <span className="block h-2.5 w-28 border-2 border-cream bg-night sm:w-36"><span className="bar-fill block h-full bg-xp" style={{ width: `${xpPct}%` }} /></span>
               <span className="text-muted">{hero.xp}/{hero.xpToNext}</span>
             </div>
             <p className="label-px text-muted">

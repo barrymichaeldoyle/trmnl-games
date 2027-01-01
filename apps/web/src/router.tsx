@@ -40,6 +40,8 @@ export function getRouter() {
     context: { queryClient, convexClient: convex, convexQueryClient },
     scrollRestoration: true,
     defaultPreload: 'intent',
+    // D286: a change of page crossfades (styles.css); the first load, a hash or a search change does not.
+    defaultViewTransition: { types: ({ fromLocation, pathChanged }) => (fromLocation && pathChanged ? ['page'] : false) },
     defaultErrorComponent: RouteError,
     // CatchBoundary keeps the component stack in onCatch and does not pass it to the error screen.
     defaultOnCatch: (error, errorInfo) => {

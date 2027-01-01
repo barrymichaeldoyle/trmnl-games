@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { inked, type Sprite } from '@trmnl-games/desk-crawler/art/canvas'
 import { itemArt } from '@trmnl-games/desk-crawler/art/items'
 import { potion as potionArt } from '@trmnl-games/desk-crawler/art/props'
@@ -92,9 +92,22 @@ export function PotionSlot({ count, onClick, label }: { count: number; onClick: 
  */
 const SheetTitleId = createContext<string | undefined>(undefined)
 
+/** As long as `.sheet` takes to fade out (styles.css). */
+const SHEET_EXIT_MS = 160
+
 export function Sheet({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  // D286: what was open stays drawn while the dialog fades, then goes; a closed sheet is empty again.
+  const last = useRef<ReactNode>(null)
+  const [drawn, setDrawn] = useState(open)
+  if (open) last.current = children
+  if (open && !drawn) setDrawn(true)
+  useEffect(() => {
+    if (open || !drawn) return
+    const timer = setTimeout(() => { last.current = null; setDrawn(false) }, SHEET_EXIT_MS)
+    return () => clearTimeout(timer)
+  }, [open, drawn])
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -106,7 +119,7 @@ export function Sheet({ open, onClose, label, children }: { open: boolean; onClo
   return (
     // Named by its title (the piece's name); `label` stands in while no title is rendered.
     <dialog ref={ref} aria-labelledby={titleId} aria-label={label} onClose={onClose} onClick={(event) => { if (event.target === ref.current) onClose() }} className="sheet">
-      {open ? <div className="window px-3 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] min-[375px]:px-4 sm:px-5"><SheetTitleId.Provider value={titleId}>{children}</SheetTitleId.Provider></div> : null}
+      {open || drawn ? <div className="window px-3 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] min-[375px]:px-4 sm:px-5"><SheetTitleId.Provider value={titleId}>{open ? children : last.current}</SheetTitleId.Provider></div> : null}
     </dialog>
   )
 }

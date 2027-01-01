@@ -66,6 +66,8 @@
 }
 
 @theme {
+  /* Quick off the mark, long to settle: every entrance and glide (lib/glide.ts) shares it. */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   --font-display: "TG Pixel Digits", "Pixelify Sans", "Pixelify Sans Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-hud: "Press Start 2P", "Press Start 2P Fallback", ui-monospace, monospace;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -231,6 +233,8 @@
   }
   button, a, input, select { -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+  /* Hover, press and chosen states ease into their colours; a pressed key sinks. */
+  a, button, summary { transition: color 120ms, background-color 120ms, border-color 120ms, box-shadow 80ms, translate 80ms; }
   h1, h2, h3, p { overflow-wrap: anywhere; }
   input, select { font: inherit; }
   :focus-visible {
@@ -262,27 +266,68 @@
   .sheet::backdrop {
     background: rgb(12 10 28 / 0.75);
   }
-  /* The sheet rises from the phone's bottom edge in four steps, and the backdrop fades in with it. */
-  .sheet[open] {
-    animation: sheet-rise 160ms steps(4, end) both;
+  /* D286: the sheet slides up from the phone's bottom edge with its backdrop and, faster, back down when it closes. */
+  .sheet,
+  .sheet::backdrop {
+    opacity: 0;
+    transition: opacity 150ms ease-in, translate 150ms ease-in, overlay 150ms allow-discrete, display 150ms allow-discrete;
   }
+  .sheet { translate: 0 2.5rem; }
+  .sheet[open],
   .sheet[open]::backdrop {
-    animation: backdrop-in 160ms steps(4, end) both;
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 240ms;
+    transition-timing-function: var(--ease-settle);
   }
+  @starting-style {
+    .sheet[open] { opacity: 0; translate: 0 2.5rem; }
+    .sheet[open]::backdrop { opacity: 0; }
+  }
+  .sheet:not([open]) { pointer-events: none; }
   @media (min-width: 640px) {
     .sheet {
       inset: 0;
       margin: auto;
       width: min(28rem, calc(100% - 2rem));
+      translate: 0 0.75rem;
     }
-    .sheet[open] {
-      animation-name: backdrop-in;
+    @starting-style {
+      .sheet[open] { translate: 0 0.75rem; }
     }
   }
-  /* A pinned notice steps up into place the same way. */
+  /* A pinned notice rises into place the same way, and sinks when it is done. */
   .notice-rise {
-    animation: sheet-rise 160ms steps(4, end) both;
+    animation: settle-in 240ms var(--ease-settle) both;
   }
+  .notice-sink {
+    animation: notice-sink 150ms ease-in both;
+  }
+  /* A form or menu that opens in place. */
+  .open-in {
+    animation: settle-in 200ms var(--ease-settle) both;
+  }
+  .drop-in {
+    animation: drop-in 160ms var(--ease-settle) both;
+  }
+  /* A bar's fill runs to its new value. */
+  .bar-fill {
+    transition: width 500ms var(--ease-settle);
+  }
+  /* The gold line under the current tab: one element as far as a page change is concerned, so it slides between tabs. */
+  .tab-mark {
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: var(--color-gold);
+    opacity: 0;
+  }
+  [aria-current="page"] > .tab-mark {
+    opacity: 1;
+    view-transition-name: tab-mark;
+  }
+  .tab-bar { view-transition-name: tab-bar; }
+  .site-bar { view-transition-name: site-bar; }
   /* A one-shot gain: the coin hops like a collected coin, in four steps. Never idle, only when gold arrives. */
   .coin-hop {
     animation: coin-hop 320ms steps(4, end) both;
@@ -323,14 +368,27 @@
   100% { transform: translateY(0); }
 }
 
-@keyframes sheet-rise {
-  from { transform: translateY(1.5rem); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@keyframes settle-in {
+  from { transform: translateY(0.75rem); opacity: 0; }
 }
-@keyframes backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes notice-sink {
+  to { transform: translateY(0.75rem); opacity: 0; }
 }
+@keyframes drop-in {
+  from { transform: translateY(-0.5rem); opacity: 0; }
+}
+
+/*
+ * D286: a page change crossfades under the header and the tabs, which stay where they are (router.tsx starts the view
+ * transition). Short, and it never blocks a tap.
+ */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 180ms; animation-timing-function: var(--ease-settle); }
+::view-transition-old(*),
+::view-transition-new(*) { animation-duration: 180ms; }
+::view-transition-group(tab-bar) { z-index: 1; }
+::view-transition-group(site-bar) { z-index: 1; }
+::view-transition-group(tab-mark) { z-index: 2; animation-duration: 240ms; }
 
 /* Small-caps ledger labels. */
 @utility caps {
@@ -367,4 +425,15 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Nothing travels, but a sheet still fades: what opened and what closed stays legible. */
+  .sheet,
+  .sheet[open],
+  .sheet::backdrop,
+  .sheet[open]::backdrop {
+    translate: none;
+    transition: opacity 120ms linear, overlay 120ms allow-discrete, display 120ms allow-discrete !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
 }

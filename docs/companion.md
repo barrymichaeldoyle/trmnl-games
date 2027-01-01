@@ -62,6 +62,8 @@ Capitals only on buttons (Barry, 2026-10-13, D137): `label-px` and `hud` no long
 
 Buttons (D284): solid gold marks what is waiting on the player and the confirming button in a sheet; everything always on offer (travel, purchases, dismissals, an optional drink) is outlined.
 
+Motion (D286): the interface moves smoothly and briefly, never in steps. Sheets slide in and out, notices rise and sink, bars run to their new value, and a tab change crossfades under the header while the gold line slides to the new tab. Cards on Hero, Bag, the Dock and the Cooler glide to their new places when one appears, leaves or grows (`useGlide`, `lib/glide.ts`; it goes on the flex or grid container). Only pixel sprites keep stepped frames. With reduced motion nothing travels and sheets keep a short fade.
+
 Mobile navigation (D124): five tabs, Hero, Bag, Log, Ranks and More, under `/app/desk-crawler`. Hero holds play (the game screen, the keys a stopped hero needs (D282), the goal, the keepsake callout (D281), to-do, stance and world map, with a one-line return nudge); Log holds the return tally, the quest log and raids; Ranks the board and the Records card; More links to Achievements (`/achievements`), Desk keepsakes (`/keepsakes`), On your TRMNL (`/trmnl`) and the help page, then the settings (`/settings`). The site header's My games link becomes a game switcher inside a companion when the listing shows another game. No guild/daily/merchant placeholders in MVP.
 
 ## Onboarding

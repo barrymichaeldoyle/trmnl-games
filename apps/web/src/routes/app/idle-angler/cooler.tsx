@@ -4,6 +4,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { api } from '@trmnl-games/backend/api'
 import { useIntent } from '../../../lib/intent'
+import { useGlide } from '../../../lib/glide'
 import { preload } from '../../../lib/preload'
 import { readyOrders, useAngler, type Dock } from '../../../lib/idleAngler'
 import { useT } from '../../../lib/i18n'
@@ -49,6 +50,7 @@ function CoolerPage() {
   const [baiting, setBaiting] = useState<Id<'catches'> | null>(null)
   const t = useT(iaCooler)
   const review = useT(iaCoolerReview)
+  const glide = useGlide<HTMLUListElement>()
   const common = useT(iaCommon)
   const words = useAngler()
   const formatWeight = words.weight
@@ -123,7 +125,7 @@ function CoolerPage() {
             {trophyCount(sellable) > 0 ? <p className="text-sm text-muted">{review.trophiesKept(trophyCount(sellable))}</p> : null}
             <span className="text-sm text-muted">{t.orTick}</span>
           </div>
-          <ul className="flex flex-col">
+          <ul ref={glide} className="flex flex-col">
             {catches.map((fish) => (
               <li key={fish.id}>
                 <label className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-rule py-2 last:border-b-0">

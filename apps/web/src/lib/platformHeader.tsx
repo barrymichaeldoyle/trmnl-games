@@ -21,7 +21,7 @@ export function PlatformHeader() {
   const game = useLocation({ select: (location) => currentGame(location.pathname.replace(/\/$/, '')) })
   const inGame = game !== null
   return (
-    <header className="border-b border-rule">
+    <header className="site-bar border-b border-rule">
       {/* One row at every width: phones get a slimmer bar, and below 360px the wordmark is read but not shown. */}
       {/* Positioned so the game switcher's menu hangs from this row's right edge, under the bar, whatever the button's width. */}
       <div className={`relative flex items-center justify-between gap-3 py-2 sm:gap-4 sm:py-4 ${SITE_FRAME}`}>

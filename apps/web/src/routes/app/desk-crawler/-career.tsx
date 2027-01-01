@@ -97,7 +97,7 @@ export function GoalCard({ career, level, gold = 0, holding, notify }: { career:
           </p>
           {counted ? (
             <div role="meter" aria-label={t.progress} aria-valuemin={0} aria-valuemax={goal.target} aria-valuenow={Math.min(value, goal.target)} className="h-3 overflow-hidden border-2 border-night bg-night">
-              <div className="h-full bg-gold shadow-[inset_0_2px_0_rgb(255_255_255/0.35)]" style={{ width: `${pct}%` }} />
+              <div className="bar-fill h-full bg-gold shadow-[inset_0_2px_0_rgb(255_255_255/0.35)]" style={{ width: `${pct}%` }} />
             </div>
           ) : null}
         </>

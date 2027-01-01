@@ -44,7 +44,7 @@ export function WithinReachCard({ items, link = false }: { items: ReachView; lin
                 </p>
                 {row.goal ? <p className="text-sm leading-tight text-muted">{goalText(row.goal, c)}</p> : null}
                 <div className="flex items-center gap-2">
-                  <span aria-hidden="true" className="h-1.5 min-w-0 flex-1 bg-night outline-2 outline-raised"><span className="block h-full bg-xp" style={{ width: `${pct}%` }} /></span>
+                  <span aria-hidden="true" className="h-1.5 min-w-0 flex-1 bg-night outline-2 outline-raised"><span className="bar-fill block h-full bg-xp" style={{ width: `${pct}%` }} /></span>
                   <span aria-hidden="true" className="min-w-[8ch] shrink-0 text-right text-xs text-muted tabular-nums">{n(row.value)}/{n(row.target)}</span>
                   <span className="sr-only">{t.shelfCount(row.value, row.target)}</span>
                 </div>

@@ -5,6 +5,7 @@ export const commonMessages = defineMessages({
   en: {
     working: 'Working…',
     loading: 'Loading…',
+    valueOf: (value: number, max: number) => `${value} of ${max}`,
     dismiss: 'Dismiss',
     offline: 'You’re offline, so this is the last update. Changes need a connection.',
     pageErrorTitle: 'We couldn’t load this page',
@@ -36,6 +37,7 @@ export const commonMessages = defineMessages({
   fr: {
     working: 'En cours…',
     loading: 'Chargement…',
+    valueOf: (value: number, max: number) => `${value} sur ${max}`,
     dismiss: 'Fermer',
     offline: 'Vous êtes hors ligne : ceci est la dernière mise à jour. Les modifications nécessitent une connexion.',
     pageErrorTitle: 'Impossible de charger cette page',
@@ -67,6 +69,7 @@ export const commonMessages = defineMessages({
   de: {
     working: 'Wird ausgeführt …',
     loading: 'Wird geladen …',
+    valueOf: (value: number, max: number) => `${value} von ${max}`,
     dismiss: 'Schließen',
     offline: 'Du bist offline, das ist also der letzte Stand. Änderungen brauchen eine Verbindung.',
     pageErrorTitle: 'Diese Seite konnte nicht geladen werden',
@@ -98,6 +101,7 @@ export const commonMessages = defineMessages({
   es: {
     working: 'Procesando…',
     loading: 'Cargando…',
+    valueOf: (value: number, max: number) => `${value} de ${max}`,
     dismiss: 'Cerrar',
     offline: 'Estás sin conexión, así que esto es lo último que se cargó. Para hacer cambios hace falta conexión.',
     pageErrorTitle: 'No pudimos cargar esta página',
@@ -129,6 +133,7 @@ export const commonMessages = defineMessages({
   it: {
     working: 'In corso…',
     loading: 'Caricamento…',
+    valueOf: (value: number, max: number) => `${value} su ${max}`,
     dismiss: 'Chiudi',
     offline: 'Sei offline, quindi questo è l’ultimo aggiornamento. Per le modifiche serve una connessione.',
     pageErrorTitle: 'Non siamo riusciti a caricare questa pagina',
@@ -160,6 +165,7 @@ export const commonMessages = defineMessages({
   pt: {
     working: 'Processando…',
     loading: 'Carregando…',
+    valueOf: (value: number, max: number) => `${value} de ${max}`,
     dismiss: 'Fechar',
     offline: 'Você está offline, então esta é a última atualização. Para fazer mudanças é preciso conexão.',
     pageErrorTitle: 'Não conseguimos carregar esta página',
@@ -191,6 +197,7 @@ export const commonMessages = defineMessages({
   pl: {
     working: 'Trwa…',
     loading: 'Wczytywanie…',
+    valueOf: (value: number, max: number) => `${value} z ${max}`,
     dismiss: 'Zamknij',
     offline: 'Jesteś offline, więc to ostatnia aktualizacja. Zmiany wymagają połączenia.',
     pageErrorTitle: 'Nie udało się wczytać tej strony',
@@ -222,6 +229,7 @@ export const commonMessages = defineMessages({
   nl: {
     working: 'Bezig…',
     loading: 'Laden…',
+    valueOf: (value: number, max: number) => `${value} van ${max}`,
     dismiss: 'Sluiten',
     offline: 'Je bent offline, dus dit is de laatste stand. Voor wijzigingen heb je verbinding nodig.',
     pageErrorTitle: 'We konden deze pagina niet laden',

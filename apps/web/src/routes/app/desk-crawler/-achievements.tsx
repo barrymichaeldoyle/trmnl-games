@@ -102,24 +102,24 @@ function EarnedTile({ family, rarity, onOpen }: { family: EarnedFamily; rarity: 
   const name = c.text(family.earned.name)
   const r = rarityOf(family.earned.id, rarity, t)
   const isNew = useContext(NewIds).has(family.earned.id)
-  const label = [isNew ? t.newTag : null, family.tiers > 1 ? t.tierOf(name, family.earned.tier, family.tiers) : name, family.earned.goal ? goalText(family.earned.goal, c) : null, r ? t.bands[r.band] : null].filter(Boolean).join(', ')
   return (
     <li className="min-w-0">
-      <button type="button" onClick={onOpen} aria-label={label} className={`flex size-full min-h-36 flex-col items-center gap-2 border-[3px] ${r ? BAND_EDGE[r.band] : 'border-night'} bg-panel px-2 pt-3 pb-2.5 text-center hover:bg-raised active:bg-raised`}>
+      <button type="button" onClick={onOpen} className={`flex size-full min-h-36 flex-col items-center gap-2 border-[3px] ${r ? BAND_EDGE[r.band] : 'border-night'} bg-panel px-2 pt-3 pb-2.5 text-center hover:bg-raised active:bg-raised`}>
         {/* P49: the family's badge, its frame climbing with the tier; the tab keeps the tier's numeral. */}
         <span aria-hidden="true" className="relative shrink-0">
           <DcBadge family={family.family} tier={family.earned.tier} />
           {family.tiers > 1 ? <span className="hud absolute -top-1 -right-2 border-2 border-night bg-night px-0.5 text-[0.5rem] leading-3 text-gold-ink">{tierLabel(family.earned.tier)}</span> : null}
         </span>
-        <span className="line-clamp-2 text-sm leading-tight font-semibold hyphens-auto [overflow-wrap:anywhere]">{name}</span>
+        <span className="line-clamp-2 text-sm leading-tight font-semibold hyphens-auto [overflow-wrap:anywhere]">{name}{family.tiers > 1 ? <span className="sr-only">{t.tierOf('', family.earned.tier, family.tiers)}</span> : null}</span>
         {/* D241: what earned it, so a joke name never stands alone. */}
         {family.earned.goal ? <span className="line-clamp-3 text-xs leading-tight text-muted hyphens-auto [overflow-wrap:anywhere]">{goalText(family.earned.goal, c)}</span> : null}
         {isNew ? <span className="bg-gold px-1 text-xs font-semibold whitespace-nowrap text-night">{t.newTag}</span> : null}
+        {r ? <span className="sr-only">{t.bands[r.band]}</span> : null}
         <span aria-hidden="true" className="mt-auto flex w-full flex-col items-center gap-1.5">
           {family.tiers > 1 ? <TierPips tier={family.earned.tier} tiers={family.tiers} /> : null}
           {family.next ? (
             <span className="flex w-full items-center gap-1.5">
-              <span className="h-1.5 min-w-0 flex-1 bg-night outline-2 outline-raised"><span className="block h-full bg-gold" style={{ width: `${Math.min(100, Math.round((Math.min(family.value, family.target) * 100) / Math.max(1, family.target)))}%` }} /></span>
+              <span className="h-1.5 min-w-0 flex-1 bg-night outline-2 outline-raised"><span className="bar-fill block h-full bg-gold" style={{ width: `${Math.min(100, Math.round((Math.min(family.value, family.target) * 100) / Math.max(1, family.target)))}%` }} /></span>
               <span className="text-[0.6875rem] leading-none text-muted tabular-nums">{compact(locale).format(Math.min(family.value, family.target))}/{compact(locale).format(family.target)}</span>
             </span>
           ) : null}

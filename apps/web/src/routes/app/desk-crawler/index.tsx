@@ -8,6 +8,7 @@ import { useIntent } from '../../../lib/intent'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, Button, LoadingState, Meter, NoticeBar, useFocusWithin, useNotice } from '../../../lib/ui'
 import { BIOME_SWATCH } from '../../../lib/palette'
 import { depthSuffix } from '@trmnl-games/desk-crawler/sim/core/biomes'
+import { useGlide } from '../../../lib/glide'
 import { preload } from '../../../lib/preload'
 import { Glyph, SectionTitle } from '../../../lib/glyphs'
 import { ReturnNudge } from './-recap'
@@ -58,6 +59,7 @@ function HeroHome() {
   const { data: hero } = useQuery(convexQuery(api.heroes.mine, {}))
   const { data: bag } = useQuery(convexQuery(api.inventory.mine, {}))
   const t = useT(dcHeroMessages)
+  const glide = useGlide<HTMLDivElement>()
   if (!hero) return <LoadingState label={t.loading} />
   const biomeName = hero.biomes.find((b: Biome) => b.id === hero.biomeId)?.name ?? ''
   const targetName = hero.biomes.find((b: Biome) => b.id === hero.targetBiomeId)?.name ?? ''
@@ -67,7 +69,7 @@ function HeroHome() {
   const depthOf = (id: string | null) => (hero.descent && hero.descent.biomeId === id ? depthSuffix(hero.descent.depth).replace(' ', '\u00a0') : '')
 
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    <div ref={glide} className="flex min-w-0 flex-col gap-8">
       {/* The page's title for assistive tech, ahead of everything else; the game screen's HUD names the hero visibly. */}
       <h1 className="sr-only">{t.yourHero(hero.name)}</h1>
       {/* D243: changes the player has not acknowledged, above the game screen; once seen they live on the More tab. */}
@@ -162,6 +164,7 @@ function HeroSheet({ hero, children }: { hero: HeroView; children?: ReactNode })
   const { data: bag } = useQuery(convexQuery(api.inventory.mine, {}))
   const t = useT(dcHeroMessages)
   const c = useContent()
+  const glide = useGlide<HTMLDivElement>()
   // Every command reports into one pinned notice (D98), so nothing under the buttons moves when an action settles.
   const { notice, notify, dismiss } = useNotice()
   const travel = useIntent(api.heroes.changeBiome, { onFeedback: notify })
@@ -245,7 +248,7 @@ function HeroSheet({ hero, children }: { hero: HeroView; children?: ReactNode })
   ) : null
 
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    <div ref={glide} className="flex min-w-0 flex-col gap-8">
       {stopped ? keys : null}
       {/* D281: one fixed place, above every celebration, so a claim's confetti and the next goal stay where the button was. */}
       {hero.career ? <GoalCard career={hero.career} level={hero.level} gold={hero.gold} holding={holding} notify={notify} /> : null}

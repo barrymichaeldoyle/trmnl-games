@@ -147,7 +147,7 @@ export function KeepsakeCallout() {
         : <Button allowOffline variant="secondary" className="grow whitespace-nowrap sm:grow-0" aria-expanded={open} aria-controls="keepsake-callout-form" onClick={() => setOpen((value) => !value)}>{open ? t.later : t.enterCode}</Button>}
     </div>
     {open && !earned ? (
-      <div id="keepsake-callout-form" className="flex flex-col gap-3 border-t-[3px] border-night p-3 sm:px-4">
+      <div id="keepsake-callout-form" className="open-in flex flex-col gap-3 border-t-[3px] border-night p-3 sm:px-4">
         <p className="max-w-prose text-sm">{t.enterToAddBefore}<strong>{c.text(next.name)}</strong>{t.enterToAddAfter}{c.text(next.description)}</p>
         <KeepsakeCodeForm form={form} inputId="keepsake-callout-code" />
         <p id="keepsake-callout-code-help" className="text-sm text-muted">{t.onlyTrmnl}</p>

@@ -226,7 +226,7 @@ Surface briefs own page-specific sequencing. Their targets are relative to apps/
 
 Depth is drawn through tone and hard outlines rather than diffuse shadows or blur. Windows sit one plum step above the ground in night borders. The primary button has an inset darker bottom lip; pressing it moves the key down and halves the lip. Current choices use gold marks and outlines.
 
-Motion comes from the existing stylesheet: stepped sheet and notice entrances, one-shot coin and checkbox feedback, the dialogue arrow and e-ink refresh. Existing goal-ready and notification states have their own animations. Respect reduced motion; do not turn every panel into a continuously animated object.
+Motion has two kinds (D286). The interface moves smoothly and briefly, on one curve (`--ease-settle`): sheets slide in over 240ms and out over 150ms, notices rise and sink, cards glide to their new places when one appears, leaves or grows (`useGlide` in `src/lib/glide.ts`), bars run to their new value, and a page change crossfades in 180ms under a header and tabs that stay put. Pixel art keeps its stepped frames: the coin hop, the badge and checkbox, the dialogue arrow and e-ink refresh. Never step the interface, and never smooth a sprite. With reduced motion nothing travels; sheets keep a short fade. Existing goal-ready and notification states have their own animations. Respect reduced motion; do not turn every panel into a continuously animated object.
 
 ## Shapes
 

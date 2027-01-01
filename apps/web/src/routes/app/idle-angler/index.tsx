@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { api } from '@trmnl-games/backend/api'
 import { useIntent } from '../../../lib/intent'
+import { useGlide } from '../../../lib/glide'
 import { preload } from '../../../lib/preload'
 import { catchesToSell } from '../../../lib/coolerSelection'
 import { readyOrders, useAngler, type Dock } from '../../../lib/idleAngler'
@@ -40,6 +41,7 @@ function DockPage() {
   const { data } = useQuery(convexQuery(api.idleAngler.anglers.dock, {}))
   const { data: preview } = useQuery(convexQuery(api.idleAngler.payload.preview, {}))
   const { notice, notify, dismiss } = useNotice()
+  const glide = useGlide<HTMLElement>()
   const travel = useIntent(api.idleAngler.anglers.travelTo, { onFeedback: notify })
   const chooseBait = useIntent(api.idleAngler.anglers.chooseBait, { onFeedback: notify })
   const t = useT(iaDock)
@@ -95,7 +97,7 @@ function DockPage() {
 
   return (
     <>
-      <section aria-labelledby="dock-title" className="flex flex-col gap-4">
+      <section ref={glide} aria-labelledby="dock-title" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 id="dock-title" className="font-display text-3xl font-bold">{angler.alias}</h1>
           <span className="inline-flex flex-wrap items-center gap-x-2 text-sm text-muted"><strong className="text-ink">{words.title(angler.title)}</strong> · <Coins n={angler.gold} className="text-gold-ink" /></span>

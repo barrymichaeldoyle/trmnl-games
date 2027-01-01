@@ -9,6 +9,7 @@ import { useIntent } from '../../../lib/intent'
 import { seo } from '../../../lib/seo'
 import { Glyph } from '../../../lib/glyphs'
 import { BUTTON_SECONDARY, Button, Card, ErrorNote, LINK_BUTTON, LoadingState, NoticeBar, useNotice } from '../../../lib/ui'
+import { useGlide } from '../../../lib/glide'
 import { preload } from '../../../lib/preload'
 import { retainSellableSelection, saleIsCurrent } from '../../../lib/bagSelection'
 import { BATCH_ITEMS } from '@trmnl-games/desk-crawler/sim/core/limits'
@@ -84,6 +85,8 @@ function materialsText(counts: MaterialCount, materials: readonly Material[], t:
  * feedback arrives in a pinned notice, and only the acting slot shows busy. The bag is the only container (D123).
  */
 function Inventory() {
+  const glide = useGlide<HTMLDivElement>()
+  const glideGear = useGlide<HTMLUListElement>()
   const { data: bag } = useQuery(convexQuery(api.inventory.mine, {}))
   const { data: hero } = useQuery(convexQuery(api.heroes.mine, {}))
   const locale = useLocale()
@@ -198,7 +201,7 @@ function Inventory() {
   const emptyShown = Math.min(EMPTY_SLOTS_SHOWN, Math.max(0, bag.capacity - inBag.length))
   const claimMessage = (item: Gear) => t.claimMessage(item.label)
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    <div ref={glide} className="flex min-w-0 flex-col gap-8">
       <header className="sticky top-13 z-20 -mx-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b-4 border-raised bg-night px-3 py-3 min-[375px]:-mx-4 min-[375px]:px-4">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-bold">{t.yourBag}</h1>
@@ -302,7 +305,7 @@ function Inventory() {
             ? <>{t.tapToSelect}{bulk.some((item) => !selected.has(item.id)) ? <> <button type="button" className="font-semibold text-ink underline underline-offset-4" onClick={() => setSelected(new Set([...chosen.map((item) => item.id), ...bulk.filter((item) => !selected.has(item.id)).map((item) => item.id)].slice(0, SALE_LIMIT)))}>{t.selectAll}</button></> : null}{keepersIn(sellable).length > 0 ? <> {t.selectAllKeeps}</> : null}</>
             : inBag.length === 0 ? t.noSpare : full ? t.bagFull : filling ? t.nearlyFull(workbench !== null) : t.tapToCompare(workbench !== null)}
         </p>
-        <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
+        <ul ref={glideGear} className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2">
           {held ? <li><Slot item={held} held label={slotLabel(held)} busy={busyId === held.id} onClick={() => setOpenId(held.id)} /></li> : null}
           {inBag.map((item) => <li key={item.id}><Slot item={item} label={slotLabel(item)} selectable={mode !== 'browse'} selected={selected.has(item.id)} upgrade={deltaOf(item) > 0 && item.requiredLevel <= hero.level} downgrade={deltaOf(item) < 0 && item.requiredLevel <= hero.level} lockedLevel={item.requiredLevel > hero.level ? item.requiredLevel : null} busy={busyId === item.id} onClick={() => tap(item)} /></li>)}
           {Array.from({ length: emptyShown }, (_, index) => <li key={`empty-${index}`}><EmptySlot /></li>)}

@@ -111,19 +111,29 @@ export function NoticeBar({ notice, lifted = false, onDismiss }: { notice: Notic
     const timer = setTimeout(() => dismiss.current(), 5000)
     return () => clearTimeout(timer)
   }, [notice])
-  const text = notice?.text ?? ''
+  // D286: a notice that is over stays long enough to sink away.
+  const [held, setHeld] = useState(notice)
+  if (notice && notice !== held) setHeld(notice)
+  const leaving = notice === null && held !== null
+  useEffect(() => {
+    if (!leaving) return
+    const timer = setTimeout(() => setHeld(null), 150)
+    return () => clearTimeout(timer)
+  }, [leaving])
+  const shown = notice ?? held
+  const text = shown?.text ?? ''
   return (
     <div style={typeof lifted === 'number' ? { bottom: `calc(${lifted}px + 1rem)` } : undefined} className={`pointer-events-none fixed inset-x-0 z-30 flex flex-col items-center px-4 ${lifted ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'}`}>
       {/* Real boxes, not display: contents, which some browsers drop from the accessibility tree; stacked, an empty one takes no space. */}
-      <div role="status" aria-live="polite" className="flex w-full max-w-md">{notice?.kind === 'ok' ? <NoticePanel key={notice.key} text={text} tone="text-xp-ink" onDismiss={onDismiss} /> : null}</div>
-      <div role="alert" className="flex w-full max-w-md">{notice?.kind === 'error' ? <NoticePanel key={notice.key} text={text} tone="text-hp-ink" onDismiss={onDismiss} /> : null}</div>
+      <div role="status" aria-live="polite" className="flex w-full max-w-md">{shown?.kind === 'ok' ? <NoticePanel key={shown.key} leaving={leaving} text={text} tone="text-xp-ink" onDismiss={onDismiss} /> : null}</div>
+      <div role="alert" className="flex w-full max-w-md">{shown?.kind === 'error' ? <NoticePanel key={shown.key} leaving={leaving} text={text} tone="text-hp-ink" onDismiss={onDismiss} /> : null}</div>
     </div>
   )
 }
 
-function NoticePanel({ text, tone, onDismiss }: { text: string; tone: string; onDismiss: () => void }) {
+function NoticePanel({ text, tone, leaving, onDismiss }: { text: string; leaving: boolean; tone: string; onDismiss: () => void }) {
   const t = useT(commonMessages)
-  return <div className="window notice-rise pointer-events-auto flex w-full max-w-md items-center gap-3 px-4 py-2 text-sm">
+  return <div className={`window ${leaving ? 'notice-sink pointer-events-none' : 'notice-rise pointer-events-auto'} flex w-full max-w-md items-center gap-3 px-4 py-2 text-sm`}>
     <p className={`min-w-0 flex-1 font-semibold ${tone}`}>{text}</p>
     <button type="button" aria-label={t.dismiss} onClick={onDismiss} className="hud text-hud-sm flex size-11 shrink-0 items-center justify-center text-muted hover:text-ink active:text-ink">×</button>
   </div>
@@ -173,6 +183,7 @@ const METER_INK = { hp: 'text-hp-ink', xp: 'text-xp-ink', gold: 'text-gold-ink',
 
 /** A game stat bar: night track in a two-pixel edge, coloured fill with a one-pixel highlight row. */
 export function Meter({ label, value, max, tone = 'xp' }: { label: string; value: number; max: number; tone?: keyof typeof METER_FILL }) {
+  const t = useT(commonMessages)
   const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((value * 100) / max))) : 0
   return (
     <div className="min-w-0">
@@ -183,8 +194,8 @@ export function Meter({ label, value, max, tone = 'xp' }: { label: string; value
           {value}/{max}
         </span>
       </div>
-      <div className="mt-1 h-4 overflow-hidden border-2 border-night bg-night outline-2 outline-raised" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-valuetext={`${value} of ${max}`}>
-        <div className={`h-full ${METER_FILL[tone]} shadow-[inset_0_2px_0_rgb(255_255_255/0.35)]`} style={{ width: `${pct}%` }} />
+      <div className="mt-1 h-4 overflow-hidden border-2 border-night bg-night outline-2 outline-raised" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max} aria-valuetext={t.valueOf(value, max)}>
+        <div className={`bar-fill h-full ${METER_FILL[tone]} shadow-[inset_0_2px_0_rgb(255_255_255/0.35)]`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   )

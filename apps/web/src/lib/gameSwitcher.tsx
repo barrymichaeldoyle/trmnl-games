@@ -81,7 +81,7 @@ function SwitcherMenu({ id, current, listing, close }: { id: string; current: Ga
   })
   const switched = (to: GameSlug) => { captureAnalytics('game switched', { from: current, to }); close() }
   return (
-    <ul id={id} aria-label={t.yourGames} className="absolute top-full right-3 z-40 mt-1 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col border-[3px] border-night bg-panel shadow-[4px_4px_0_var(--color-night)] min-[375px]:right-4">
+    <ul id={id} aria-label={t.yourGames} className="drop-in absolute top-full right-3 z-40 mt-1 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col border-[3px] border-night bg-panel shadow-[4px_4px_0_var(--color-night)] min-[375px]:right-4">
       {rows.map((row) => (
         <li key={row.slug} className="border-b-2 border-rule">
           {row.status === 'preview' && !row.canOpen ? (

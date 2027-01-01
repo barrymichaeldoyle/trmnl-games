@@ -102,7 +102,7 @@ function SignedInApp() {
   }
   return (
     <>
-      <nav aria-label={t.navLabel} className="hud uppercase sticky top-0 z-30 border-b-4 border-raised bg-night px-2">
+      <nav aria-label={t.navLabel} className="tab-bar hud uppercase sticky top-0 z-30 border-b-4 border-raised bg-night px-2">
         {/* One width on every tab: following the page width made the tabs resize and jump when switching. */}
         <ul className="mx-auto flex min-h-13 max-w-3xl items-stretch">
           <li className="hidden items-center pr-4 pl-2 sm:flex">
@@ -118,7 +118,7 @@ function SignedInApp() {
                 <Link
                   to={item.to}
                   activeOptions={{ exact: true }}
-                  className="menu-cursor flex min-h-13 flex-col items-center justify-center gap-1 text-[0.625rem] text-muted hover:text-ink aria-[current=page]:text-gold-ink aria-[current=page]:shadow-[inset_0_-4px_0_var(--color-gold)] max-sm:before:hidden sm:flex-row sm:gap-2 sm:text-hud-sm"
+                  className="menu-cursor relative flex min-h-13 flex-col items-center justify-center gap-1 text-[0.625rem] text-muted hover:text-ink aria-[current=page]:text-gold-ink max-sm:before:hidden sm:flex-row sm:gap-2 sm:text-hud-sm"
                 >
                   {/* The tab's glyph carries recognition on phones, where the pixel label is at its smallest. On phones the
                       badge sits on its corner; from 640px, where the glyph hides or sits beside the label, it follows the label. */}
@@ -132,6 +132,7 @@ function SignedInApp() {
                     {mark ? <><CountBadge count={mark.count} className="ml-2 hidden sm:flex" /><span className="sr-only">{mark.text}</span></> : null}
                     {dot ? <><NotifyDot className="ml-2 hidden sm:block" /><span className="sr-only">{item.label === 'more' ? tAch.newAchievement : t.rewardReady}</span></> : null}
                   </span>
+                  <span aria-hidden="true" className="tab-mark" />
                 </Link>
               </li>
             )

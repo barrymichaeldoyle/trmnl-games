@@ -60,7 +60,7 @@ export function TodoCard({ todo, biomes, healthy, notify }: { todo: TodoView; bi
                 <div className="flex min-w-0 items-center gap-2">
                   {/* The stat bar's track and fill (Meter), at task size. */}
                   <div role="meter" aria-label={t.progress} aria-valuemin={0} aria-valuemax={task.target} aria-valuenow={task.progress} aria-valuetext={t.progressOf(task.progress, task.target)} className="h-3 min-w-0 flex-1 overflow-hidden border-2 border-night bg-night">
-                    <div className={`h-full ${task.done ? 'bg-xp' : 'bg-gold'} shadow-[inset_0_2px_0_rgb(255_255_255/0.35)]`} style={{ width: `${pct}%` }} />
+                    <div className={`bar-fill h-full ${task.done ? 'bg-xp' : 'bg-gold'} shadow-[inset_0_2px_0_rgb(255_255_255/0.35)]`} style={{ width: `${pct}%` }} />
                   </div>
                   <span className="shrink-0 text-xs font-semibold tabular-nums">{n(task.progress)}/{n(task.target)}</span>
                 </div>

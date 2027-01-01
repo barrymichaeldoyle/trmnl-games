@@ -1,7 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { games } from '@trmnl-games/platform'
 import { ScreenBezel } from '../../lib/deskCrawlerPitch'
-import { requireOpenGame } from '../../lib/gameAccess'
 import { Glyph } from '../../lib/glyphs'
 import { messagesFor, useT } from '../../lib/i18n'
 import { headMessages } from '../../i18n/heads'
@@ -14,10 +13,9 @@ import { iaGamePage } from '../../i18n/iaGamePage'
 
 /**
  * Idle Angler's public page (D210), built like Desk Crawler's: the real screen and the call to action, how it plays,
- * the waters, what is in the game, the guide and questions. Eight languages (D200). Hidden with the game until live (D115).
+ * the waters, what is in the game, the guide and questions. Eight languages (D200). The game is live, so its page waits for no listing check (D286).
  */
 export const Route = createFileRoute('/games/idle-angler')({
-  loader: ({ context }) => requireOpenGame(context, 'idle-angler'),
   head: ({ match: { context: { locale } } }) => {
     const t = messagesFor(headMessages, locale)
     // The game and its questions as one graph, as Desk Crawler's page has them (FAQPage in the page's language).
