@@ -144,7 +144,7 @@ export function KeepsakeCallout() {
       </div>
       {earned
         ? <Link to="/app/desk-crawler/keepsakes" className={`${LINK_BUTTON} ${BUTTON_SECONDARY} grow justify-center whitespace-nowrap sm:grow-0`}>{t.shelf}</Link>
-        : <Button allowOffline variant={open ? 'secondary' : 'primary'} className="grow whitespace-nowrap sm:grow-0" aria-expanded={open} aria-controls="keepsake-callout-form" onClick={() => setOpen((value) => !value)}>{open ? t.later : t.enterCode}</Button>}
+        : <Button allowOffline variant="secondary" className="grow whitespace-nowrap sm:grow-0" aria-expanded={open} aria-controls="keepsake-callout-form" onClick={() => setOpen((value) => !value)}>{open ? t.later : t.enterCode}</Button>}
     </div>
     {open && !earned ? (
       <div id="keepsake-callout-form" className="flex flex-col gap-3 border-t-[3px] border-night p-3 sm:px-4">

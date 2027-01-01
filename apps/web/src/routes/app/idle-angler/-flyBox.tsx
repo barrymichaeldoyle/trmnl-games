@@ -98,8 +98,9 @@ export function FlyBox({ notify, scanned }: { notify: Notify; scanned?: string }
 /**
  * The dock's ask for the week's fly code (TRMNL review, 2026-11-07): the screen shows "Fly code 482 917" in its title
  * bar and beside its QR code, and the companion's first page said nothing about it, with the box at the foot of the
- * logbook. While the week's fly is unclaimed on a connected angler, this stands under the dock's title with the same
- * six-digit form; a fly that lands bursts confetti and stays as a line to the box until the page is left.
+ * logbook. While the week's fly is unclaimed on a connected angler, this stands under the dock's goal with the same
+ * six-digit form. D281: the form opens on a tap, as Desk Crawler's keepsake strip does, so a visit for anything else is
+ * not pushed down a screen; a fly that lands bursts confetti and stays as a line to the box until the page is left.
  */
 export function FlyCallout({ notify }: { notify: Notify }) {
   const { data } = useQuery(convexQuery(api.idleAngler.flies.mine, {}))
@@ -108,6 +109,7 @@ export function FlyCallout({ notify }: { notify: Notify }) {
   const [code, setCode] = useState('')
   const [burst, fire] = useBurst()
   const [landed, setLanded] = useState(false)
+  const [open, setOpen] = useState(false)
   const t = useT(iaLog)
   if (!box?.connected || (box.claimedThisWeek && !landed)) return null
   const submit = async (event: FormEvent) => {
@@ -124,14 +126,17 @@ export function FlyCallout({ notify }: { notify: Notify }) {
   return (
     <section aria-labelledby="fly-callout-title" className="relative flex min-w-0 flex-col gap-3 border-[3px] border-night bg-panel p-3 outline-4 outline-gold sm:px-4">
       {burst > 0 ? <Confetti key={burst} /> : null}
-      <div className="min-w-0">
-        <p className="hud text-hud-sm whitespace-nowrap text-gold-ink">{t.flyCalloutTag}</p>
-        <h2 id="fly-callout-title" className="mt-0.5 font-display text-lg leading-tight font-bold sm:text-2xl">{landed ? t.flyAdded : t.flyCalloutTitle}</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-[999_1_9rem]">
+          <p className="hud text-hud-sm whitespace-nowrap text-gold-ink">{t.flyCalloutTag}</p>
+          <h2 id="fly-callout-title" className="mt-0.5 font-display text-lg leading-tight font-bold sm:text-2xl">{landed ? t.flyAdded : t.flyCalloutTitle}</h2>
+        </div>
+        {landed ? null : <Button allowOffline variant="secondary" className="grow whitespace-nowrap sm:grow-0" aria-expanded={open} aria-controls="fly-callout-form" onClick={() => setOpen((value) => !value)}>{open ? t.later : t.enterCode}</Button>}
       </div>
       {landed ? (
         <p className="text-sm"><Link to="/app/idle-angler/logbook" className="underline underline-offset-4">{t.flyBoxLink}</Link></p>
-      ) : (
-        <>
+      ) : open ? (
+        <div id="fly-callout-form" className="flex flex-col gap-3">
           <p className="max-w-prose text-sm">{t.flyCalloutHelp}</p>
           <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1">
@@ -141,8 +146,8 @@ export function FlyCallout({ notify }: { notify: Notify }) {
             <Button type="submit" disabled={code.replace(/\s/g, '').length !== 6} pending={claim.pending} busyLabel={t.checking}>{t.addFly}</Button>
             <Link to="/app/idle-angler/logbook" className="text-sm underline underline-offset-4">{t.flyBoxLink}</Link>
           </form>
-        </>
-      )}
+        </div>
+      ) : null}
     </section>
   )
 }

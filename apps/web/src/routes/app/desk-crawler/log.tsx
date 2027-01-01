@@ -11,6 +11,7 @@ import { AdventureLog } from './-log'
 import { Raids } from './-raids'
 import { Meetings } from './-meetings'
 import { LostProperty } from './-lostProperty'
+import type { UnlockView } from './-career'
 import { firstLogPage } from './-queries'
 import { useQuery } from '@tanstack/react-query'
 
@@ -33,6 +34,8 @@ export const Route = createFileRoute('/app/desk-crawler/log')({
 function LogPage() {
   const { data: hero } = useQuery(convexQuery(api.heroes.mine, {}))
   const t = useT(dcLogMessages)
+  // D157: a window for something this hero's level has not opened says nothing yet, so it waits; a hero with a record keeps it.
+  const opened = (feature: UnlockView[number]['feature']) => (hero?.unlocks as UnlockView | null | undefined)?.find((entry) => entry.feature === feature)?.unlocked !== false
   return (
     <>
       <h1 className="sr-only">{t.logTitle}</h1>
@@ -41,8 +44,8 @@ function LogPage() {
         <LiveGain />
       </div>
       <AdventureLog />
-      <Raids enabled={hero?.raidsEnabled === true} />
-      <Meetings enabled={hero?.meetingsEnabled === true} />
+      <Raids enabled={hero?.raidsEnabled === true && opened('raids')} />
+      <Meetings enabled={hero?.meetingsEnabled === true && opened('meetings')} />
       <LostProperty />
     </>
   )

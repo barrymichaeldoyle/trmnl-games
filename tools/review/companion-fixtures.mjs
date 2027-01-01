@@ -171,13 +171,13 @@ if (params.get('rank')) for (const board of Object.values(data.leaderboard)) {
   board.own = { ...board.own, rank: to + 1, score: scores[to] };
 }
 if (flag('public')) hero.publicProfile = true;
-data.raids = { record: { launched: 0, won: 0, repelled: 0, lost: 0 }, raids: [] };
+data.raids = { record: { launched: 0, won: 0, repelled: 0, lost: 0, mishaps: 0 }, raids: [] };
 if (raidsOn) {
   hero.raidsEnabled = true;
   const pace = { cautious: [0.48, 60], balanced: [0.96, 50], bold: [1.92, 45] };
   hero.stances.forEach((s) => { s.raidsPerDay = pace[s.id][0]; s.raidWinPct = pace[s.id][1] });
   const now = Date.now();
-  data.raids = { record: { launched: 9, won: 5, repelled: 4, lost: 3 }, raids: [
+  data.raids = { record: { launched: 9, won: 5, repelled: 4, lost: 3, mishaps: 0 }, raids: [
     { tick: 905, at: now - 9e5, role: 'target', rivalName: 'Quillfeather_Longname', profile: true, won: false, gold: 14, hpLost: null, pending: true },
     { tick: 880, at: now - 36e5 * 7, role: 'raider', rivalName: 'Quill', profile: false, won: true, gold: 14, hpLost: 9, pending: false },
     { tick: 860, at: now - 36e5 * 12, role: 'target', rivalName: 'Hidden player', won: true, gold: 6, hpLost: 3, pending: false },
@@ -282,7 +282,7 @@ if (params.has('career')) {
   hero.career.unclaimed = mode === 'new' ? [] : [{ id: 'first_trip', title: 'Travel to the Server Room', gold: 25, at: now - 864e5 * 2 }, { id: 'laptop_backpack', title: 'Buy the Laptop Backpack', gold: 30, at: now - 864e5 }];
   if (mode === 'new') hero.career.current = { ...hero.career.current, value: 0, target: 1 };
   if (mode !== 'new' && mode !== 'done') hero.career.current.value = 2, hero.career.current.target = 3, hero.career.current.title = 'Finish three to-do tasks', hero.career.current.blurb = rungs[3].blurb, hero.career.current.companion = false;
-  hero.unlocks = [['todo', 'the to-do list', 2], ['stances', 'stances', 7], ['choices', 'office decisions', 5], ['merchant', 'the wandering merchant', 6], ['raids', 'desk raids', 7]].map(([feature, label, level]) => ({ feature, label, level, unlocked: hero.level >= level }));
+  hero.unlocks = [['todo', 'the to-do list', 2], ['meetings', 'meetings', 2], ['stances', 'stances', 7], ['choices', 'office decisions', 5], ['merchant', 'the wandering merchant', 6], ['raids', 'desk raids', 7]].map(([feature, label, level]) => ({ feature, label, level, unlocked: hero.level >= level }));
   if (mode === 'new') { hero.todo = null; hero.stance = 'balanced' }
   data.log.unshift(
     { id: 'career1', at: now - 5e5, tick: 911, kind: 'career', summary: 'Goal reached: Sell a piece of gear. Next: Reach level 4.', source: 'tick', deltas: { xpEarned: 0, gold: 20, hp: 0 } },

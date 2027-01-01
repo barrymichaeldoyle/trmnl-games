@@ -284,17 +284,17 @@ function Inventory() {
       </Card>
 
       <section aria-labelledby="bag-gear-title" className="window min-w-0 px-3 pt-3 pb-4 min-[375px]:px-4 sm:px-5">
-        {/* The title stays one line beside either button, so the header holds still when Sell gear becomes Done. */}
-        <div className="flex min-h-11 items-center justify-between gap-3">
+        {/* On a phone the keys take their own row, as they never fit beside the title; Done fills the same row, so the header holds still when Sell becomes Done. */}
+        <div className="flex min-h-11 flex-col justify-between gap-2 sm:flex-row sm:items-center sm:gap-3">
           {/* The page header already names the bag; this window is its gear. */}
           <h2 id="bag-gear-title" className="flex min-w-0 items-center gap-3 font-display text-xl font-bold sm:text-2xl"><Glyph name="bag" size={24} className="text-gold-ink" /><span className="truncate">{t.gear}</span></h2>
           {mode !== 'browse'
-            ? <Button allowOffline variant="secondary" className="w-28 shrink-0 whitespace-nowrap" disabled={busy} onClick={leaveSale}>{t.done}</Button>
+            ? <Button allowOffline variant="secondary" className="w-full shrink-0 whitespace-nowrap sm:w-28" disabled={busy} onClick={leaveSale}>{t.done}</Button>
             // D167: nothing to sell, no keys; the line under the title says finds land here.
-            : sellable.length === 0 ? null : <div className="flex shrink-0 gap-2">
-              <Button allowOffline variant="secondary" className="whitespace-nowrap" icon="tag" onClick={() => setMode('sell')}>{t.sell}</Button>
+            : sellable.length === 0 ? null : <div className="flex shrink-0 flex-wrap gap-2">
+              <Button allowOffline variant="secondary" className="grow whitespace-nowrap sm:grow-0" icon="tag" onClick={() => setMode('sell')}>{t.sell}</Button>
               {/* D129: the second way out of the bag, beside Sell. */}
-              {workbench ? <Button allowOffline variant="secondary" className="whitespace-nowrap" icon="scrap" onClick={() => setMode('salvage')}>{t.salvage}</Button> : null}
+              {workbench ? <Button allowOffline variant="secondary" className="grow whitespace-nowrap sm:grow-0" icon="scrap" onClick={() => setMode('salvage')}>{t.salvage}</Button> : null}
             </div>}
         </div>
         <p className="mt-1 min-h-5 text-sm text-muted">

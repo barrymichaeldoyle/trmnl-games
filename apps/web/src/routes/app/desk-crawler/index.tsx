@@ -1,7 +1,7 @@
 import { convexQuery } from '@convex-dev/react-query'
 import { useQuery } from '@tanstack/react-query'
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { api } from '@trmnl-games/backend/api'
 import { seo } from '../../../lib/seo'
 import { useIntent } from '../../../lib/intent'
@@ -68,16 +68,18 @@ function HeroHome() {
 
   return (
     <div className="flex min-w-0 flex-col gap-8">
-      {/* The page's title for assistive tech, ahead of the keepsake callout; the game screen's HUD names the hero visibly. */}
+      {/* The page's title for assistive tech, ahead of everything else; the game screen's HUD names the hero visibly. */}
       <h1 className="sr-only">{t.yourHero(hero.name)}</h1>
-      <KeepsakeCallout />
-      <PlaylistNudge activatedAt={hero.activatedAt} screenServed={hero.screenServed} />
       {/* D243: changes the player has not acknowledged, above the game screen; once seen they live on the More tab. */}
       <WhatsNewCard game="desk-crawler" />
       <GameScreen hero={{ ...hero, biomeName, targetName, biomeDepth: depthOf(hero.biomeId), targetDepth: depthOf(hero.targetBiomeId), bagReady }} />
-      <ReturnNudge />
-      <IdleAnglerNote />
-      <HeroSheet hero={hero} />
+      {/* D281: the goal, and a reward waiting on it, comes straight after the game screen; the week's code and other asks follow it. */}
+      <HeroSheet hero={hero}>
+        <ReturnNudge />
+        <KeepsakeCallout />
+        <PlaylistNudge activatedAt={hero.activatedAt} screenServed={hero.screenServed} />
+        <IdleAnglerNote />
+      </HeroSheet>
     </div>
   )
 }
@@ -156,7 +158,7 @@ type StanceId = 'cautious' | 'balanced' | 'bold'
 type Stance = { id: StanceId; name: string; blurb: string; potionBelowPct: number; restBelowPct: number; resumeAtPct: number; victoryXpPct: number; raidsPerDay?: number; raidWinPct?: number }
 
 
-function HeroSheet({ hero }: { hero: HeroView }) {
+function HeroSheet({ hero, children }: { hero: HeroView; children?: ReactNode }) {
   const { data: bag } = useQuery(convexQuery(api.inventory.mine, {}))
   const t = useT(dcHeroMessages)
   const c = useContent()
@@ -211,12 +213,14 @@ function HeroSheet({ hero }: { hero: HeroView }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-8">
+      {/* D281: one fixed place, above every celebration, so a claim's confetti and the next goal stay where the button was. */}
+      {hero.career ? <GoalCard career={hero.career} level={hero.level} gold={hero.gold} holding={holding} notify={notify} /> : null}
+      {children}
       {/* D249: last week's place leads on Mondays, beside a new badge: both are news. */}
       <WeekResultCard />
       <NewBadgesCard />
       {/* D248: a better piece in the bag is one tap from being worn. */}
       {healthy && bag?.upgrades?.length ? <BetterGearCard upgrades={bag.upgrades} notify={notify} /> : null}
-      {hero.career ? <GoalCard career={hero.career} level={hero.level} gold={hero.gold} holding={holding} notify={notify} /> : null}
       {hero.roster ? <RosterCard roster={hero.roster} name={hero.name} className={hero.className ?? 'Warrior'} /> : null}
       <section ref={commands} aria-labelledby="commands-title" className="flex flex-col gap-2">
         {/* The keys sit under their own small heading, so one lone key never floats between the goal and the effects. */}
@@ -309,13 +313,14 @@ function HeroSheet({ hero }: { hero: HeroView }) {
           </div>
           {/* One segmented row, like the ranking period: the chosen cell is pressed and its rule reads underneath. */}
           {/* Toggle buttons, like the ranking period: each is one Tab stop, and a busy choice keeps its focus (aria-disabled). */}
-          <div role="group" aria-label={t.stance} className="flex border-2 border-edge">
+          {/* The cells wrap where a long name will not fit its third (German on a 320px phone). */}
+          <div role="group" aria-label={t.stance} className="flex flex-wrap gap-0.5 border-2 border-edge bg-edge">
             {hero.stances.map((option) => {
               const chosen = stanceChosen && option.id === hero.stance
               // No sheet: the switch costs nothing and reverses any time, and the rule for the chosen stance reads below.
               const pick = () => void stance.run({ stance: option.id }, t.stanceFromNext(option.name))
               return (
-                <button key={option.id} type="button" aria-pressed={chosen} aria-disabled={stance.pending || undefined} disabled={!healthy} onClick={() => { if (chosen || stance.pending) return; pick() }} className={`menu-cursor flex min-h-11 flex-1 items-center justify-center px-2 py-2 label-px uppercase tracking-wide not-last:border-r-2 not-last:border-edge not-aria-pressed:before:hidden ${chosen ? 'bg-navy text-gold' : 'text-muted hover:bg-rule hover:text-ink active:bg-rule active:text-ink disabled:text-muted'}`}>
+                <button key={option.id} type="button" aria-pressed={chosen} aria-disabled={stance.pending || undefined} disabled={!healthy} onClick={() => { if (chosen || stance.pending) return; pick() }} className={`menu-cursor flex min-h-11 flex-1 items-center justify-center px-2 py-2 label-px uppercase tracking-wide not-aria-pressed:before:hidden ${chosen ? 'bg-navy text-gold' : 'bg-ground text-muted hover:bg-rule hover:text-ink active:bg-rule active:text-ink disabled:text-muted'}`}>
                   {c.text(option.name)}
                 </button>
               )
@@ -344,10 +349,11 @@ function HeroSheet({ hero }: { hero: HeroView }) {
             // D156: the floor's colour lives in its number chip, so a coloured row never passes for a button.
             const chip = biome.unlocked ? BIOME_SWATCH[biome.id] ?? 'bg-night text-gold-ink' : 'bg-night text-faint'
             return (
-              <li key={biome.id} aria-current={here ? 'location' : undefined} className={`relative flex min-w-0 items-center gap-3 px-3 py-2 sm:flex-col sm:items-stretch sm:gap-1 sm:p-4 sm:not-last:after:absolute sm:not-last:after:top-1/2 sm:not-last:after:-right-[15px] sm:not-last:after:w-[15px] sm:not-last:after:border-t-4 sm:not-last:after:border-dashed sm:not-last:after:border-gold sm:not-last:after:content-[''] window ${biome.unlocked ? '' : 'text-muted'} ${here ? 'outline-4 outline-gold' : ''}`}>
+              <li key={biome.id} aria-current={here ? 'location' : undefined} className={`relative flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:flex-col sm:flex-nowrap sm:items-stretch sm:gap-1 sm:p-4 sm:not-last:after:absolute sm:not-last:after:top-1/2 sm:not-last:after:-right-[15px] sm:not-last:after:w-[15px] sm:not-last:after:border-t-4 sm:not-last:after:border-dashed sm:not-last:after:border-gold sm:not-last:after:content-[''] window ${biome.unlocked ? '' : 'text-muted'} ${here ? 'outline-4 outline-gold' : ''}`}>
                 <span className="sr-only">{t.world(index + 1)}</span>
                 <span aria-hidden="true" className={`hud grid size-7 shrink-0 place-items-center border-[3px] border-night text-hud-sm sm:hidden ${chip}`}>{index + 1}</span>
-                <span className="flex min-w-0 flex-1 flex-col sm:gap-1">
+                {/* Travel drops to its own row only where the name's longest word would not fit beside it (German on a phone). */}
+                <span className="flex min-w-min flex-[999_1_0%] flex-col sm:min-w-0 sm:flex-1 sm:gap-1">
                   <span className="flex items-center gap-2 font-display text-xl font-bold sm:text-2xl">
                     <span aria-hidden="true" className={`hud hidden size-7 shrink-0 place-items-center border-[3px] border-night text-hud-sm sm:grid ${chip}`}>{index + 1}</span>
                     <span className="leading-tight [overflow-wrap:normal]">{c.name(biome.name)}</span>
@@ -359,7 +365,7 @@ function HeroSheet({ hero }: { hero: HeroView }) {
                   </span>
                 </span>
                 {biome.unlocked && !here && !onTheWay ? (
-                  <Button icon="travel" className="shrink-0 sm:mt-2 sm:self-start" pending={travel.pending} busyLabel={t.travelling} aria-label={travel.pending ? undefined : t.travelTo(biome.name)} disabled={!canAct} onClick={() => setAsk({ kind: 'travel', biomeId: biome.id })}>
+                  <Button icon="travel" className="shrink-0 grow sm:mt-2 sm:grow-0 sm:self-start" pending={travel.pending} busyLabel={t.travelling} aria-label={travel.pending ? undefined : t.travelTo(biome.name)} disabled={!canAct} onClick={() => setAsk({ kind: 'travel', biomeId: biome.id })}>
                     {t.travel}
                   </Button>
                 ) : null}

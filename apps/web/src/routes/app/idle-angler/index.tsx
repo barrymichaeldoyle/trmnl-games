@@ -4,6 +4,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { api } from '@trmnl-games/backend/api'
 import { useIntent } from '../../../lib/intent'
 import { preload } from '../../../lib/preload'
+import { catchesToSell } from '../../../lib/coolerSelection'
 import { readyOrders, useAngler, type Dock } from '../../../lib/idleAngler'
 import { Button, Card, Meter, NoticeBar, useNotice } from '../../../lib/ui'
 import { dockScene, FishIcon, Mark, Scene } from './-art'
@@ -65,7 +66,6 @@ function DockPage() {
   }
   const coolerFull = angler.cooler.used >= angler.cooler.capacity
   const catches = dock.catches ?? []
-  const coolerValue = catches.reduce((sum, fish) => sum + fish.value, 0)
   // The bait that actually fishes here (as the simulator's activeBait): chosen, used at this water and not used up.
   const fishing = angler.bait.find((b) => b.class === angler.baitOnHook && (baitWater?.baits ?? []).includes(b.class) && b.units > 0)
   // Travelling spends the next cast on the move, so the first cast at the new water is the one after.
@@ -78,6 +78,8 @@ function DockPage() {
   // Fish that broke free and the next rod would have held: the clearest reason to upgrade.
   const rodWouldLand = nextRod ? tooHeavy.filter((g) => g <= nextRod.limitGrams).length : 0
   const full = dock.full ?? null
+  // The sale the cooler opens on, so the link never promises coins for a held fish or one kept for the wall.
+  const toSell = catchesToSell(catches, full?.catchActions)
   // D167: what the fishmonger pays now, counting each fish once when two orders could take the same one.
   const taken = new Set<string>()
   const fishmongerPays = readyOrders(dock).reduce((sum, r) => {
@@ -117,6 +119,8 @@ function DockPage() {
         <WhatsNewCard game="idle-angler" />
         {scene ? <Scene sceneKey={scene} alt={t.sceneAlt(angler.alias, here ? words.water(here.id) : '')} /> : null}
         {scene ? <p className="mt-2 text-sm"><Link to="/app/idle-angler/trmnl" className="underline underline-offset-4">{t.seeOnTrmnl}</Link></p> : null}
+        {/* D281: the goal, and a reward waiting on it, comes straight after the scene, above the week's code and every celebration. */}
+        {full ? <GoalCard full={full} fishmonger={fishmongerPays > 0} notify={notify} /> : null}
         <FlyCallout notify={notify} />
         {/* The logbook meter counts species towards the next title; the sentence under it says what the title is, in words a first visit can follow. */}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -130,14 +134,13 @@ function DockPage() {
             <p className="text-sm text-muted"><strong className="text-ink">{words.cooler(angler.cooler.name)}</strong> · {t.coolerHolds(angler.cooler.capacity)}</p>
           </div>
         </div>
-        {!coolerFull && catches.length > 0 ? (
-          <p className="text-sm"><Link to="/app/idle-angler/cooler" className="inline-flex items-center gap-2 underline underline-offset-4">{t.sell(catches.length)} <Coins n={coolerValue} sign /></Link></p>
+        {!coolerFull && toSell.length > 0 ? (
+          <p className="text-sm"><Link to="/app/idle-angler/cooler" className="inline-flex items-center gap-2 underline underline-offset-4">{t.sell(toSell.length)} <Coins n={toSell.reduce((sum, fish) => sum + fish.value, 0)} sign /></Link></p>
         ) : null}
         {fishmongerPays > 0 ? <p className="text-sm"><Link to="/app/idle-angler/cooler" className="inline-flex items-center gap-2 font-semibold text-gold-ink underline underline-offset-4">{t.fishmongerBuying} <Coins n={fishmongerPays} sign /></Link></p> : null}
         {/* D247: last weekend's Open results, beside the badge celebration, until Nice or the next Open. */}
         <OpenResultCard />
         <NewBadgesCard />
-        {full ? <GoalCard full={full} fishmonger={fishmongerPays > 0} notify={notify} /> : null}
         {dock.open ? <OpenCard open={dock.open} bait={angler.bait} /> : null}
         {/* Issue #6: the wall's way in from the Dock once it opens, with what is on it. D250: the shelf's beside it from the Opens, rosettes and medals as glyph and number. */}
         {full?.features.trophies || full?.features.opens ? (

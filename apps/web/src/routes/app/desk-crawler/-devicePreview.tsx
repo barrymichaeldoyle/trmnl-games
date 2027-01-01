@@ -142,7 +142,7 @@ export function GamePreview({ game, title, standIn }: { game: PreviewGame; title
             </button>
           ))}
         </div>
-        <div role="group" aria-label={t.previewDevice} className="mt-2 flex justify-between gap-x-2 sm:justify-start sm:gap-x-5 sm:pl-0.5">
+        <div role="group" aria-label={t.previewDevice} className="mt-2 flex flex-wrap justify-between gap-x-2 sm:justify-start sm:gap-x-5 sm:pl-0.5">
           {DEVICES.map((key) => (
             <button
               key={key}
