@@ -2,6 +2,7 @@
 import { convexTest } from 'convex-test'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, internal } from '@trmnl-games/backend/api'
+import { contentV7 } from '@trmnl-games/idle-angler/content'
 import type { Id } from '@trmnl-games/backend/data-model'
 import schema from '../../apps/backend/convex/schema'
 import { recordCatch } from '../../apps/backend/convex/idleAngler/records'
@@ -214,6 +215,32 @@ describe('Idle Angler, the full game (D162, F2)', () => {
     const wall = (await as('Pat').query(api.idleAngler.full.trophies, {})).wall
     expect(wall).toHaveLength(6)
     expect(wall.find((w: { speciesId: string }) => w.speciesId === 'tench')).toMatchObject({ grams: 2600, peg: 5 })
+  })
+
+  it('holds one of every species from v7, and the Dock and wall read them all (D280)', async () => {
+    const id = await seedAngler(t, { logbook: logbookOf(TEN), gold: 20_000, pegs: 24 }, 'Pat')
+    const mount = async (species: ReadonlyArray<{ id: string; water: string }>) =>
+      await t.run(async (ctx) => {
+        const doc = (await ctx.db.get(id))!
+        for (const [peg, s] of species.entries()) await ctx.db.insert('iaTrophies', { anglerId: id, userId: doc.userId, kind: 'fish', speciesId: s.id, grams: 100, water: s.water, at: peg, peg })
+      })
+    const others = contentV7.species.filter((s) => s.id !== 'tench')
+    await mount(others.slice(0, 24))
+    const [tench] = await addFish(id, [['tench', 2600, 63]])
+    expect(await as('Pat').mutation(api.idleAngler.full.buyMorePegs, { operationId: 'pegs-00001' })).toMatchObject({ ok: false })
+    await t.mutation(internal.idleAngler.operations.setActiveContentVersion, { contentVersion: 'v7' })
+    expect(await as('Pat').mutation(api.idleAngler.full.mountCatch, { operationId: 'pegs-mount1', catchId: tench! })).toMatchObject({ ok: false, message: expect.stringMatching(/Every peg/) })
+    for (const [n, pegs] of [36, 48, 58].entries()) {
+      await as('Pat').mutation(api.idleAngler.full.buyMorePegs, { operationId: `pegs-0001${n}` })
+      expect((await angler(id)).pegs).toBe(pegs)
+    }
+    await t.run(async (ctx) => { for (const row of await ctx.db.query('iaTrophies').withIndex('by_anglerId_and_kind', (q) => q.eq('anglerId', id).eq('kind', 'fish')).collect()) await ctx.db.delete(row._id) })
+    await mount(others)
+    expect((await as('Pat').query(api.idleAngler.anglers.dock, {})).full.pegs).toEqual({ pegs: 58, free: 1, next: null })
+    await as('Pat').mutation(api.idleAngler.full.mountCatch, { operationId: 'pegs-mount2', catchId: tench! })
+    const wall = (await as('Pat').query(api.idleAngler.full.trophies, {})).wall
+    expect(new Set(wall.map((w: { speciesId: string }) => w.speciesId)).size).toBe(contentV7.species.length)
+    expect((await as('Pat').query(api.idleAngler.anglers.dock, {})).full.pegs.free).toBe(0)
   })
 
   it('points the mount goal at the wall until a cooler fish is big enough, and shows trophy weights (issue #6)', async () => {

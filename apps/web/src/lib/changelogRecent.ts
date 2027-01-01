@@ -40,6 +40,23 @@ export interface ChangelogEntry {
 export const changeIn = (change: Change, locale: Locale): { title: string; body: string } => (locale === 'en' ? change : change[locale])
 export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
   {
+    date: '2027-01-01',
+    changes: [
+      {
+        game: 'idle-angler',
+        title: 'Room on the wall for every fish',
+        body: 'The trophy wall stopped at 24 pegs, so you could never mount one of each fish. You can now add pegs up to 58, one for every species in the game. Each step past 24 costs 6,000 coins.',
+        fr: { title: 'De la place au mur pour chaque poisson', body: 'Le mur des trophées s’arrêtait à 24 crochets : impossible d’y accrocher un poisson de chaque espèce. Vous pouvez maintenant aller jusqu’à 58 crochets, un pour chaque espèce du jeu. Chaque étape après 24 coûte 6 000 pièces.' },
+        de: { title: 'Platz an der Wand für jeden Fisch', body: 'Die Trophäenwand endete bei 24 Haken, also konntest du nie von jeder Art einen Fisch aufhängen. Jetzt sind bis zu 58 Haken möglich, einer für jede Art im Spiel. Jede Stufe nach 24 kostet 6.000 Münzen.' },
+        es: { title: 'Sitio en la pared para cada pez', body: 'La pared de trofeos se quedaba en 24 ganchos, así que no podías colgar un pez de cada especie. Ahora puedes llegar a 58 ganchos, uno por cada especie del juego. Cada ampliación a partir de 24 cuesta 6000 monedas.' },
+        it: { title: 'Posto sulla parete per ogni pesce', body: 'La parete dei trofei si fermava a 24 ganci, quindi non potevi appendere un pesce per ogni specie. Ora puoi arrivare a 58 ganci, uno per ogni specie del gioco. Ogni ampliamento oltre i 24 costa 6.000 monete.' },
+        pt: { title: 'Lugar na parede para cada peixe', body: 'A parede de troféus parava em 24 ganchos, então não dava para pendurar um peixe de cada espécie. Agora você pode chegar a 58 ganchos, um para cada espécie do jogo. Cada ampliação depois de 24 custa 6.000 moedas.' },
+        pl: { title: 'Miejsce na ścianie dla każdej ryby', body: 'Ściana trofeów kończyła się na 24 haczykach, więc nie dało się powiesić po jednej rybie z każdego gatunku. Teraz możesz mieć do 58 haczyków, po jednym na każdy gatunek w grze. Każde powiększenie powyżej 24 kosztuje 6000 monet.' },
+        nl: { title: 'Plek aan de wand voor elke vis', body: 'De trofeeënwand stopte bij 24 haken, dus je kon nooit van elke soort één vis ophangen. Nu kun je tot 58 haken gaan, één voor elke soort in het spel. Elke uitbreiding na 24 kost 6.000 munten.' },
+      },
+    ],
+  },
+  {
     date: '2026-12-31',
     changes: [
       {
@@ -152,35 +169,6 @@ export const RECENT_CHANGES: ReadonlyArray<ChangelogEntry> = [
         pt: { title: 'Um ecrã cuja configuração não terminou já pode concluí-la sem reinstalar', body: 'Às vezes o TRMNL adiciona o Desk Crawler a um ecrã mas o último passo da configuração não nos chega, e o ecrã mostrava um erro até reinstalar. Agora esse ecrã mostra «Escaneie para concluir a configuração», e a app companheira mostra um botão Concluir configuração. Toque nele e o ecrã mostra o seu herói a partir da próxima atualização.' },
         pl: { title: 'Ekran z niedokończoną konfiguracją może ją teraz dokończyć bez ponownej instalacji', body: 'Czasem TRMNL dodaje Desk Crawler do ekranu, ale ostatni krok konfiguracji do nas nie dociera, a ekran pokazywał błąd aż do ponownej instalacji. Teraz taki ekran pokazuje „Zeskanuj, by dokończyć konfigurację”, a aplikacja towarzysząca pokazuje przycisk Dokończ konfigurację. Dotknij go, a od następnego odświeżenia ekran pokaże Twojego bohatera.' },
         nl: { title: 'Een scherm waarvan de installatie nooit is afgerond, kan die nu afronden zonder opnieuw te installeren', body: 'Soms voegt TRMNL Desk Crawler toe aan een scherm, maar komt de laatste stap van de installatie niet bij ons aan, en toonde het scherm een fout tot je opnieuw installeerde. Dat scherm toont nu „Scan om de installatie af te ronden”, en de companion toont een knop Installatie afronden. Tik erop en vanaf de volgende verversing toont het scherm je held.' },
-      },
-    ],
-  },
-  {
-    date: '2026-11-30',
-    changes: [
-      {
-        game: 'desk-crawler',
-        title: 'The TRMNL X side view shows more of the ranking',
-        body: 'When Desk Crawler shares the TRMNL X side by side with another plugin, the space left under the stories now goes to the ranking. It shows more rows around your hero, up to ten, and never at the cost of a story.',
-        fr: { title: 'La vue côte à côte du TRMNL X montre une plus grande part du classement', body: 'Quand Desk Crawler partage le TRMNL X côte à côte avec un autre plugin, la place qui reste sous les récits revient maintenant au classement. Il affiche plus de lignes autour de votre héros, jusqu’à dix, et jamais aux dépens d’un récit.' },
-        de: { title: 'Die Nebeneinander-Ansicht des TRMNL X zeigt mehr von der Rangliste', body: 'Wenn sich Desk Crawler den TRMNL X nebeneinander mit einem anderen Plugin teilt, geht der Platz unter den Geschichten jetzt an die Rangliste. Sie zeigt mehr Zeilen rund um deinen Helden, bis zu zehn, und nie auf Kosten einer Geschichte.' },
-        es: { title: 'La vista lado a lado del TRMNL X muestra más de la clasificación', body: 'Cuando Desk Crawler comparte el TRMNL X lado a lado con otro plugin, el espacio que queda bajo las historias pasa ahora a la clasificación. Muestra más filas alrededor de tu héroe, hasta diez, y nunca a costa de una historia.' },
-        it: { title: 'La vista affiancata del TRMNL X mostra una parte più ampia della classifica', body: 'Quando Desk Crawler divide il TRMNL X fianco a fianco con un altro plugin, lo spazio che resta sotto le storie ora va alla classifica. Mostra più righe intorno al tuo eroe, fino a dieci, e mai a scapito di una storia.' },
-        pt: { title: 'A vista lado a lado do TRMNL X mostra mais do ranking', body: 'Quando o Desk Crawler divide o TRMNL X lado a lado com outro plugin, o espaço que sobra embaixo das histórias agora vai para o ranking. Ele mostra mais linhas em volta do seu herói, até dez, e nunca às custas de uma história.' },
-        pl: { title: 'Widok obok siebie na TRMNL X pokazuje większą część rankingu', body: 'Gdy Desk Crawler dzieli TRMNL X obok siebie z inną wtyczką, miejsce, które zostaje pod historiami, trafia teraz do rankingu. Pokazuje on więcej wierszy wokół twojego bohatera, do dziesięciu, i nigdy kosztem historii.' },
-        nl: { title: 'De naast-elkaar-weergave van de TRMNL X toont meer van de ranglijst', body: 'Als Desk Crawler de TRMNL X naast elkaar deelt met een andere plug-in, gaat de ruimte die onder de verhalen overblijft nu naar de ranglijst. Die toont meer rijen rond je held, tot tien, en nooit ten koste van een verhaal.' },
-      },
-      {
-        game: 'desk-crawler',
-        title: 'A knockout now says where your hero went, with a button to go back',
-        body: 'A knockout outside the Office sends your hero back to the Office Cubicles, where they stay until you send them back. The Hero page now says which floor they were knocked out on, with a button to go straight back, and every revival line in the story says where they woke up.',
-        fr: { title: 'Un K.-O. indique maintenant où est passé votre héros, avec un bouton pour y retourner', body: 'Un K.-O. hors de l’Open space renvoie votre héros dans l’Open space, où il reste jusqu’à ce que vous l’envoyiez ailleurs. La page Héros indique maintenant l’étage du K.-O., avec un bouton pour y retourner directement, et chaque ligne de réanimation du récit dit où il s’est réveillé.' },
-        de: { title: 'Ein K. o. sagt jetzt, wo dein Held gelandet ist, mit einem Knopf für den Rückweg', body: 'Ein K. o. außerhalb des Großraumbüros schickt deinen Helden zurück ins Großraumbüro, wo er bleibt, bis du ihn wieder losschickst. Die Heldenseite nennt jetzt das Stockwerk des K. o. und hat einen Knopf, der direkt dorthin zurückführt, und jede Wiederbelebung in der Geschichte sagt, wo er aufgewacht ist.' },
-        es: { title: 'Un K.O. ahora dice adónde fue tu héroe, con un botón para volver', body: 'Un K.O. fuera de los Cubículos manda a tu héroe de vuelta a los Cubículos, donde se queda hasta que lo envíes de nuevo. La página del héroe dice ahora en qué planta cayó, con un botón para volver directamente, y cada línea de reanimación de la historia dice dónde despertó.' },
-        it: { title: 'Un KO ora dice dove è finito il tuo eroe, con un pulsante per tornare', body: 'Un KO fuori dall’Open space rimanda il tuo eroe nell’Open space, dove resta finché non lo rimandi via. La pagina dell’eroe ora indica il piano del KO, con un pulsante per tornarci subito, e ogni riga di rianimazione nella storia dice dove si è risvegliato.' },
-        pt: { title: 'Um nocaute agora diz para onde foi seu herói, com um botão para voltar', body: 'Um nocaute fora das Baias do escritório manda seu herói de volta para as Baias, onde ele fica até você mandá-lo de novo. A página do herói agora diz em qual andar foi o nocaute, com um botão para voltar direto, e cada linha de reanimação da história diz onde ele acordou.' },
-        pl: { title: 'Nokaut mówi teraz, gdzie trafił bohater, i ma przycisk powrotu', body: 'Nokaut poza Boksami biurowymi odsyła bohatera do Boksów biurowych, gdzie zostaje, dopóki nie wyślesz go z powrotem. Strona bohatera pokazuje teraz piętro, na którym doszło do nokautu, z przyciskiem powrotu, a każdy wpis o ocuceniu w historii mówi, gdzie bohater się ocknął.' },
-        nl: { title: 'Een knock-out zegt nu waar je held heen ging, met een knop om terug te gaan', body: 'Een knock-out buiten de Kantoortuin stuurt je held terug naar de Kantoortuin, waar hij blijft tot je hem terugstuurt. De heldenpagina zegt nu op welke verdieping hij knock-out ging, met een knop om meteen terug te gaan, en elke regel over bijkomen in het verhaal zegt waar hij wakker werd.' },
       },
     ],
   },

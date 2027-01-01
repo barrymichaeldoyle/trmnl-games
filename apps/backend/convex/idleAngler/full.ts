@@ -12,7 +12,7 @@ import { awardAfterAnglerIntent } from './achievements'
 import { asCatch, speciesName } from './dockFull'
 import { HELD_REFUSAL, REFUSAL, commandLog, intentResult, pinnedContentOf, playableAngler, shopIntent, strip, worldContentOf } from './anglers'
 import { currentAngler } from './profile'
-import { BOARD_DEPTH, OPEN_AWARD_DEPTH, byWallOrder, readBoard, topRows } from './records'
+import { BOARD_DEPTH, MOUNTED_MAX, OPEN_AWARD_DEPTH, byWallOrder, readBoard, topRows } from './records'
 import { IDLE_ANGLER_RUNTIME } from './runtime'
 
 /**
@@ -21,7 +21,6 @@ import { IDLE_ANGLER_RUNTIME } from './runtime'
  * rules are the pure core's (packages/idle-angler/src/sim); these functions load rows, check ownership and write.
  */
 
-const MOUNTED_MAX = 24
 const SHELF_PAGE = 50
 const DAY_MS = 86_400_000
 

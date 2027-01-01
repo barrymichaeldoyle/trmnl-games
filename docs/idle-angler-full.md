@@ -167,7 +167,7 @@ That is 28 new species and 58 in all. Titles extend past Master Angler (26): Old
 ### The trophy wall
 
 - **Mounting.** A fish in the cooler that weighs at least 60% of its species' maximum can go to the taxidermist instead of the market. Mounting costs the fish's value plus 100 coins and takes the fish out of sale. The wall keeps species, weight, water and date.
-- **Pegs.** The wall starts with 6 pegs and extends to 12, 18 and 24 for 800, 2,500 and 6,000 coins (F1: from 500, 1,500 and 4,000). A mounted fish can be taken down, which frees its peg (no refund). The ceiling of 24 keeps the read bounded.
+- **Pegs.** The wall starts with 6 pegs and extends to 12, 18 and 24 for 800, 2,500 and 6,000 coins (F1: from 500, 1,500 and 4,000), then to 36, 48 and 58 for 6,000 each (content v7, D280), a peg for every species. A mounted fish can be taken down, which frees its peg (no refund). One fish of each kind (D246) keeps the read bounded.
 - **One of each kind (D246, replacing D245's Hold).** The wall keeps the heaviest fish of each species. A heavier one replaces it on its peg, full wall or not, for the usual price; a lighter one cannot go up. In the cooler only the heaviest fish of a kind that would improve the wall counts as a fish for the wall: it is tagged, left out of Sell all and the fishmonger's picks, and asks before it is sold or used as bait. Any other trophy-sized fish names the heavier one that beats it and sells like any fish. The wall lists the rarest fish first, then the heaviest, then the earliest mounted; pegs are only slots.
 - **Open results (D247).** From Monday to Friday the Dock shows how the angler did in last weekend's Opens (place, fish, winner's weight, medal and prize, or the rosette) until Nice.
 - **The shelf** holds Open medals and rosettes and needs no pegs.
@@ -250,7 +250,7 @@ New species append their two tiers each.
   - counters `ordersFilled`, `deadbaitUsed`, `deadbaitCatches`, `trophiesMounted`, `opensEntered`, `medals`, `charters`, `seasonsFished` (a bit set) and `runsFished` (a bit set)
 - **Catch rows** gain `band`, `weather` and `season`.
 - **New tables:**
-  - `iaTrophies { anglerId, kind: 'fish' | 'medal' | 'rosette', speciesId?, grams?, water, periodKey?, at, peg? }`, indexed by angler. Mounted fish are bounded by pegs (24). The shelf grows by about two rows a week and is read a page at a time.
+  - `iaTrophies { anglerId, kind: 'fish' | 'medal' | 'rosette', speciesId?, grams?, water, periodKey?, at, peg? }`, indexed by angler. Mounted fish are bounded by pegs (58, one per species). The shelf grows by about two rows a week and is read a page at a time.
   - `iaOpenAwards`: the Monday run's receipt per Open, so a medal is awarded once.
 - **Opens** reuse `iaCatchRecords` with an `o` period. No new board tables.
 - **Deletion** purges the new table with the angler, and the purge test covers it.

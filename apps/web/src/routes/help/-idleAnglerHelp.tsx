@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { contentV5 as content } from '@trmnl-games/idle-angler/content'
+import { contentV7 as content } from '@trmnl-games/idle-angler/content'
 import { FLIES } from '@trmnl-games/idle-angler/content/flies'
 import { TITLES, WATER_RANKS } from '@trmnl-games/idle-angler/sim'
 

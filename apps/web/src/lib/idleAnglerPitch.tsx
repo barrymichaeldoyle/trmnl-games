@@ -1,6 +1,6 @@
 import { Show } from '@clerk/tanstack-react-start'
 import { Link } from '@tanstack/react-router'
-import { contentV6 as content } from '@trmnl-games/idle-angler/content'
+import { contentV7 as content } from '@trmnl-games/idle-angler/content'
 import { anglerWords } from '@trmnl-games/idle-angler/i18n'
 import { TITLES } from '@trmnl-games/idle-angler/sim/titles'
 import type { WaterDef } from '@trmnl-games/idle-angler/sim/types'

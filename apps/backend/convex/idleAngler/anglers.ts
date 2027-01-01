@@ -19,7 +19,7 @@ import { awardAfterAnglerIntent } from './achievements'
 import { accessId, baitClass, waterId } from './validators'
 import { MAX_RECAP_STORIES, RECAP_MS } from '@trmnl-games/idle-angler/payload'
 import { fullDock } from './dockFull'
-import { anglerOpen } from './records'
+import { MOUNTED_MAX, anglerOpen } from './records'
 
 /**
  * Idle Angler companion API (idle-angler.md "Selling and the shop"). Every change is
@@ -221,7 +221,7 @@ export const setPublicProfile = mutation({
 
 /**
  * The signed-in owner's dock: angler, cooler, bait, shop, forecast, recent stories and the device's twelve-hour
- * recap. Fixed bounded reads (the angler, at most 32 catches, 24 mounted fish, 60 logs, the world). Null when signed out or before
+ * recap. Fixed bounded reads (the angler, at most 32 catches, the mounted fish, 60 logs, the world). Null when signed out or before
  * the angler exists.
  */
 export const dock = query({
@@ -237,9 +237,9 @@ export const dock = query({
     const state = toAnglerState(angler)
     const logged = speciesLogged(content, angler.logbook)
     const catches = await ctx.db.query('catches').withIndex('by_anglerId', (q) => q.eq('anglerId', angler._id)).take(32)
-    // D167: the mounted fish, so the cooler offers Mount only while a peg is free. At most the wall's 24, read under v2 only.
+    // D167: the mounted fish, so the cooler offers Mount only while a peg is free. At most MOUNTED_MAX, read from v2 on.
     // D245: the rows themselves, so each trophy-sized cooler fish can be weighed against the heaviest of its kind on the wall.
-    const mounted = content.trophies ? await ctx.db.query('iaTrophies').withIndex('by_anglerId_and_kind', (q) => q.eq('anglerId', angler._id).eq('kind', 'fish')).take(24) : []
+    const mounted = content.trophies ? await ctx.db.query('iaTrophies').withIndex('by_anglerId_and_kind', (q) => q.eq('anglerId', angler._id).eq('kind', 'fish')).take(MOUNTED_MAX) : []
     // The recap reads as many stories as the device's (MAX_RECAP_STORIES); the Latest list shows the newest 20.
     const recentLogs = await ctx.db.query('iaTickLogs').withIndex('by_anglerId_and_at_and_sequence', (q) => q.eq('anglerId', angler._id)).order('desc').take(MAX_RECAP_STORIES)
     const logs = recentLogs.slice(0, 20)

@@ -446,7 +446,7 @@ export default defineSchema({
     .index('by_period', ['period']),
 
   /**
-   * D162: the trophy wall (mounted fish, at most 24 pegs) and the shelf (Open medals). Rosettes are the angler's
+   * D162: the trophy wall (mounted fish, at most one peg per species) and the shelf (Open medals). Rosettes are the angler's
    * `opensEntered` count, not rows, so the shelf grows only by medals.
    */
   iaTrophies: defineTable({

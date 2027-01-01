@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contentV1, contentV2, contentV3, contentV4, contentV5 } from '@trmnl-games/idle-angler/content'
+import { contentV1, contentV2, contentV3, contentV4, contentV5, contentV6, contentV7 } from '@trmnl-games/idle-angler/content'
 import {
   awardOpens,
   bitePermille,
@@ -250,6 +250,20 @@ describe('the trophy wall and the Opens', () => {
     expect(mountFish(content, eight, tench, 6, tench.grams - 1)).toMatchObject({ ok: true, spent: 158 })
     expect(mountFish(content, eight, tench, 2, tench.grams)).toEqual({ ok: false, code: 'NOT_BIGGER' })
     expect(buyPegs(content, eight)).toMatchObject({ ok: true, spent: 800, angler: { pegs: 12 } })
+  })
+
+  it('sells pegs until the wall holds every species under v7, where v6 stops at 24 (D280)', () => {
+    const buyAll = (catalog: typeof contentV7) => {
+      let a: AnglerState = { ...eight, gold: 100_000 }
+      const steps: number[] = []
+      for (let r = buyPegs(catalog, a); r.ok; r = buyPegs(catalog, a)) { a = r.angler; steps.push(a.pegs!) }
+      return { steps, spent: 100_000 - a.gold }
+    }
+    expect(buyAll(contentV6)).toEqual({ steps: [12, 18, 24], spent: 9300 })
+    expect(buyAll(contentV7)).toEqual({ steps: [12, 18, 24, 36, 48, contentV7.species.length], spent: 27_300 })
+    expect(contentV7.trophies!.pegPrices).toHaveLength(contentV7.trophies!.pegs.length)
+    // An angler already at v6's last step carries on from there.
+    expect(buyPegs(contentV7, { ...eight, pegs: 24, gold: 6000 })).toMatchObject({ ok: true, spent: 6000, angler: { pegs: 36, gold: 0 } })
   })
 
   it('names a weekend period, a target per water, and none at Frozen Tarn outside winter', () => {
