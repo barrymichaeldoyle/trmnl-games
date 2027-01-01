@@ -50,7 +50,7 @@ type Biome = { id: string; name: string; unlocked: boolean; unlockLevel: number;
 /**
  * The game screen leads, after an unclaimed weekly keepsake's callout (a
  * reason to go and look at the TRMNL): the hero's scene in colour under a
- * platformer HUD, the current goal (P35), then the few commands the game asks for, the to-do list, the stance and the world map.
+ * platformer HUD, the keys a stopped hero needs (D282), the current goal (P35), then the to-do list, the stance and the world map.
  * What happened lives on the Log tab, standing on Ranks, and the rest behind More (D124): on a phone this page
  * was seven screens tall when it held all of it.
  */
@@ -211,10 +211,45 @@ function HeroSheet({ hero, children }: { hero: HeroView; children?: ReactNode })
   const waking = hero.status === 'sleeping' && hero.wakeAtTick !== null
   const stopNote = hero.status === 'paused' ? t.resumeToTravel : waking || bagReady ? t.resumesNext : hero.status === 'sleeping' ? t.roomToTravel : hero.status === 'dead' ? t.deadTravel : null
 
+  // D156: only when a drink would heal; at full health or with an empty pouch there is no dead button.
+  const drinkable = canDrink && hero.hp < hero.maxHp && Boolean(bag?.potions)
+  const noRoom = hero.status === 'sleeping' && !waking && !bagReady
+  // D282: a hero that has stopped adventuring (resting, paused, out of bag space) has its keys right under it, above the
+  // goal. Topping up a hero that is out adventuring is optional, so that key follows the goal and never pushes a Claim down.
+  const stopped = !healthy || hero.status === 'paused' || hero.status === 'resting' || noRoom
+  const keys = !healthy || hero.status === 'paused' || noRoom || drinkable ? (
+    <section ref={commands} aria-label={t.commands} className="flex flex-col gap-2">
+      {/* Full-width keys stacked on phones so their edges line up; a row from 640px. */}
+      {noRoom || hero.status === 'paused' || drinkable ? (
+        <div className="grid gap-2 sm:flex sm:flex-wrap">
+          {noRoom && bag ? (
+            <Link to="/app/desk-crawler/inventory" className={`inline-flex min-h-11 items-center justify-center gap-2.5 px-4 ${BUTTON_PRIMARY}`}>
+              <Glyph name="bag" />{t.openBag}
+            </Link>
+          ) : null}
+          {hero.status === 'paused' ? (
+            <Button icon="play" pending={resume.pending} busyLabel={t.resuming} disabled={!healthy} onClick={() => resume.run({}, t.resumed)}>
+              {t.resume}
+            </Button>
+          ) : null}
+          {drinkable ? (
+            <Button icon="potion" pending={potion.pending} busyLabel={t.drinking} onClick={drink}>
+              {potionLabel}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {noRoom ? <AlertNudge /> : null}
+      {!healthy ? <p className="text-sm">{t.serviceCheck}<Link to="/support" className="underline underline-offset-4">{t.contactSupport}</Link>{t.ifItLasts}</p> : null}
+    </section>
+  ) : null
+
   return (
     <div className="flex min-w-0 flex-col gap-8">
+      {stopped ? keys : null}
       {/* D281: one fixed place, above every celebration, so a claim's confetti and the next goal stay where the button was. */}
       {hero.career ? <GoalCard career={hero.career} level={hero.level} gold={hero.gold} holding={holding} notify={notify} /> : null}
+      {stopped ? null : keys}
       {children}
       {/* D249: last week's place leads on Mondays, beside a new badge: both are news. */}
       <WeekResultCard />
@@ -222,42 +257,15 @@ function HeroSheet({ hero, children }: { hero: HeroView; children?: ReactNode })
       {/* D248: a better piece in the bag is one tap from being worn. */}
       {healthy && bag?.upgrades?.length ? <BetterGearCard upgrades={bag.upgrades} notify={notify} /> : null}
       {hero.roster ? <RosterCard roster={hero.roster} name={hero.name} className={hero.className ?? 'Warrior'} /> : null}
-      <section ref={commands} aria-labelledby="commands-title" className="flex flex-col gap-2">
-        {/* The keys sit under their own small heading, so one lone key never floats between the goal and the effects. */}
-        <h2 id="commands-title" className="caps text-sm text-muted">{t.commands}</h2>
-        {canDrink || hero.status === 'paused' || (hero.status === 'sleeping' && !waking && !bagReady) ? (
-          // Full-width keys stacked on phones so their edges line up; a row from 640px.
-          <div className="grid gap-2 sm:flex sm:flex-wrap">
-            {hero.status === 'sleeping' && !waking && bag && !bagReady ? (
-              <Link to="/app/desk-crawler/inventory" className={`inline-flex min-h-11 items-center justify-center gap-2.5 px-4 ${BUTTON_PRIMARY}`}>
-                <Glyph name="bag" />{t.openBag}
-              </Link>
-            ) : null}
-            {hero.status === 'paused' ? (
-              <Button icon="play" pending={resume.pending} busyLabel={t.resuming} disabled={!healthy} onClick={() => resume.run({}, t.resumed)}>
-                {t.resume}
-              </Button>
-            ) : null}
-            {/* D156: only when a drink would heal; at full health or with an empty pouch there is no dead button. */}
-            {canDrink && hero.hp < hero.maxHp && bag?.potions ? (
-              <Button icon="potion" pending={potion.pending} busyLabel={t.drinking} onClick={drink}>
-                {potionLabel}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-        {hero.effects.length > 0 || hero.calendar?.today || hero.calendar?.next ? (
-          <ul aria-label={t.effects} className="flex flex-wrap gap-2 text-sm">
-            {/* D139: today's occasion leads the effects, with its one plain bonus. */}
-            {hero.calendar?.today ? <li className="border-[3px] border-gold px-2 py-1"><strong>{c.text(hero.calendar.today.name)}</strong>{hero.calendar.today.effect ? ` · ${c.text(hero.calendar.today.effect)}` : ''} · <span className="whitespace-nowrap">{hero.calendar.today.daysLeft === 1 ? t.today : t.daysLeft(hero.calendar.today.daysLeft)}</span></li> : null}
-            {hero.effects.map((effect) => <li key={effect.id} className={`border-[3px] px-2 py-1 ${effect.kind === 'bane' ? 'border-hp-ink' : 'border-night'}`}><strong>{c.text(effect.name)}</strong> · {c.text(effect.blurb)} · <span className="whitespace-nowrap">{t.adventuresLeft(effect.ticksLeft)}</span></li>)}
-            {/* The next occasion closes the row as a dashed chip, where a sentence of its own read as a stray line; it opens the calendar. */}
-            {hero.calendar?.next ? <li><Link to="/help/desk-crawler" hash="office-calendar" className="block border-[3px] border-dashed border-rule px-2 py-1 text-muted"><strong>{c.text(hero.calendar.next.name)}</strong>{hero.calendar.next.effect ? ` · ${c.text(hero.calendar.next.effect)}` : ''} · <span className="whitespace-nowrap">{t.inDays(hero.calendar.next.inDays)}</span></Link></li> : null}
-          </ul>
-        ) : null}
-        {hero.status === 'sleeping' && hero.wakeAtTick === null && !bagReady ? <AlertNudge /> : null}
-        {!healthy ? <p className="text-sm">{t.serviceCheck}<Link to="/support" className="underline underline-offset-4">{t.contactSupport}</Link>{t.ifItLasts}</p> : null}
-      </section>
+      {hero.effects.length > 0 || hero.calendar?.today || hero.calendar?.next ? (
+        <ul aria-label={t.effects} className="flex flex-wrap gap-2 text-sm">
+          {/* D139: today's occasion leads the effects, with its one plain bonus. */}
+          {hero.calendar?.today ? <li className="border-[3px] border-gold px-2 py-1"><strong>{c.text(hero.calendar.today.name)}</strong>{hero.calendar.today.effect ? ` · ${c.text(hero.calendar.today.effect)}` : ''} · <span className="whitespace-nowrap">{hero.calendar.today.daysLeft === 1 ? t.today : t.daysLeft(hero.calendar.today.daysLeft)}</span></li> : null}
+          {hero.effects.map((effect) => <li key={effect.id} className={`border-[3px] px-2 py-1 ${effect.kind === 'bane' ? 'border-hp-ink' : 'border-night'}`}><strong>{c.text(effect.name)}</strong> · {c.text(effect.blurb)} · <span className="whitespace-nowrap">{t.adventuresLeft(effect.ticksLeft)}</span></li>)}
+          {/* The next occasion closes the row as a dashed chip, where a sentence of its own read as a stray line; it opens the calendar. */}
+          {hero.calendar?.next ? <li><Link to="/help/desk-crawler" hash="office-calendar" className="block border-[3px] border-dashed border-rule px-2 py-1 text-muted"><strong>{c.text(hero.calendar.next.name)}</strong>{hero.calendar.next.effect ? ` · ${c.text(hero.calendar.next.effect)}` : ''} · <span className="whitespace-nowrap">{t.inDays(hero.calendar.next.inDays)}</span></Link></li> : null}
+        </ul>
+      ) : null}
 
       {/* A knockout sends the hero to the safe floor, where it stays until sent back; one tap starts the trip back. */}
       {knockedOutFrom && canAct && safeBiome ? (

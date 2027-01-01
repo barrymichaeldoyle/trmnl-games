@@ -121,6 +121,27 @@ function DockPage() {
         {scene ? <p className="mt-2 text-sm"><Link to="/app/idle-angler/trmnl" className="underline underline-offset-4">{t.seeOnTrmnl}</Link></p> : null}
         {/* D281: the goal, and a reward waiting on it, comes straight after the scene, above the week's code and every celebration. */}
         {full ? <GoalCard full={full} fishmonger={fishmongerPays > 0} notify={notify} /> : null}
+        {/* D282: what the cooler and the fishmonger pay now, then the hours that filled it, before the week's code and the meters. */}
+        {(!coolerFull && toSell.length > 0) || fishmongerPays > 0 ? (
+          <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            {!coolerFull && toSell.length > 0 ? <Link to="/app/idle-angler/cooler" className="inline-flex items-center gap-2 underline underline-offset-4">{t.sell(toSell.length)} <Coins n={toSell.reduce((sum, fish) => sum + fish.value, 0)} sign /></Link> : null}
+            {fishmongerPays > 0 ? <Link to="/app/idle-angler/cooler" className="inline-flex items-center gap-2 font-semibold text-gold-ink underline underline-offset-4">{t.fishmongerBuying} <Coins n={fishmongerPays} sign /></Link> : null}
+          </p>
+        ) : null}
+        {recap && recap.landed + recap.gotAway > 0 ? (
+          <Card title={t.recapTitle}>
+            <Rows rows={[
+              [t.landed, t.landedValue(recap.landed, recap.released)],
+              recap.best ? [t.heaviest, <span className="inline-flex flex-wrap items-center gap-2"><FishIcon id={recap.best.speciesId} scale={2} /><span>{words.weight(recap.best.grams)} <FishName id={recap.best.speciesId} /></span></span>] : null,
+              recap.records ? [t.personalBests, `${recap.records}`] : null,
+              recap.firsts ? [t.newSpecies, `${recap.firsts}`] : null,
+              recap.gotAway ? [t.gotAway, t.gotAwayValue(recap.gotAway, tooHeavy.length, words.rod(angler.rod.name))] : null,
+            ]} />
+            {nextRod && rodWouldLand > 0 ? (
+              <p className="mt-3 text-sm">{t.rodWould(words.rod(nextRod.name), rodWouldLand, tooHeavy.length)} <Link to="/app/idle-angler/shop" className="inline-flex items-center gap-1 underline underline-offset-4">{t.inShopFor} <Coins n={nextRod.price} /></Link></p>
+            ) : null}
+          </Card>
+        ) : null}
         <FlyCallout notify={notify} />
         {/* The logbook meter counts species towards the next title; the sentence under it says what the title is, in words a first visit can follow. */}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -134,10 +155,6 @@ function DockPage() {
             <p className="text-sm text-muted"><strong className="text-ink">{words.cooler(angler.cooler.name)}</strong> · {t.coolerHolds(angler.cooler.capacity)}</p>
           </div>
         </div>
-        {!coolerFull && toSell.length > 0 ? (
-          <p className="text-sm"><Link to="/app/idle-angler/cooler" className="inline-flex items-center gap-2 underline underline-offset-4">{t.sell(toSell.length)} <Coins n={toSell.reduce((sum, fish) => sum + fish.value, 0)} sign /></Link></p>
-        ) : null}
-        {fishmongerPays > 0 ? <p className="text-sm"><Link to="/app/idle-angler/cooler" className="inline-flex items-center gap-2 font-semibold text-gold-ink underline underline-offset-4">{t.fishmongerBuying} <Coins n={fishmongerPays} sign /></Link></p> : null}
         {/* D247: last weekend's Open results, beside the badge celebration, until Nice or the next Open. */}
         <OpenResultCard />
         <NewBadgesCard />
@@ -157,21 +174,6 @@ function DockPage() {
         ) : null}
         {full?.runs.length ? <ul className="flex flex-col gap-1 text-sm">{full.runs.map((run) => <li key={run.id} className="font-semibold text-sky-ink">{words.text(run.line)}</li>)}</ul> : null}
       </section>
-
-      {recap && recap.landed + recap.gotAway > 0 ? (
-        <Card title={t.recapTitle}>
-          <Rows rows={[
-            [t.landed, t.landedValue(recap.landed, recap.released)],
-            recap.best ? [t.heaviest, <span className="inline-flex flex-wrap items-center gap-2"><FishIcon id={recap.best.speciesId} scale={2} /><span>{words.weight(recap.best.grams)} <FishName id={recap.best.speciesId} /></span></span>] : null,
-            recap.records ? [t.personalBests, `${recap.records}`] : null,
-            recap.firsts ? [t.newSpecies, `${recap.firsts}`] : null,
-            recap.gotAway ? [t.gotAway, t.gotAwayValue(recap.gotAway, tooHeavy.length, words.rod(angler.rod.name))] : null,
-          ]} />
-          {nextRod && rodWouldLand > 0 ? (
-            <p className="mt-3 text-sm">{t.rodWould(words.rod(nextRod.name), rodWouldLand, tooHeavy.length)} <Link to="/app/idle-angler/shop" className="inline-flex items-center gap-1 underline underline-offset-4">{t.inShopFor} <Coins n={nextRod.price} /></Link></p>
-          ) : null}
-        </Card>
-      ) : null}
 
       <section id="dock-bait" className="scroll-mt-20"><Card title={t.bait}>
         {/* D167: Desk Crawler's stance picker (one look for a choice): the bait on the hook is the pressed cell with the cursor, the others are what a tap switches to. */}
